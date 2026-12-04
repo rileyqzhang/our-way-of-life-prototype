@@ -84,8 +84,8 @@ export const story = defineType({
             defineField({
               name: "body",
               title: "Section text",
-              description: "The paragraphs for this section. Write each language in its own field. Leave empty if the section is not ready.",
-              type: "localeBlock",
+              description: "The paragraphs for this section. Write each language in its own field. Leave empty if the section is not ready. To add a photo, place the cursor where it should go and choose Insert → Photo.",
+              type: "storySectionText",
             }),
             defineField({
               name: "lifeStage",

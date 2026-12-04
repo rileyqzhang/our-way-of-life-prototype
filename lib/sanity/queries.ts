@@ -111,7 +111,11 @@ export const storyBySlugQuery = defineQuery(`*[_type == "story" && slug.current 
     quote,
     isQuote,
     shortTitle,
-    body,
+    body {
+      "en": en[] { ..., _type == "storyImage" => { "src": asset->url, "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height } },
+      "es": es[] { ..., _type == "storyImage" => { "src": asset->url, "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height } },
+      "zh": zh[] { ..., _type == "storyImage" => { "src": asset->url, "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height } }
+    },
     lifeStage
   }
 }`);

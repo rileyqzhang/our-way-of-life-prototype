@@ -139,7 +139,7 @@ export default async function StoryPage({ params }: { params: Promise<{ lang: st
                           </h3>
                         ) : null}
                         {segment.title && segment.body.length ? <div className="storyCardRule" /> : null}
-                        <StoryPortable value={segment.body} />
+                        <StoryPortable imageAlt={`Image shared by ${code}`} value={segment.body} />
                       </article>
                     ))}
                   </div>

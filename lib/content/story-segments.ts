@@ -12,6 +12,10 @@ export type StoryBlock = {
   level?: number;
   children?: { _key?: string; _type?: string; text?: string; marks?: string[] }[];
   markDefs?: { _key?: string; _type?: string; href?: string }[];
+  src?: string | null;
+  width?: number | null;
+  height?: number | null;
+  alt?: string | null;
 };
 
 export type StoryBlocks = { en?: StoryBlock[] | null; es?: StoryBlock[] | null; zh?: StoryBlock[] | null } | null | undefined;

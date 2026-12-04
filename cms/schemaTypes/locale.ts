@@ -31,7 +31,7 @@ export const localeText = defineType({
   fields: localeFields("text"),
 });
 
-function portableTextBlock() {
+export function portableTextBlock() {
   return defineArrayMember({
     type: "block",
     styles: [
