@@ -7,7 +7,10 @@ export type UiCopy = {
   menuOpen: string;
   menuClose: string;
   languageLabel: string;
+  primaryNav: string;
+  footerNav: string;
   siteName: string;
+  siteDescription: string;
   nav: {
     home: string;
     timeline: string;
@@ -63,7 +66,15 @@ export type UiCopy = {
     next: string;
     rights: string;
     sections: string;
+    timeline: string;
+    imageSharedBy: string;
+    translateHelp: string;
     toldIn: { en: string; es: string; zh: string };
+  };
+  notFound: {
+    title: string;
+    body: string;
+    home: string;
   };
   about: {
     eyebrow: string;
@@ -124,14 +135,17 @@ const en: UiCopy = {
   menuOpen: "Menu",
   menuClose: "Close",
   languageLabel: "Language",
+  primaryNav: "Primary",
+  footerNav: "Footer",
   siteName: "Our Way of Life Archive",
+  siteDescription: "Immigrant and elder life stories through art and storytelling.",
   nav: {
     home: "Home",
     timeline: "Interactive Timeline",
     share: "Share Your Story",
     stories: "Participants",
     research: "For Research",
-    contact: "Contact",
+    contact: "Contact Us",
   },
   home: {
     eyebrow: "Community life stories · visual art · oral history",
@@ -204,11 +218,19 @@ const en: UiCopy = {
     next: "Next Participant Story",
     rights: "© 2026 Our Way of Life Archive. All rights reserved.",
     sections: "Story sections",
+    timeline: "Story timeline",
+    imageSharedBy: "Image shared by {code}",
+    translateHelp: "How to translate this page",
     toldIn: {
-      en: "This story is told in English.",
-      es: "This story is told in Spanish.",
-      zh: "This story is told in Chinese.",
+      en: "This story is told in English. Use your browser's translate option to read it in English.",
+      es: "This story is told in Spanish. Use your browser's translate option to read it in English.",
+      zh: "This story is told in Chinese. Use your browser's translate option to read it in English.",
     },
+  },
+  notFound: {
+    title: "Page not found",
+    body: "That page is not in the archive.",
+    home: "Home",
   },
   about: {
     eyebrow: "About the Archive",
@@ -272,7 +294,10 @@ const es: UiCopy = {
   menuOpen: "Menú",
   menuClose: "Cerrar",
   languageLabel: "Idioma",
+  primaryNav: "Principal",
+  footerNav: "Pie de página",
   siteName: "Archivo Our Way of Life",
+  siteDescription: "Historias de vida de inmigrantes y personas mayores a través del arte y la narración.",
   nav: {
     home: "Inicio",
     timeline: "Línea de tiempo",
@@ -353,11 +378,19 @@ const es: UiCopy = {
     next: "Siguiente historia",
     rights: "© 2026 Archivo Our Way of Life. Todos los derechos reservados.",
     sections: "Secciones de la historia",
+    timeline: "Línea de la historia",
+    imageSharedBy: "Imagen compartida por {code}",
+    translateHelp: "Cómo traducir esta página",
     toldIn: {
-      en: "Esta historia está contada en inglés.",
-      es: "Esta historia está contada en español.",
-      zh: "Esta historia está contada en chino.",
+      en: "Esta historia está contada en inglés. Usa la opción de traducción de tu navegador para leerla en español.",
+      es: "Esta historia está contada en español. Usa la opción de traducción de tu navegador para leerla en español.",
+      zh: "Esta historia está contada en chino. Usa la opción de traducción de tu navegador para leerla en español.",
     },
+  },
+  notFound: {
+    title: "Página no encontrada",
+    body: "Esa página no está en el archivo.",
+    home: "Inicio",
   },
   about: {
     eyebrow: "Acerca del archivo",
@@ -421,7 +454,10 @@ const zh: UiCopy = {
   menuOpen: "菜单",
   menuClose: "关闭",
   languageLabel: "语言",
+  primaryNav: "主导航",
+  footerNav: "页脚",
   siteName: "我们的生活方式档案",
+  siteDescription: "通过艺术与叙事保存移民与长者的生命故事。",
   nav: {
     home: "首页",
     timeline: "互动时间线",
@@ -501,11 +537,19 @@ const zh: UiCopy = {
     next: "下一位参与者的故事",
     rights: "© 2026 我们的生活方式档案。保留所有权利。",
     sections: "故事章节",
+    timeline: "故事时间线",
+    imageSharedBy: "由 {code} 分享的图片",
+    translateHelp: "如何翻译此页面",
     toldIn: {
-      en: "这个故事以英语讲述。",
-      es: "这个故事以西班牙语讲述。",
-      zh: "这个故事以中文讲述。",
+      en: "这个故事以英语讲述。可以使用浏览器的翻译功能阅读中文版本。",
+      es: "这个故事以西班牙语讲述。可以使用浏览器的翻译功能阅读中文版本。",
+      zh: "这个故事以中文讲述。可以使用浏览器的翻译功能阅读中文版本。",
     },
+  },
+  notFound: {
+    title: "找不到页面",
+    body: "档案里没有这一页。",
+    home: "首页",
   },
   about: {
     eyebrow: "关于档案",

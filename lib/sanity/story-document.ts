@@ -5,6 +5,13 @@ import { client, previewClient } from "@/lib/sanity/client";
 import { isSanityConfigured } from "@/lib/sanity/env";
 import { storyBySlugQuery, storySlugQuery } from "@/lib/sanity/queries";
 
+export type StoryPageWording = {
+  toldInEnglish?: StoryText;
+  toldInSpanish?: StoryText;
+  toldInChinese?: StoryText;
+  translateHelp?: StoryText;
+};
+
 export type StoryDocument = {
   slug?: string | null;
   participantCode?: string | null;
@@ -19,6 +26,7 @@ export type StoryDocument = {
   headline?: StoryText;
   cardIntro?: StoryText;
   segments?: StorySegmentSource[] | null;
+  wording?: StoryPageWording | null;
 };
 
 function screenshotClient() {

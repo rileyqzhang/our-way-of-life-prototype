@@ -47,6 +47,16 @@ export function AccessibilityBar({ copy }: { copy: AccessibilityBarCopy }) {
     store(readingStorageKeys.contrast, next ? "high" : "normal");
   }
 
+  function openGuide() {
+    guide.current?.showModal();
+  }
+
+  useEffect(() => {
+    const onOpen = () => openGuide();
+    window.addEventListener("owl:open-accessibility-guide", onOpen);
+    return () => window.removeEventListener("owl:open-accessibility-guide", onOpen);
+  }, []);
+
   return (
     <>
       <a href="#main" className="archive-skip-link">
@@ -66,7 +76,7 @@ export function AccessibilityBar({ copy }: { copy: AccessibilityBarCopy }) {
             <button type="button" aria-pressed={contrast} onClick={toggleContrast}>
               <span className="contrast-symbol" aria-hidden="true" /> {copy.highContrast}
             </button>
-            <button type="button" className="utility-guide" onClick={() => guide.current?.showModal()}>
+            <button id="accessibility-guide-open" type="button" className="utility-guide" onClick={openGuide}>
               {copy.guideButton}
             </button>
           </div>

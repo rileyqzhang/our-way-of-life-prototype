@@ -104,6 +104,11 @@ export const homeDefaults: HomeContent = {
         "Se respeta la preferencia de movimiento reducido de tu dispositivo.",
         "网站会遵循你设备的“减少动态效果”设置。",
       ),
+      t(
+        "To translate a page: Chrome (right click and choose Translate to…), Safari (View > Translation > Translate to…), Edge (right click and choose Translate to…).",
+        "Para traducir una página: Chrome (clic derecho y elige Traducir a…), Safari (Visualización > Traducción > Traducir a…), Edge (clic derecho y elige Traducir a…).",
+        "如需翻译页面：Chrome（右键并选择“翻译成…”）、Safari（“显示”>“翻译”>“翻译成…”）、Edge（右键并选择“翻译成…”）。",
+      ),
     ],
     guideLinks: [
       {
@@ -228,9 +233,9 @@ export const homeDefaults: HomeContent = {
     "你的人生是我们共同历史的一部分。",
   ),
   contributeBody: t(
-    "We invite elders and community members to begin a conversation about sharing their oral histories.",
-    "Invitamos a las personas mayores y a los miembros de la comunidad a iniciar una conversación para compartir sus historias orales.",
-    "我们邀请长者和社区成员与我们聊一聊，分享他们的口述历史。",
+    "We invite older adults to share their civic participation story.",
+    "Invitamos a las personas mayores a compartir su historia de participación cívica.",
+    "我们邀请长者分享他们的公民参与故事。",
   ),
   contributeButton: t("Share Your Story", "Comparte tu historia", "分享你的故事"),
   researchEyebrow: t("For Researchers & Educators", "Para investigadores y educadores", "致研究者与教育工作者"),

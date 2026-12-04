@@ -81,7 +81,7 @@ export function SiteHeader({ lang }: { lang: Locale }) {
     { label: copy.nav.stories, path: "/stories" },
     { label: copy.story.team, path: "/about" },
     { label: copy.nav.research, path: "/research" },
-    { label: lang === "en" ? "Contact Us" : copy.nav.contact, path: "/contact" },
+    { label: copy.nav.contact, path: "/contact" },
   ];
 
   useEffect(() => {
@@ -99,10 +99,10 @@ export function SiteHeader({ lang }: { lang: Locale }) {
     return () => document.removeEventListener("keydown", onKey);
   }, [open]);
 
-  const isHome = isCurrent(pathname, lang, "/");
+  const useHomeHeader = isCurrent(pathname, lang, "/") || isCurrent(pathname, lang, "/about");
 
   return (
-    <header className={isHome ? "archiveHeader home-site-header" : "archiveHeader"}>
+    <header className={useHomeHeader ? "archiveHeader home-site-header" : "archiveHeader"}>
       <div className="archiveHeaderBar">
         <Link className="archiveLogo" href={localizeHref(lang, "/")} onClick={() => setOpen(false)}>
           <Image src="/images/logo.png" alt={copy.siteName} width={64} height={64} priority />
@@ -131,7 +131,7 @@ export function SiteHeader({ lang }: { lang: Locale }) {
             <LanguageSwitch lang={lang} pathname={pathname} onNavigate={() => setOpen(false)} />
           </Suspense>
         </div>
-        <nav id="primary-navigation" className={open ? "archiveNav isOpen" : "archiveNav"} aria-label="Primary">
+        <nav id="primary-navigation" className={open ? "archiveNav isOpen" : "archiveNav"} aria-label={copy.primaryNav}>
           {items.map((item) => {
             const href = localizeHref(lang, item.path);
             const current = isCurrent(pathname, lang, item.path);

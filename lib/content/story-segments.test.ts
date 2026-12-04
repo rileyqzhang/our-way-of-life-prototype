@@ -51,6 +51,28 @@ test("a story page uses the language that actually has the story", () => {
   assert.equal(storyContentLocale(spanishSegments, "en"), "es");
 });
 
+test("translated titles can use the page language while the body stays in the original language", () => {
+  const stages = groupStorySegments(
+    [
+      {
+        _key: "one",
+        quote: { es: "Mi niñez en Lima", en: "My childhood in Lima" },
+        shortTitle: { es: "Niñez", en: "Childhood" },
+        lifeStage: "youth",
+        body: { es: [{ children: [{ text: "Crecí en Lima." }] }] },
+      },
+    ],
+    "es",
+    "en",
+  );
+  assert.equal(stages[0].title, "Youth and Adolescence (-18)");
+  assert.equal(stages[0].segments[0].title, "My childhood in Lima");
+  assert.equal(stages[0].segments[0].titleLang, "en");
+  assert.equal(stages[0].segments[0].timelineTitle, "Childhood");
+  assert.equal(stages[0].segments[0].bodyLang, "es");
+  assert.equal(stages[0].segments[0].body[0]?.children?.[0]?.text, "Crecí en Lima.");
+});
+
 test("missing translations fall back to English and anchors stay on the English title", () => {
   assert.equal(localizedPlain({ en: "English title", es: "" }, "es"), "English title");
   assert.equal(localizedPlain({ en: "", zh: "中文" }, "en"), "");

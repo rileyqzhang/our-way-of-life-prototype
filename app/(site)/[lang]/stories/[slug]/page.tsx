@@ -5,14 +5,15 @@ import { StoryBackLink } from "@/components/story/StoryBackLink";
 import { StoryFade } from "@/components/story/StoryFade";
 import { StoryPortable } from "@/components/story/StoryPortable";
 import { StoryTimeline } from "@/components/story/StoryTimeline";
+import { StoryTranslateGuideLink } from "@/components/story/StoryTranslateGuideLink";
 import { ui } from "@/lib/content/copy";
 import { portraitAlt } from "@/lib/content/derive";
-import { groupStorySegments, localizedBlocks, localizedPlain, portablePlain, readingFallback, storyContentLocale, type StorySegmentSource } from "@/lib/content/story-segments";
+import { browseText, groupStorySegments, localizedBlocks, localizedPlain, portablePlain, readingFallback, storyContentLocale, type StorySegmentSource } from "@/lib/content/story-segments";
 import { pick } from "@/lib/content/text";
 import { locales, localizeHref, type Locale } from "@/lib/i18n";
 import { readLang } from "@/lib/i18n/request";
 import { sanityImageUrl } from "@/lib/sanity/image";
-import { getStoryDocument, publishedStorySlugs } from "@/lib/sanity/story-document";
+import { getStoryDocument, publishedStorySlugs, type StoryPageWording } from "@/lib/sanity/story-document";
 
 export const dynamicParams = true;
 export const revalidate = 60;
@@ -33,6 +34,12 @@ function firstSegmentExcerpt(segments: StorySegmentSource[] | null | undefined, 
   return "";
 }
 
+function languageNote(wording: StoryPageWording | null | undefined, original: Locale, page: Locale, fallback: string) {
+  if (original === page) return "";
+  const field = original === "en" ? wording?.toldInEnglish : original === "es" ? wording?.toldInSpanish : wording?.toldInChinese;
+  return field?.[page]?.trim() || fallback;
+}
+
 export async function generateMetadata({
   params,
 }: {
@@ -42,11 +49,11 @@ export async function generateMetadata({
   const lang = await readLang(params);
   const story = await getStoryDocument(slug);
   if (!story) return { title: ui[lang].stories.title };
-  const contentLang = storyContentLocale(story, lang);
-  const headline = localizedPlain(story.headline, contentLang);
-  const cardIntro = localizedPlain(story.cardIntro, lang);
-  const overviewLead = portablePlain(localizedBlocks(story.overview, contentLang)).split(/\n\s*\n/).find(Boolean);
-  const description = overviewLead || cardIntro || headline || firstSegmentExcerpt(story.segments, contentLang);
+  const originalLang = storyContentLocale(story, lang);
+  const headline = browseText(story.headline, lang, originalLang).text;
+  const cardIntro = browseText(story.cardIntro, lang, originalLang).text;
+  const overviewLead = portablePlain(localizedBlocks(story.overview, originalLang)).split(/\n\s*\n/).find(Boolean);
+  const description = cardIntro || headline || overviewLead || firstSegmentExcerpt(story.segments, originalLang);
   return {
     title: story.participantCode || ui[lang].stories.title,
     ...(description ? { description } : {}),
@@ -61,19 +68,21 @@ export default async function StoryPage({ params }: { params: Promise<{ lang: st
 
   const copy = ui[lang];
   const code = story.participantCode;
-  const contentLang = storyContentLocale(story, lang);
-  const languageNote = contentLang === lang ? "" : copy.story.toldIn[contentLang];
-  const location = localizedPlain(story.location, lang);
-  const headline = localizedPlain(story.headline, contentLang).trim();
-  const overview = localizedBlocks(story.overview, contentLang).filter((block) => (block.children || []).some((child) => child.text?.trim()));
-  const stages = groupStorySegments(story.segments, contentLang);
+  const originalLang = storyContentLocale(story, lang);
+  const note = languageNote(story.wording, originalLang, lang, copy.story.toldIn[originalLang]);
+  const translateHelp = story.wording?.translateHelp?.[lang]?.trim() || copy.story.translateHelp;
+  // Story content stays in the original language; browse fields on cards use the page language elsewhere.
+  const location = browseText(story.location, originalLang, originalLang);
+  const headline = browseText(story.headline, originalLang, originalLang);
+  const overview = localizedBlocks(story.overview, originalLang).filter((block) => (block.children || []).some((child) => child.text?.trim()));
+  const stages = groupStorySegments(story.segments, originalLang, originalLang);
   const hasSegments = stages.some((stage) => !stage.empty);
-  const fallback = hasSegments ? null : readingFallback(story.article, story.body, contentLang);
+  const fallback = hasSegments ? null : readingFallback(story.article, story.body, originalLang);
   const photo = story.photographs?.[0];
   const photoSrc = sanityImageUrl(photo?.image, 2400) || photo?.legacySrc?.trim() || "";
   const photoAlt = localizedPlain(photo?.alt, lang) || pick(portraitAlt(code), lang);
   const initial = code.trim().charAt(0).toUpperCase();
-  const badge = location ? `${code} · ${location}` : code;
+  const badge = location.text ? `${code} · ${location.text}` : code;
   const collectionName = localizedPlain(story.collectionName, lang);
   const backToCollection =
     story.collectionSlug && collectionName
@@ -92,35 +101,59 @@ export default async function StoryPage({ params }: { params: Promise<{ lang: st
           collection={backToCollection}
         />
       </div>
-      <section className={["storyHero", photoSrc ? "" : "isFallback", headline ? "" : "isQuiet"].filter(Boolean).join(" ")}>
+      <section className={["storyHero", photoSrc ? "" : "isFallback", headline.text ? "" : "isQuiet"].filter(Boolean).join(" ")}>
         {photoSrc ? <Image className="storyHeroImage" src={photoSrc} alt={photoAlt} fill priority sizes="100vw" /> : <p className="storyHeroInitial" aria-hidden="true">{initial}</p>}
         <div className="storyHeroShade" />
         <div className="storyHeroCopy">
-          <p className="storyBadge">{badge}</p>
-          {headline ? <blockquote className="storyHeroQuote">{headline}</blockquote> : null}
+          <p className="storyBadge" lang={location.text ? location.lang : undefined}>
+            {badge}
+          </p>
+          {headline.text ? (
+            <blockquote className="storyHeroQuote" lang={headline.lang}>
+              {headline.text}
+            </blockquote>
+          ) : null}
         </div>
       </section>
+      {note ? (
+        <section className="storyLanguageBanner" role="status" aria-live="polite">
+          <span className="storyLanguageGlobe" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M3 12h18M12 3c2.8 2.7 4.2 5.7 4.2 9s-1.4 6.3-4.2 9c-2.8-2.7-4.2-5.7-4.2-9S9.2 5.7 12 3z" />
+            </svg>
+          </span>
+          <div className="storyLanguageBannerCopy">
+            <p>{note}</p>
+            <StoryTranslateGuideLink label={translateHelp} />
+          </div>
+        </section>
+      ) : null}
 
       <div className="storyColumns">
         <StoryTimeline
+          label={copy.story.timeline}
           stages={stages.map((stage) => ({
             id: stage.id,
             title: stage.title,
             empty: stage.empty,
-            segments: stage.segments.map((segment) => ({ id: segment.id, label: segment.timelineTitle })),
+            segments: stage.segments.map((segment) => ({ id: segment.id, label: segment.timelineTitle, lang: segment.timelineLang })),
           }))}
         />
         <header className="storyOverview">
           <h1>{code}</h1>
-          {location ? <p className="storyOverviewPlace">{location}</p> : null}
-          {languageNote ? <p className="storyLanguageNote">{languageNote}</p> : null}
+          {location.text ? (
+            <p className="storyOverviewPlace" lang={location.lang}>
+              {location.text}
+            </p>
+          ) : null}
           {overview.length ? (
-            <div className="storyOverviewText">
+            <div className="storyOverviewText" lang={originalLang}>
               <StoryPortable value={overview} />
             </div>
           ) : null}
         </header>
-        <div className="storyStages">
+        <div className="storyStages" lang={originalLang}>
           {stages
             .filter((stage) => !stage.empty)
             .map((stage) => (
@@ -133,13 +166,17 @@ export default async function StoryPage({ params }: { params: Promise<{ lang: st
                     {stage.segments.map((segment) => (
                       <article key={segment.id} id={segment.id} className="storySegment" data-story-segment={segment.id} data-story-stage={stage.id}>
                         {segment.title ? (
-                          <h3 className={segment.isQuote ? "storyCardQuote" : "storyCardHeading"} tabIndex={-1}>
+                          <h3 className={segment.isQuote ? "storyCardQuote" : "storyCardHeading"} lang={segment.titleLang} tabIndex={-1}>
                             {segment.isQuote ? <span aria-hidden="true">“</span> : null}
                             {segment.title}
                           </h3>
                         ) : null}
                         {segment.title && segment.body.length ? <div className="storyCardRule" /> : null}
-                        <StoryPortable imageAlt={`Image shared by ${code}`} value={segment.body} />
+                        {segment.body.length ? (
+                          <div lang={segment.bodyLang}>
+                            <StoryPortable imageAlt={copy.story.imageSharedBy.replace("{code}", code)} value={segment.body} />
+                          </div>
+                        ) : null}
                       </article>
                     ))}
                   </div>
@@ -147,12 +184,12 @@ export default async function StoryPage({ params }: { params: Promise<{ lang: st
               </StoryFade>
             ))}
           {fallback ? (
-            <div className="storyFallback">
+            <div className="storyFallback" lang={originalLang}>
               {fallback.kind === "blocks" ? (
-            <StoryPortable value={fallback.blocks} />
-          ) : (
-            fallback.paragraphs.map((paragraph, index) => <p key={`${index}-${paragraph.slice(0, 24)}`}>{paragraph}</p>)
-          )}
+                <StoryPortable value={fallback.blocks} />
+              ) : (
+                fallback.paragraphs.map((paragraph, index) => <p key={`${index}-${paragraph.slice(0, 24)}`}>{paragraph}</p>)
+              )}
             </div>
           ) : null}
         </div>

@@ -6,14 +6,14 @@ export type StoryTimelineStage = {
   id: string;
   title: string;
   empty: boolean;
-  segments: { id: string; label: string }[];
+  segments: { id: string; label: string; lang?: string }[];
 };
 
 function reducedMotion() {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
-export function StoryTimeline({ stages }: { stages: StoryTimelineStage[] }) {
+export function StoryTimeline({ stages, label }: { stages: StoryTimelineStage[]; label: string }) {
   const firstOpen = stages.find((stage) => !stage.empty)?.id;
   const [open, setOpen] = useState<Record<string, boolean>>(() => (firstOpen ? { [firstOpen]: true } : {}));
   const [activeId, setActiveId] = useState("");
@@ -108,7 +108,7 @@ export function StoryTimeline({ stages }: { stages: StoryTimelineStage[] }) {
   }
 
   return (
-    <nav className={`storyTimeline ${menuOpen ? "isOpen" : ""}`} aria-label="Story timeline">
+    <nav className={`storyTimeline ${menuOpen ? "isOpen" : ""}`} aria-label={label}>
       <button
         type="button"
         className="storyTimelineMenu"
@@ -116,7 +116,7 @@ export function StoryTimeline({ stages }: { stages: StoryTimelineStage[] }) {
         aria-controls="story-timeline-panel"
         onClick={() => setMenuOpen((value) => !value)}
       >
-        Story timeline
+        {label}
       </button>
       <div className="storyTimelinePanel" id="story-timeline-panel">
         <div className="storyTimelineTrack">
@@ -151,6 +151,7 @@ export function StoryTimeline({ stages }: { stages: StoryTimelineStage[] }) {
                         <a
                           key={segment.id}
                           href={`#${segment.id}`}
+                          lang={segment.lang}
                           aria-current={segment.id === activeId ? "true" : undefined}
                           onClick={(event) => {
                             event.preventDefault();

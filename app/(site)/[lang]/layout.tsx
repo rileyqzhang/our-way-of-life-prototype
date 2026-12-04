@@ -6,6 +6,7 @@ import { AccessibilityBar } from "@/components/AccessibilityBar";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { ArchiveTransitionDirection } from "@/components/stories/ArchiveTransitionDirection";
+import { ui } from "@/lib/content/copy";
 import { getSiteSettings } from "@/lib/content/get-content";
 import { getHome } from "@/lib/content/home";
 import { pick } from "@/lib/content/text";
@@ -55,10 +56,14 @@ const notoSerifSC = Noto_Serif_SC({
 
 export const revalidate = 60;
 
-export const metadata: Metadata = {
-  title: { default: "Our Way of Life Archive", template: "%s | Our Way of Life Archive" },
-  description: "Immigrant and elder life stories through art and storytelling.",
-};
+export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
+  const lang = await readLang(params);
+  const name = ui[lang].siteName;
+  return {
+    title: { default: name, template: `%s | ${name}` },
+    description: ui[lang].siteDescription,
+  };
+}
 
 export function generateStaticParams() {
   return locales.map((lang) => ({ lang }));

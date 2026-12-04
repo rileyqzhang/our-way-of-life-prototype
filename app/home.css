@@ -193,6 +193,89 @@ html[data-contrast="high"] .home-history-events button[aria-expanded="true"] { o
   .home-contribute-action { align-items: flex-start; }
   .home-research { padding-block: 45px; }
 }
+.archive-team {
+  background: #f9f5ec;
+  color: #302d29;
+}
+.teamPage { padding-block: 48px 64px; }
+.teamPageHeader {
+  border-bottom: 1px solid #d9cbb5;
+  padding-bottom: 28px;
+}
+.teamPageEyebrow {
+  color: #843420 !important;
+  margin-bottom: 12px !important;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.teamPageEyebrow > span {
+  display: inline-block;
+  width: 23px;
+  height: 1px;
+  background: currentColor;
+}
+.teamPageHeader h1 {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: clamp(2.75rem, 6vw, 3.75rem);
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+.teamLead {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.6fr);
+  gap: 48px;
+  align-items: start;
+  border-bottom: 1px solid #d9cbb5;
+  padding-block: 40px 56px;
+}
+.teamLeadPhoto { width: 100%; max-width: 20rem; }
+.teamLeadImage { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; }
+.teamLeadCopy { max-width: 65ch; }
+.teamLead h2,
+.teamMember h2 {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: clamp(1.75rem, 3vw, 2.25rem);
+  line-height: 1.2;
+}
+.teamRole {
+  margin: 8px 0 0;
+  color: #843420;
+  font: 600 0.875rem/1.5 var(--font-sans);
+}
+.teamBio { margin-top: 20px; color: #514333; }
+.teamBio .storyPortable p {
+  margin: 0;
+  color: #514333;
+  font: 1rem/1.7 var(--font-sans);
+}
+.teamBio .storyPortable p + p { margin-top: 1em; }
+.teamGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 64px;
+}
+.teamMember {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border-bottom: 1px solid #d9cbb5;
+  padding-block: 36px 44px;
+}
+.teamMember .teamBio { flex: 1; max-width: 65ch; }
+.teamMember .home-text-link,
+.teamLead .home-text-link { align-self: flex-start; }
+@media (max-width: 900px) {
+  .teamPage { padding-block: 40px 56px; }
+  .teamLead { grid-template-columns: 1fr; gap: 28px; padding-block: 32px 40px; }
+  .teamLeadPhoto { max-width: 20rem; }
+  .teamGrid { grid-template-columns: 1fr; }
+  .teamMember { padding-block: 28px 36px; }
+}
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
   .home-splash { display: none; }

@@ -117,7 +117,22 @@ export const storyBySlugQuery = defineQuery(`*[_type == "story" && slug.current 
       "zh": zh[] { ..., _type == "storyImage" => { "src": asset->url, "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height } }
     },
     lifeStage
-  }
+  },
+  "wording": *[_id == "storyPage"][0] { toldInEnglish, toldInSpanish, toldInChinese, translateHelp }
+}`);
+
+export const aboutPageQuery = defineQuery(`*[_id == "aboutPage"][0]{ eyebrow, title }`);
+
+export const teamMembersQuery = defineQuery(`*[_type == "teamMember"] | order(isLead desc, displayOrder asc) {
+  _id,
+  name,
+  role,
+  isLead,
+  displayOrder,
+  websiteUrl,
+  websiteLabel,
+  bio,
+  photo{ asset, alt, "dimensions": asset->metadata.dimensions{ width, height }, "src": asset->url }
 }`);
 
 export const storySlugQuery = defineQuery(`*[_type == "story" && defined(slug.current)].slug.current`);
