@@ -17,6 +17,7 @@ export type StoryDocument = {
   collectionName?: StoryText;
   photographs?: { image?: { asset?: { _ref?: string } } | null; legacySrc?: string | null; alt?: StoryText }[] | null;
   headline?: StoryText;
+  cardIntro?: StoryText;
   segments?: StorySegmentSource[] | null;
 };
 

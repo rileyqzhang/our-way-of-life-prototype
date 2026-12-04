@@ -5,13 +5,17 @@ type ArchiveImageProps = {
   alt: string;
   width: number;
   height: number;
+  sizes?: string;
   className?: string;
   priority?: boolean;
 };
 
-export function ArchiveImage({ src, alt, width, height, className, priority = false }: ArchiveImageProps) {
-  const optimized = src.startsWith("/") || src.startsWith("https://cdn.sanity.io/");
-  if (!optimized) {
+export function isOptimizableImage(src: string) {
+  return src.startsWith("/") || src.startsWith("https://cdn.sanity.io/");
+}
+
+export function ArchiveImage({ src, alt, width, height, sizes, className, priority = false }: ArchiveImageProps) {
+  if (!isOptimizableImage(src)) {
     return <img alt={alt} className={className} height={height} src={src} width={width} />;
   }
 
@@ -21,6 +25,7 @@ export function ArchiveImage({ src, alt, width, height, className, priority = fa
       className={className}
       height={height}
       priority={priority}
+      sizes={sizes}
       src={src}
       width={width}
     />

@@ -79,3 +79,13 @@ Please confirm these two points:
 - SLOK 的简介没有写老年公寓的名字，出于保护参与者身份。Overview 里仍有 “Hotel Oakland 老年公寓” 这个具体地点。请教授决定这个地点要不要也从 Overview 拿掉。
 
 GJSF 和 JMOK 的卡片地名是推断的，请教授确认。代号后缀 SF 代表旧金山，OK 代表奥克兰。GJSF 的 Overview 写她移民后在旧金山的教会办学；JMOK 的 Overview 写他 1998 年来到 Oakland，并在奥克兰服务。这两处都没有直接写「现居」。卡片上现在是：GJSF「广东珠海 → 旧金山」，JMOK「广东台山 → 奥克兰」。
+
+# Questions for the professor: home page
+
+## Research resources text
+
+The text under "Resources for Research, Advocacy & Community Engagement" on the home page is the same sentence used in the timeline section above it: "Explore how historical events, policies, and social movements intersect with older adults' lives, experiences, and civic participation." The new prototype repeats it, so it may be a placeholder. It was copied as is. Please send the text you want here. It can be changed in Studio under Home page → Research resources → Text.
+
+## Accessibility guide, timeline tip
+
+The prototype's guide says the full timeline "opens in a new tab". On the website the link stays in the same tab, so the tip now reads "…or follow the link to the full interactive timeline." It can be changed in Studio under Home page → Accessibility bar.

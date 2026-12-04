@@ -126,7 +126,7 @@ async function main() {
     _type: "researchPublicationsPage",
     tabLabel: words("Research & Publications", "Investigación y publicaciones", "研究与出版物"),
     publicationsHeading: words("Publications", "Publicaciones", "论文"),
-    dissertationHeading: words("Dissertation", "Tesis", "学位论文"),
+    dissertationHeading: words("Supporting Document: Dissertation", "Documento de apoyo: Tesis", "支持文件：学位论文"),
     accessHeading: words("Access to all publications", "Acceso a todas las publicaciones", "获取全部论文"),
     downloadLabel: words("Download All Publications", "Descargar todas las publicaciones", "下载全部论文"),
     downloadUrl: DOWNLOAD_URL,

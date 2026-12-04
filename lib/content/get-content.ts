@@ -5,10 +5,10 @@ import { localArchive } from "@/lib/content/local";
 import { client, previewClient } from "@/lib/sanity/client";
 import { isSanityConfigured } from "@/lib/sanity/env";
 import { mergeCollections } from "@/lib/content/collections";
-import { mapCollectionPage, mapCollections, mapPages, mapSettings, mapStories, mapTimeline, type SanityArchive } from "@/lib/sanity/map";
+import { mapCollectionPage, mapCollections, mapPages, mapSettings, mapStories, mapTimeline, type SanityArchive, type SanitySettings } from "@/lib/sanity/map";
 import { mergeTimeline } from "@/lib/content/derive";
 import { canonicalParticipantSlug } from "@/lib/migration/participant-code";
-import { archiveQuery } from "@/lib/sanity/queries";
+import { archiveQuery, siteSettingsQuery } from "@/lib/sanity/queries";
 
 async function previewEnabled() {
   try {
@@ -48,6 +48,18 @@ async function readSanity(): Promise<ArchiveContent | null> {
 
 export const getArchive = cache(async (): Promise<ArchiveContent> => {
   return (await readSanity()) ?? localArchive();
+});
+
+export const getSiteSettings = cache(async () => {
+  if (!client || !isSanityConfigured()) return localArchive().settings;
+  try {
+    const active = (await previewEnabled()) ? previewClient() : client;
+    if (!active) return localArchive().settings;
+    return mapSettings(await active.fetch<SanitySettings | null>(siteSettingsQuery));
+  } catch (error) {
+    console.error("Site settings could not be loaded from Sanity.", error);
+    return localArchive().settings;
+  }
 });
 
 export async function getStory(slug: string) {

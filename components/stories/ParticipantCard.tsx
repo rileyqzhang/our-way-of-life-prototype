@@ -22,11 +22,13 @@ export function ParticipantCard({
   lang,
   readStory,
   comingSoon,
+  fromCollection,
 }: {
   story: ArchiveStory;
   lang: Locale;
   readStory: string;
   comingSoon: string;
+  fromCollection?: string;
 }) {
   const photo = story.photographs[0];
   const headline = stripQuotes(pick(story.headline, lang));
@@ -50,13 +52,14 @@ export function ParticipantCard({
   const intro = cardIntroIn(story, lang);
   const location = pick(story.location, lang);
   const hasStory = story.hasSegments === true;
-  const href = localizeHref(lang, `/stories/${story.slug}`);
+  const path = localizeHref(lang, `/stories/${story.slug}`);
+  const href = fromCollection ? `${path}?from=${encodeURIComponent(fromCollection)}` : path;
 
   const body = (
     <>
       <div className="participantCardMedia">
         {photo ? (
-          <ArchiveImage alt={pick(photo.alt, lang)} className="participantCardPhoto" height={448} src={photo.src} width={640} />
+          <ArchiveImage alt={pick(photo.alt, lang)} className="participantCardPhoto" height={448} sizes="(max-width: 640px) calc(100vw - 48px), (max-width: 1100px) 46vw, 300px" src={photo.src} width={640} />
         ) : (
           <PortraitPlaceholder code={story.participantCode} />
         )}

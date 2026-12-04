@@ -1,6 +1,7 @@
 import { collection } from "./collection";
 import { collectionPage } from "./collectionPage";
 import { page, person, siteSettings } from "./documents";
+import { homePage } from "./homePage";
 import { localeBlock, localeString, localeText } from "./locale";
 import { photograph } from "./photograph";
 import { publication } from "./publication";
@@ -15,6 +16,7 @@ export const schemaTypes = [
   localeText,
   localeBlock,
   photograph,
+  homePage,
   collection,
   collectionPage,
   story,

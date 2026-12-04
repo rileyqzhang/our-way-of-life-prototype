@@ -43,7 +43,7 @@ export default async function ResearchPublicationsPage({ params }: { params: Pro
           <h2>{pick(page?.accessHeading, lang)}</h2>
           {downloadUrl && downloadLabel ? (
             <a className="researchButton" href={downloadUrl} rel="noopener noreferrer" target="_blank">
-              {downloadLabel} <span aria-hidden="true">↓</span>
+              {downloadLabel}
             </a>
           ) : null}
         </section>

@@ -12,3 +12,5 @@ out
 data/
 .vercel
 .env*
+_prototype/
+_prototype-timeline/

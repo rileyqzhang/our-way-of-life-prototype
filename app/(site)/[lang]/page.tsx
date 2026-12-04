@@ -1,11 +1,17 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
-import { ArchiveImage } from "@/components/media/ArchiveImage";
+import { HistoryEvents } from "@/components/home/HistoryEvents";
+import { SplashScreen } from "@/components/home/SplashScreen";
+import { ArchiveVolumeBook } from "@/components/stories/ArchiveVolume";
+import { VolumeLink } from "@/components/stories/VolumeLink";
 import { ui } from "@/lib/content/copy";
 import { getArchive } from "@/lib/content/get-content";
+import { getHome } from "@/lib/content/home";
 import { pick } from "@/lib/content/text";
 import { localizeHref } from "@/lib/i18n";
 import { readLang } from "@/lib/i18n/request";
+import { volumeTransitionName } from "@/lib/viewTransition";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
   const lang = await readLang(params);
@@ -17,92 +23,134 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
 export default async function HomePage({ params }: { params: Promise<{ lang: string }> }) {
   const lang = await readLang(params);
   const copy = ui[lang];
-  const archive = await getArchive();
-  const home = archive.pages.find((page) => page.slug === "home");
-  const featured = archive.stories.find((story) => story.photographs[0] && pick(story.headline, lang).trim()) ?? archive.stories[0];
-  const photo = featured?.photographs[0];
-  const featuredLead = pick(featured?.overview, lang)
-    .split(/\n\s*\n/)
-    .map((paragraph) => paragraph.trim())
-    .find(Boolean);
-  const featuredQuote = pick(featured?.headline, lang).trim();
+  const [archive, home] = await Promise.all([getArchive(), getHome()]);
+  const t = (value: Parameters<typeof pick>[0]) => pick(value, lang);
+  const intro = t(home.heroIntro);
+  const shareHref = localizeHref(lang, "/share-your-story");
 
   return (
-    <>
-      <section className="pageHero">
-        <div className="container">
-          <p className="eyebrow">{copy.home.eyebrow}</p>
-          <h1 className="display">{pick(home?.title, lang) || copy.home.title}</h1>
-          <p className="lede">{pick(home?.summary, lang) || copy.home.lede}</p>
-          <div className="heroActions">
-            <Link className="button" href={localizeHref(lang, "/stories")}>
-              {copy.home.exploreStories}
-            </Link>
-            <Link className="button secondary" href={localizeHref(lang, "/timeline")}>
-              {copy.home.openTimeline}
+    <div className="archive-home">
+      <SplashScreen alt={copy.siteName} />
+      <section className="home-hero home-container" aria-labelledby="home-title">
+        <div className="home-hero-copy">
+          <p className="home-eyebrow">
+            <span /> {t(home.heroEyebrow)}
+          </p>
+          <h1 id="home-title">
+            {t(home.heroTitleLead)}
+            {lang === "zh" ? "" : " "}
+            <em>{t(home.heroTitleAccent)}</em>
+            {home.heroTitleEnd[lang]}
+          </h1>
+          {intro ? <p className="home-intro">{intro}</p> : <div className="home-intro" />}
+          <div className="home-actions">
+            <a href="#archive-shelf" className="home-button">
+              {t(home.exploreLabel)} <span aria-hidden="true">↗</span>
+            </a>
+            <Link href={shareHref} className="home-button home-button-outline">
+              {t(home.shareLabel)}
             </Link>
           </div>
         </div>
+        <figure className="home-hero-photo">
+          <div className="home-photo-mat">
+            <Image
+              src={home.photo.src}
+              alt={t(home.photo.alt)}
+              width={home.photo.width}
+              height={home.photo.height}
+              sizes="(max-width: 700px) calc(100vw - 70px), (max-width: 1000px) calc(50vw - 72px), 560px"
+              priority
+            />
+          </div>
+          <figcaption>
+            <span>{t(home.photoCaptionLabel)}</span> {t(home.photoCaption)}
+          </figcaption>
+        </figure>
       </section>
 
-      {featured ? (
-        <section className="section">
-          <div className="container widePanel twoCol">
+      <section id="archive-shelf" className="home-volumes" aria-labelledby="volumes-title">
+        <div className="home-container">
+          <div className="home-section-heading">
             <div>
-              <p className="eyebrow">{copy.home.featuredEyebrow}</p>
-              <h2 className="sectionTitle">{pick(featured.title, lang)}</h2>
-              <div className="rule" />
-              <blockquote className="prose">{featuredLead || featuredQuote}</blockquote>
-              <div className="heroActions" style={{ justifyContent: "flex-start" }}>
-                <Link className="button" href={localizeHref(lang, `/stories/${featured.slug}`)}>
-                  {copy.home.readStory}
-                </Link>
-              </div>
+              <p className="home-eyebrow">{t(home.volumesEyebrow)}</p>
+              <h2 id="volumes-title">{t(home.volumesTitle)}</h2>
             </div>
-            {photo ? (
-              <ArchiveImage
-                alt={pick(photo.alt, lang)}
-                className="featuredPhoto"
-                height={720}
-                priority
-                src={photo.src}
-                width={720}
-              />
-            ) : (
-              <div className="archiveArt" aria-hidden="true" />
-            )}
           </div>
-        </section>
-      ) : null}
-
-      <section className="section">
-        <div className="container">
-          <p className="eyebrow">{copy.home.collectionsEyebrow}</p>
-          <h2 className="sectionTitle">{copy.home.collectionsTitle}</h2>
-          <div className="collections">
+          <div className="home-books">
             {archive.collections.map((collection) => (
-              <Link className="collectionCard" href={localizeHref(lang, `/stories/collections/${collection.slug}`)} key={collection.slug}>
-                {pick(collection.label, lang) && pick(collection.label, lang) !== pick(collection.name, lang) ? (
-                  <span>{pick(collection.label, lang)}</span>
-                ) : null}
-                <h3>{pick(collection.name, lang)}</h3>
-                {pick(collection.description, lang) ? <p>{pick(collection.description, lang)}</p> : null}
-              </Link>
+              <div className="home-volume" key={collection.slug}>
+                <VolumeLink
+                  className="volume"
+                  href={localizeHref(lang, `/stories/collections/${collection.slug}`)}
+                  transitionName={volumeTransitionName(collection.slug)}
+                >
+                  <ArchiveVolumeBook collection={collection} cta={copy.stories.exploreVolume} lang={lang} />
+                </VolumeLink>
+              </div>
             ))}
           </div>
         </div>
       </section>
 
-      <section className="section">
-        <div className="container callout">
-          <p className="eyebrow">{copy.home.timelineEyebrow}</p>
-          <h2>{copy.home.timelineTitle}</h2>
-          <p>{copy.home.timelineBody}</p>
-          <Link className="button" href={localizeHref(lang, "/timeline")}>
-            {copy.home.openTimeline}
-          </Link>
+      <section id="interactive-timeline" className="home-timeline" aria-labelledby="timeline-title">
+        <div className="home-container home-history-preview">
+          <div className="home-history-intro">
+            <p className="home-eyebrow">{t(home.timelineEyebrow)}</p>
+            <h2 id="timeline-title">{t(home.timelineTitle)}</h2>
+            {home.timelineParagraphs.map((paragraph, index) =>
+              t(paragraph) ? <p key={index}>{t(paragraph)}</p> : null,
+            )}
+            <Link className="home-text-link" href={localizeHref(lang, "/timeline")} prefetch={false}>
+              {t(home.timelineLinkLabel)} <span aria-hidden="true">↗</span>
+            </Link>
+          </div>
+          <div className="home-history-events">
+            <p className="home-eyebrow">{t(home.timelinePreviewEyebrow)}</p>
+            <HistoryEvents
+              events={home.historyEvents.map((event) => ({
+                period: t(event.period),
+                title: t(event.title),
+                description: t(event.description),
+              }))}
+            />
+          </div>
         </div>
       </section>
-    </>
+
+      <section id="share-your-story" className="home-contribute" aria-labelledby="share-title">
+        <div className="home-container">
+          <div>
+            <p className="home-eyebrow">{t(home.contributeEyebrow)}</p>
+            <h2 id="share-title">{t(home.contributeTitle)}</h2>
+            {t(home.contributeBody) ? <p>{t(home.contributeBody)}</p> : null}
+          </div>
+          <div className="home-contribute-action">
+            <Link href={shareHref} className="home-button">
+              {t(home.contributeButton)} <span aria-hidden="true">↗</span>
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      <section id="research-resources" className="home-research home-container" aria-labelledby="research-title">
+        <div>
+          <p className="home-eyebrow">{t(home.researchEyebrow)}</p>
+          <h2 id="research-title">{t(home.researchTitle)}</h2>
+          {t(home.researchBody) ? <p>{t(home.researchBody)}</p> : null}
+        </div>
+        <div className="home-resource-list">
+          {home.resources.map((resource, index) => (
+            <Link key={`${resource.path}-${index}`} href={localizeHref(lang, resource.path)}>
+              <span className="resource-number">{String(index + 1).padStart(2, "0")}</span>
+              <span>
+                <strong>{t(resource.title)}</strong>
+              </span>
+              <span aria-hidden="true">↗</span>
+            </Link>
+          ))}
+        </div>
+      </section>
+    </div>
   );
 }

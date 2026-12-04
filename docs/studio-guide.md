@@ -1,5 +1,15 @@
 # Adding a story section
 
+## When changes appear on the website
+
+After you publish in Studio, the public website shows the change within 60 seconds. The site keeps a ready-made copy of every page so pages open quickly, and it refreshes that copy at most once a minute.
+
+Publish, wait one minute, then refresh the page. If you still see the old text, refresh once more. The first visitor after the minute triggers the update, so that one refresh may still show the old version.
+
+This applies to every page: home page, stories, collections, timeline, research, and site settings.
+
+## Open the story
+
 Open Studio at `/studio`. In the left menu, choose **Stories**, then open the person, for example **BMNJ**.
 
 Scroll to **Story sections**. Each row shows the life stage, then the section title, such as `Youth and Adolescence (-18) — Realizing the struggle...`.

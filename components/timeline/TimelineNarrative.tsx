@@ -1,6 +1,8 @@
 "use client";
 
+import Image from "next/image";
 import { Fragment } from "react";
+import { isOptimizableImage } from "@/components/media/ArchiveImage";
 import { cardContent, formatQuote, type CardContent, type StoryRef } from "@/lib/timeline/card-content";
 import type { Locale } from "@/lib/i18n";
 import type { TimelineEvent } from "@/lib/timeline/types";
@@ -79,7 +81,11 @@ function NarrativeBody({ card, lang }: { card: CardContent; lang: Locale }) {
           </div>
         ) : (
           <figure className="spiralPhoto" key={item.src}>
-            <img alt={item.alt} src={item.src} />
+            {isOptimizableImage(item.src) ? (
+              <Image alt={item.alt} fill sizes="(max-width: 700px) 92vw, 520px" src={item.src} />
+            ) : (
+              <img alt={item.alt} src={item.src} />
+            )}
           </figure>
         ),
       )}

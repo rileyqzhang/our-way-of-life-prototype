@@ -27,7 +27,7 @@ export function ArchiveVolumeBook({
           <span className="volumeTitle">{pick(collection.name, lang)}</span>
           <span className="volumePhotoFrame">
             {collection.image ? (
-              <ArchiveImage alt={pick(collection.imageAlt, lang)} className="volumePhoto" height={540} priority={priority} src={collection.image} width={350} />
+              <ArchiveImage alt={pick(collection.imageAlt, lang)} className="volumePhoto" height={540} priority={priority} sizes="(max-width: 767px) 320px, min(26vw, 320px)" src={collection.image} width={350} />
             ) : (
               <span className="volumePhoto volumePhoto--empty" />
             )}

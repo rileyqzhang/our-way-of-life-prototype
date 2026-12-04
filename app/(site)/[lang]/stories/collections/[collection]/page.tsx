@@ -80,7 +80,7 @@ export default async function StoryCollectionPage({
         {stories.length ? (
           <div className="participantStoryGrid">
             {stories.map((story) => (
-              <ParticipantCard comingSoon={copy.stories.comingSoon} key={story.slug} lang={lang} readStory={copy.stories.readStory} story={story} />
+              <ParticipantCard comingSoon={copy.stories.comingSoon} fromCollection={collection} key={story.slug} lang={lang} readStory={copy.stories.readStory} story={story} />
             ))}
           </div>
         ) : (

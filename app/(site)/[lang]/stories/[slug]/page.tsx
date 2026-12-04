@@ -1,15 +1,15 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import Link from "next/link";
 import { notFound } from "next/navigation";
+import { StoryBackLink } from "@/components/story/StoryBackLink";
 import { StoryFade } from "@/components/story/StoryFade";
 import { StoryPortable } from "@/components/story/StoryPortable";
 import { StoryTimeline } from "@/components/story/StoryTimeline";
 import { ui } from "@/lib/content/copy";
 import { portraitAlt } from "@/lib/content/derive";
-import { groupStorySegments, localizedBlocks, localizedPlain, portablePlain, readingFallback, storyContentLocale } from "@/lib/content/story-segments";
+import { groupStorySegments, localizedBlocks, localizedPlain, portablePlain, readingFallback, storyContentLocale, type StorySegmentSource } from "@/lib/content/story-segments";
 import { pick } from "@/lib/content/text";
-import { locales, localizeHref } from "@/lib/i18n";
+import { locales, localizeHref, type Locale } from "@/lib/i18n";
 import { readLang } from "@/lib/i18n/request";
 import { sanityImageUrl } from "@/lib/sanity/image";
 import { getStoryDocument, publishedStorySlugs } from "@/lib/sanity/story-document";
@@ -20,6 +20,17 @@ export const revalidate = 60;
 export async function generateStaticParams() {
   const slugs = await publishedStorySlugs();
   return locales.flatMap((lang) => slugs.map((slug) => ({ lang, slug })));
+}
+
+function firstSegmentExcerpt(segments: StorySegmentSource[] | null | undefined, lang: Locale) {
+  for (const segment of segments || []) {
+    const text = portablePlain(localizedBlocks(segment.body, lang)).replace(/\s+/g, " ").trim();
+    if (!text) continue;
+    if (text.length <= 160) return text;
+    const cut = text.slice(0, 157);
+    return `${cut.slice(0, Math.max(cut.lastIndexOf(" "), 120))}…`;
+  }
+  return "";
 }
 
 export async function generateMetadata({
@@ -33,23 +44,17 @@ export async function generateMetadata({
   if (!story) return { title: ui[lang].stories.title };
   const contentLang = storyContentLocale(story, lang);
   const headline = localizedPlain(story.headline, contentLang);
+  const cardIntro = localizedPlain(story.cardIntro, lang);
   const overviewLead = portablePlain(localizedBlocks(story.overview, contentLang)).split(/\n\s*\n/).find(Boolean);
+  const description = overviewLead || cardIntro || headline || firstSegmentExcerpt(story.segments, contentLang);
   return {
     title: story.participantCode || ui[lang].stories.title,
-    description: overviewLead || headline,
+    ...(description ? { description } : {}),
   };
 }
 
-export default async function StoryPage({
-  params,
-  searchParams,
-}: {
-  params: Promise<{ lang: string; slug: string }>;
-  searchParams: Promise<{ from?: string | string[] }>;
-}) {
+export default async function StoryPage({ params }: { params: Promise<{ lang: string; slug: string }> }) {
   const { slug } = await params;
-  const fromParam = (await searchParams).from;
-  const from = Array.isArray(fromParam) ? fromParam[0] : fromParam;
   const lang = await readLang(params);
   const story = await getStoryDocument(slug);
   if (!story?.participantCode) notFound();
@@ -70,23 +75,22 @@ export default async function StoryPage({
   const initial = code.trim().charAt(0).toUpperCase();
   const badge = location ? `${code} · ${location}` : code;
   const collectionName = localizedPlain(story.collectionName, lang);
-  const fromCollection = Boolean(from && story.collectionSlug && from === story.collectionSlug && collectionName);
-  const backHref = fromCollection
-    ? localizeHref(lang, `/stories/collections/${story.collectionSlug}`)
-    : localizeHref(lang, "/stories");
-  const backLabel = fromCollection
-    ? `${copy.story.backTo}${lang === "zh" ? "" : " "}${collectionName}`
-    : copy.story.backParticipants;
+  const backToCollection =
+    story.collectionSlug && collectionName
+      ? {
+          slug: story.collectionSlug,
+          href: localizeHref(lang, `/stories/collections/${story.collectionSlug}`),
+          label: `${copy.story.backTo}${lang === "zh" ? "" : " "}${collectionName}`,
+        }
+      : undefined;
 
   return (
     <article className="storyPage">
       <div className="storyReturn">
-        <Link href={backHref}>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-            <path d="M19 12H5M12 5l-7 7 7 7" />
-          </svg>
-          {backLabel}
-        </Link>
+        <StoryBackLink
+          fallback={{ href: localizeHref(lang, "/stories"), label: copy.story.backParticipants }}
+          collection={backToCollection}
+        />
       </div>
       <section className={["storyHero", photoSrc ? "" : "isFallback", headline ? "" : "isQuiet"].filter(Boolean).join(" ")}>
         {photoSrc ? <Image className="storyHeroImage" src={photoSrc} alt={photoAlt} fill priority sizes="100vw" /> : <p className="storyHeroInitial" aria-hidden="true">{initial}</p>}

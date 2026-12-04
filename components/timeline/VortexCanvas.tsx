@@ -37,6 +37,7 @@ export function VortexCanvas({
   const positionsCb = useRef(onPositions);
   const scrollCb = useRef(onScrollDelta);
   const lastPositions = useRef<Record<string, VortexPoint>>({});
+  const drawRef = useRef<() => void>(() => {});
 
   nodesRef.current = nodes;
   hoveredRef.current = hoveredId;
@@ -45,6 +46,10 @@ export function VortexCanvas({
   openCb.current = onOpen;
   positionsCb.current = onPositions;
   scrollCb.current = onScrollDelta;
+
+  useEffect(() => {
+    drawRef.current();
+  }, [nodes, hoveredId, scrollProgress]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -206,9 +211,17 @@ export function VortexCanvas({
         lastPositions.current = nextPositions;
         positionsCb.current(nextPositions);
       }
-
-      frame = requestAnimationFrame(render);
     };
+
+    let disposed = false;
+    const requestDraw = () => {
+      if (frame || disposed) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        render();
+      });
+    };
+    drawRef.current = requestDraw;
 
     const hitTest = (clientX: number, clientY: number) => {
       const rect = canvas.getBoundingClientRect();
@@ -276,10 +289,20 @@ export function VortexCanvas({
     field.addEventListener("touchstart", onTouchStart, { passive: true });
     field.addEventListener("touchmove", onTouchMove, { passive: false });
     field.addEventListener("touchend", onTouchEnd);
-    frame = requestAnimationFrame(render);
+    const resizeObserver = new ResizeObserver(requestDraw);
+    resizeObserver.observe(canvas);
+    window.addEventListener("scroll", requestDraw, { passive: true });
+    window.addEventListener("resize", requestDraw);
+    document.fonts?.ready.then(requestDraw);
+    requestDraw();
 
     return () => {
+      disposed = true;
       cancelAnimationFrame(frame);
+      drawRef.current = () => {};
+      resizeObserver.disconnect();
+      window.removeEventListener("scroll", requestDraw);
+      window.removeEventListener("resize", requestDraw);
       field.removeEventListener("wheel", onWheel);
       canvas.removeEventListener("pointermove", onPointerMove);
       canvas.removeEventListener("pointerup", onPointerUp);

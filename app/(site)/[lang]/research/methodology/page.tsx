@@ -29,7 +29,7 @@ export default async function ResearchMethodologyPage({ params }: { params: Prom
             </div>
             {photo ? (
               <figure className="researchPortrait">
-                <ArchiveImage alt={pick(page?.photoAlt, lang)} className="researchPortraitPhoto" height={720} src={photo} width={960} />
+                <ArchiveImage alt={pick(page?.photoAlt, lang)} className="researchPortraitPhoto" height={720} sizes="(max-width: 820px) 100vw, 640px" src={photo} width={960} />
               </figure>
             ) : null}
           </div>

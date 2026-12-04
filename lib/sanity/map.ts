@@ -78,7 +78,7 @@ type SanityStory = {
 
 type SanityPage = { slug?: string; title?: LocaleValue; summary?: LocaleValue; body?: LocaleValue };
 
-type SanitySettings = {
+export type SanitySettings = {
   siteName?: LocaleValue;
   contactEmail?: string;
   accessibilityUrl?: string;

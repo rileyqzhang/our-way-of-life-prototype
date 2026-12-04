@@ -8,6 +8,10 @@ export const structure: StructureResolver = (S) =>
         .title("Site settings")
         .id("siteSettings")
         .child(S.document().schemaType("siteSettings").documentId("siteSettings")),
+      S.listItem()
+        .title("Home page")
+        .id("homePage")
+        .child(S.document().schemaType("homePage").documentId("homePage")),
       S.divider(),
       S.documentTypeListItem("collection").title("Collections"),
       S.listItem()

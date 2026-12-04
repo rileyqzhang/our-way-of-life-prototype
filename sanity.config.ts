@@ -57,6 +57,16 @@ export default defineConfig({
               ],
             }),
           },
+          homePage: {
+            select: {},
+            resolve: () => ({
+              locations: [
+                { title: "Home · English", href: "/en" },
+                { title: "Home · Español", href: "/es" },
+                { title: "Home · 中文", href: "/zh" },
+              ],
+            }),
+          },
           timelineEvent: {
             select: { title: "title.en", slug: "slug.current" },
             resolve: (doc) => ({

@@ -105,6 +105,7 @@ export const storyBySlugQuery = defineQuery(`*[_type == "story" && slug.current 
     alt
   },
   headline,
+  cardIntro,
   segments[] {
     _key,
     quote,
@@ -116,6 +117,18 @@ export const storyBySlugQuery = defineQuery(`*[_type == "story" && slug.current 
 }`);
 
 export const storySlugQuery = defineQuery(`*[_type == "story" && defined(slug.current)].slug.current`);
+
+export const siteSettingsQuery = defineQuery(`*[_id == "siteSettings"][0] {
+  siteName,
+  contactEmail,
+  accessibilityUrl,
+  navigation[] { _key, label, path }
+}`);
+
+export const homePageQuery = defineQuery(`*[_id == "homePage"][0]{
+  ...,
+  photo{ asset, alt, "dimensions": asset->metadata.dimensions{ width, height } }
+}`);
 
 export const researchQuery = defineQuery(`{
   "access": *[_id == "researchAccessPage"][0]{

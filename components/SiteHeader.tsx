@@ -16,6 +16,10 @@ function isCurrent(pathname: string, lang: Locale, path: string) {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
+function isTimelinePath(href: string) {
+  return /^\/(en|es|zh)\/timeline(\/|$)/.test(href);
+}
+
 function LanguageLinks({
   lang,
   pathname,
@@ -39,6 +43,7 @@ function LanguageLinks({
             href={query ? `${href}?${query}` : href}
             hrefLang={locale}
             lang={locale}
+            prefetch={isTimelinePath(href) ? false : undefined}
             aria-current={locale === lang ? "true" : undefined}
             onClick={onNavigate}
           >
@@ -94,8 +99,10 @@ export function SiteHeader({ lang }: { lang: Locale }) {
     return () => document.removeEventListener("keydown", onKey);
   }, [open]);
 
+  const isHome = isCurrent(pathname, lang, "/");
+
   return (
-    <header className="archiveHeader">
+    <header className={isHome ? "archiveHeader home-site-header" : "archiveHeader"}>
       <div className="archiveHeaderBar">
         <Link className="archiveLogo" href={localizeHref(lang, "/")} onClick={() => setOpen(false)}>
           <Image src="/images/logo.png" alt={copy.siteName} width={64} height={64} priority />
@@ -132,6 +139,7 @@ export function SiteHeader({ lang }: { lang: Locale }) {
               <Link
                 key={item.path}
                 href={href}
+                prefetch={item.path === "/timeline" ? false : undefined}
                 aria-current={current ? "page" : undefined}
                 onClick={() => setOpen(false)}
               >
