@@ -1,28 +1,17 @@
 import { defineArrayMember, defineField, defineType } from "sanity";
-import { StoryCodeTitleInput } from "../inputs/StoryCodeTitleInput";
 import { lifeStageTitle, lifeStages } from "./lifeStage";
 import { firstFilled } from "./localePreview";
-
-const legacyStoryText =
-  "旧版全文，导入分段后会隐藏，请在 Story sections 里编辑";
-
-function hasStorySections(document: unknown) {
-  if (!document || typeof document !== "object") return false;
-  const segments = (document as { segments?: unknown }).segments;
-  return Array.isArray(segments) && segments.length > 0;
-}
 
 export const story = defineType({
   name: "story",
   title: "Story",
   type: "document",
-  components: { input: StoryCodeTitleInput },
   fields: [
-    defineField({ name: "participantCode", title: "Participant name or code", type: "string", validation: (rule) => rule.required() }),
+    defineField({ name: "participantCode", title: "Participant code", type: "string", validation: (rule) => rule.required() }),
     defineField({
       name: "community",
       title: "Collection",
-      description: "Assign this story to a collection. Create new communities under Collection. Leave this empty when membership has not been verified. Publish the collection before publishing a story that points to it.",
+      description: "Assign this story to a collection. Create new collections under Collections. Leave this empty when membership has not been verified. Publish the collection before publishing a story that points to it.",
       type: "reference",
       to: [{ type: "collection" }],
     }),
@@ -132,65 +121,6 @@ export const story = defineType({
       ],
     }),
     defineField({
-      name: "body",
-      title: "Full story (plain text)",
-      description: legacyStoryText,
-      type: "localeText",
-      hidden: ({ document }) => hasStorySections(document),
-      readOnly: true,
-    }),
-    defineField({
-      name: "article",
-      title: "Full story",
-      description: legacyStoryText,
-      type: "object",
-      hidden: ({ document }) => hasStorySections(document),
-      readOnly: true,
-      fields: (["en", "es", "zh"] as const).map((language) =>
-        defineField({
-          name: language,
-          title: language === "en" ? "English" : language === "es" ? "Español" : "中文",
-          type: "array",
-          of: [
-            defineArrayMember({
-              type: "block",
-              styles: [
-                { title: "Normal", value: "normal" },
-                { title: "Heading", value: "h2" },
-                { title: "Subheading", value: "h3" },
-                { title: "Quotation", value: "blockquote" },
-              ],
-              lists: [
-                { title: "Bulleted", value: "bullet" },
-                { title: "Numbered", value: "number" },
-              ],
-              marks: {
-                decorators: [
-                  { title: "Strong", value: "strong" },
-                  { title: "Emphasis", value: "em" },
-                ],
-                annotations: [
-                  {
-                    name: "link",
-                    type: "object",
-                    title: "Link",
-                    fields: [
-                      defineField({
-                        name: "href",
-                        title: "URL",
-                        type: "url",
-                        validation: (rule) => rule.uri({ scheme: ["http", "https", "mailto"], allowRelative: true }),
-                      }),
-                    ],
-                  },
-                ],
-              },
-            }),
-          ],
-        }),
-      ),
-    }),
-    defineField({
       name: "migration",
       title: "Migration record",
       description: "Written by the Weebly importer. Leave this in place so a later import can tell an editor's changes from the original extract.",
@@ -208,45 +138,31 @@ export const story = defineType({
         defineField({ name: "completeness", title: "Completeness", type: "string", readOnly: true }),
       ],
     }),
-    defineField({
-      name: "participant",
-      title: "Participant",
-      type: "reference",
-      to: [{ type: "person" }],
-      hidden: true,
-      description: "Hidden. The website does not read this reference. The participant code above is the public identifier.",
-    }),
-    defineField({
-      name: "collection",
-      title: "Legacy community",
-      description: "Hidden. The original classification is still stored. The website reads the Collection reference above. Delete this field only after the cleanup checklist confirms every story has that reference.",
-      type: "string",
-      hidden: true,
-      options: {
-        list: [
-          { title: "Latine Immigrant Stories", value: "latine" },
-          { title: "African American Stories", value: "africanAmerican" },
-          { title: "Chinese Immigrant Stories", value: "chinese" },
-        ],
-        layout: "radio",
-      },
-    }),
     defineField({ name: "slug", title: "Slug", type: "slug", options: { source: "participantCode" }, validation: (rule) => rule.required() }),
     defineField({
-      name: "title",
-      title: "Title",
-      type: "localeString",
+      name: "themes",
+      title: "Themes",
+      type: "array",
+      of: [{ type: "string" }],
+      options: { layout: "tags" },
       hidden: true,
-      description: "Hidden. English, Spanish, and Chinese are kept equal to the participant code. Change the code above; this field updates with it.",
+      description: "Hidden. Not shown on the website.",
     }),
-    defineField({ name: "themes", title: "Themes", type: "array", of: [{ type: "string" }], options: { layout: "tags" } }),
     defineField({
       name: "relatedEvents",
       title: "Related timeline events",
       type: "array",
       of: [{ type: "reference", to: [{ type: "timelineEvent" }] }],
+      hidden: true,
+      description: "Hidden. Timeline events already link to stories; the website does not read this list.",
     }),
-    defineField({ name: "externalHref", title: "Current public archive URL", type: "url" }),
+    defineField({
+      name: "externalHref",
+      title: "Current public archive URL",
+      type: "url",
+      hidden: true,
+      description: "Hidden. Old Weebly URL kept for migration reference; not shown on the website.",
+    }),
     defineField({ name: "published", title: "Published", type: "boolean", initialValue: false }),
   ],
   preview: {

@@ -16,12 +16,22 @@ type SanityDoc = Record<string, unknown> & {
 function locale(value: unknown, fallback: LocalizedText): LocalizedText {
   if (!value || typeof value !== "object") return fallback;
   const item = value as LocaleValue;
-  return { en: item?.en || "", es: item?.es || "", zh: item?.zh || "" };
+  return {
+    en: item?.en?.trim() || fallback.en,
+    es: item?.es?.trim() || fallback.es,
+    zh: item?.zh?.trim() || fallback.zh,
+  };
 }
 
-function list<F>(value: unknown, fallback: F[], map: (item: Record<string, unknown>) => F): F[] {
+function list<F>(
+  value: unknown,
+  fallback: F[],
+  map: (item: Record<string, unknown>, index: number) => F,
+): F[] {
   if (!Array.isArray(value)) return fallback;
-  return value.filter((item) => item && typeof item === "object").map((item) => map(item as Record<string, unknown>));
+  return value
+    .filter((item) => item && typeof item === "object")
+    .map((item, index) => map(item as Record<string, unknown>, index));
 }
 
 const empty: LocalizedText = { en: "", es: "", zh: "" };
@@ -45,16 +55,19 @@ function mapHome(doc: SanityDoc | null): HomeContent {
       guideButton: access("guideButton"),
       guideTitle: access("guideTitle"),
       guideIntro: access("guideIntro"),
-      guideItems: list(a.guideItems, d.accessibility.guideItems, (item) => locale(item, empty)),
-      guideLinks: list(a.guideLinks, d.accessibility.guideLinks, (item) => ({
-        label: locale(item.label, empty),
-        url: typeof item.url === "string" ? item.url : "",
+      guideItems: list(a.guideItems, d.accessibility.guideItems, (item, index) =>
+        locale(item, d.accessibility.guideItems[index] || empty),
+      ),
+      guideLinks: list(a.guideLinks, d.accessibility.guideLinks, (item, index) => ({
+        label: locale(item.label, d.accessibility.guideLinks[index]?.label || empty),
+        url: typeof item.url === "string" ? item.url : d.accessibility.guideLinks[index]?.url || "",
       })).filter((item) => item.url),
       guideClose: access("guideClose"),
     },
     heroEyebrow: field("heroEyebrow"),
     heroTitleLead: field("heroTitleLead"),
     heroTitleAccent: field("heroTitleAccent"),
+    // Optional lines: empty means hide, so do not pull defaults back in.
     heroTitleEnd: locale(doc.heroTitleEnd, empty),
     heroIntro: locale(doc.heroIntro, empty),
     exploreLabel: field("exploreLabel"),
@@ -68,14 +81,19 @@ function mapHome(doc: SanityDoc | null): HomeContent {
     volumesTitle: field("volumesTitle"),
     timelineEyebrow: field("timelineEyebrow"),
     timelineTitle: field("timelineTitle"),
-    timelineParagraphs: list(doc.timelineParagraphs, d.timelineParagraphs, (item) => locale(item, empty)),
+    timelineParagraphs: list(doc.timelineParagraphs, d.timelineParagraphs, (item, index) =>
+      locale(item, d.timelineParagraphs[index] || empty),
+    ),
     timelineLinkLabel: field("timelineLinkLabel"),
     timelinePreviewEyebrow: field("timelinePreviewEyebrow"),
-    historyEvents: list(doc.historyEvents, d.historyEvents, (item) => ({
-      period: locale(item.period, empty),
-      title: locale(item.title, empty),
-      description: locale(item.description, empty),
-    })),
+    historyEvents: list(doc.historyEvents, d.historyEvents, (item, index) => {
+      const fallback = d.historyEvents[index];
+      return {
+        period: locale(item.period, fallback?.period || empty),
+        title: locale(item.title, fallback?.title || empty),
+        description: locale(item.description, fallback?.description || empty),
+      };
+    }),
     contributeEyebrow: field("contributeEyebrow"),
     contributeTitle: field("contributeTitle"),
     contributeBody: field("contributeBody"),
@@ -83,9 +101,9 @@ function mapHome(doc: SanityDoc | null): HomeContent {
     researchEyebrow: field("researchEyebrow"),
     researchTitle: field("researchTitle"),
     researchBody: field("researchBody"),
-    resources: list(doc.resources, d.resources, (item) => ({
-      title: locale(item.title, empty),
-      path: typeof item.path === "string" ? item.path : "",
+    resources: list(doc.resources, d.resources, (item, index) => ({
+      title: locale(item.title, d.resources[index]?.title || empty),
+      path: typeof item.path === "string" ? item.path : d.resources[index]?.path || "",
     })).filter((item) => item.path),
   };
 }

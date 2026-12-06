@@ -1,22 +1,20 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
-import { GoogleStoryTranslate } from "@/components/story/GoogleStoryTranslate";
 import { ProtectLiteral } from "@/components/story/ProtectLiteral";
 import { StoryBackLink } from "@/components/story/StoryBackLink";
 import { StoryFade } from "@/components/story/StoryFade";
 import { StoryPhotoCredit } from "@/components/story/StoryPhotoCredit";
 import { StoryPortable } from "@/components/story/StoryPortable";
 import { StoryTimeline } from "@/components/story/StoryTimeline";
-import { StoryTranslateGuideLink } from "@/components/story/StoryTranslateGuideLink";
 import { ui } from "@/lib/content/copy";
 import { portraitAlt } from "@/lib/content/derive";
-import { browseText, groupStorySegments, localizedBlocks, localizedPlain, portablePlain, readingFallback, storyContentLocale, type StorySegmentSource } from "@/lib/content/story-segments";
+import { browseText, groupStorySegments, localizedBlocks, localizedPlain, portablePlain, storyContentLocale, type StorySegmentSource } from "@/lib/content/story-segments";
 import { pick } from "@/lib/content/text";
 import { locales, localizeHref, type Locale } from "@/lib/i18n";
 import { readLang } from "@/lib/i18n/request";
 import { hotspotObjectPosition, sanityImageUrl } from "@/lib/sanity/image";
-import { getStoryDocument, publishedStorySlugs, type StoryPageWording } from "@/lib/sanity/story-document";
+import { getStoryDocument, publishedStorySlugs } from "@/lib/sanity/story-document";
 
 export const dynamicParams = true;
 export const revalidate = 60;
@@ -35,12 +33,6 @@ function firstSegmentExcerpt(segments: StorySegmentSource[] | null | undefined, 
     return `${cut.slice(0, Math.max(cut.lastIndexOf(" "), 120))}…`;
   }
   return "";
-}
-
-function languageNote(wording: StoryPageWording | null | undefined, original: Locale, page: Locale, fallback: string) {
-  if (original === page) return "";
-  const field = original === "en" ? wording?.toldInEnglish : original === "es" ? wording?.toldInSpanish : wording?.toldInChinese;
-  return field?.[page]?.trim() || fallback;
 }
 
 export async function generateMetadata({
@@ -72,19 +64,11 @@ export default async function StoryPage({ params }: { params: Promise<{ lang: st
   const copy = ui[lang];
   const code = story.participantCode;
   const originalLang = storyContentLocale(story, lang);
-  const sameLanguage = originalLang === lang;
-  const note = languageNote(story.wording, originalLang, lang, copy.story.toldIn[originalLang]);
-  const sameLangPrompt =
-    story.wording?.translateSameLangPrompt?.[lang]?.trim() || copy.story.translateSameLangPrompt;
-  const translateHelp = story.wording?.translateHelp?.[lang]?.trim() || copy.story.translateHelp;
-  const bannerText = sameLanguage ? sameLangPrompt : note;
   // Story content stays in the original language; browse fields on cards use the page language elsewhere.
   const location = browseText(story.location, originalLang, originalLang);
   const headline = browseText(story.headline, originalLang, originalLang);
   const overview = localizedBlocks(story.overview, originalLang).filter((block) => (block.children || []).some((child) => child.text?.trim()));
   const stages = groupStorySegments(story.segments, originalLang, originalLang);
-  const hasSegments = stages.some((stage) => !stage.empty);
-  const fallback = hasSegments ? null : readingFallback(story.article, story.body, originalLang);
   const photo = story.photographs?.[0];
   const photoSrc = sanityImageUrl(photo?.image, { width: 2400, height: 1350 }) || photo?.legacySrc?.trim() || "";
   const photoAlt = localizedPlain(photo?.alt, lang) || pick(portraitAlt(code), lang);
@@ -151,32 +135,6 @@ export default async function StoryPage({ params }: { params: Promise<{ lang: st
           />
         </div>
       ) : null}
-      <section
-        className={["storyLanguageBanner", "notranslate", sameLanguage ? "isCompact" : ""].filter(Boolean).join(" ")}
-        role="status"
-        aria-live="polite"
-        translate="no"
-      >
-        <span className="storyLanguageGlobe" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8">
-            <circle cx="12" cy="12" r="9" />
-            <path d="M3 12h18M12 3c2.8 2.7 4.2 5.7 4.2 9s-1.4 6.3-4.2 9c-2.8-2.7-4.2-5.7-4.2-9S9.2 5.7 12 3z" />
-          </svg>
-        </span>
-        <div className="storyLanguageBannerCopy">
-          <div className="storyLanguageBannerRow">
-            {bannerText ? <p>{bannerText}</p> : null}
-            <GoogleStoryTranslate
-              ariaLabel={copy.story.translateSelectLabel}
-              originalLabel={copy.story.translateOriginal}
-              pageLanguage={originalLang}
-              storyKey={slug}
-              unavailableMessage={copy.story.translateUnavailable}
-            />
-          </div>
-          {translateHelp ? <StoryTranslateGuideLink label={translateHelp} /> : null}
-        </div>
-      </section>
 
       <div className="storyColumns">
         <StoryTimeline
@@ -244,19 +202,6 @@ export default async function StoryPage({ params }: { params: Promise<{ lang: st
                 </section>
               </StoryFade>
             ))}
-          {fallback ? (
-            <div className="storyFallback" lang={originalLang}>
-              {fallback.kind === "blocks" ? (
-                <StoryPortable protectCode={code} value={fallback.blocks} />
-              ) : (
-                fallback.paragraphs.map((paragraph, index) => (
-                  <p key={`${index}-${paragraph.slice(0, 24)}`}>
-                    <ProtectLiteral code={code} text={paragraph} />
-                  </p>
-                ))
-              )}
-            </div>
-          ) : null}
         </div>
       </div>
     </article>

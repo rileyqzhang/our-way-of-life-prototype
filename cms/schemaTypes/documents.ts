@@ -1,36 +1,6 @@
 import { defineField, defineType } from "sanity";
 import { firstFilled } from "./localePreview";
 
-export const person = defineType({
-  name: "person",
-  title: "Person",
-  type: "document",
-  fields: [
-    defineField({ name: "name", title: "Name", type: "string", validation: (rule) => rule.required() }),
-    defineField({
-      name: "roleKind",
-      title: "Role",
-      type: "string",
-      options: {
-        list: [
-          { title: "Participant", value: "participant" },
-          { title: "Team member", value: "team" },
-        ],
-      },
-      validation: (rule) => rule.required(),
-    }),
-    defineField({ name: "role", title: "Role label", type: "localeString" }),
-    defineField({ name: "bio", title: "Biography", type: "localeText" }),
-    defineField({ name: "photograph", title: "Photograph", type: "photograph" }),
-  ],
-  preview: {
-    select: { title: "name", en: "role.en", es: "role.es", zh: "role.zh", media: "photograph.image" },
-    prepare({ title, en, es, zh, media }: { title?: string; en?: string; es?: string; zh?: string; media?: any }) {
-      return { title, subtitle: firstFilled(en, es, zh), media };
-    },
-  },
-});
-
 export const page = defineType({
   name: "page",
   title: "Page",

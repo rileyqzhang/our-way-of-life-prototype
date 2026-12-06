@@ -45,8 +45,13 @@ export const localCollectionPage: CollectionPageCopy = {
   titleSuffix: text("Their Words. Their Lives.", "Sus palabras. Sus vidas.", "他们的话。他们的生活。"),
 };
 
-function filledOr(value: LocalizedText | undefined, fallback: LocalizedText) {
-  return hasText(value) ? (value as LocalizedText) : fallback;
+function filledOr(value: LocalizedText | undefined, fallback: LocalizedText): LocalizedText {
+  if (!value) return fallback;
+  return {
+    en: value.en?.trim() || fallback.en,
+    es: value.es?.trim() || fallback.es,
+    zh: value.zh?.trim() || fallback.zh,
+  };
 }
 
 export function mergeCollectionPage(remote: Partial<CollectionPageCopy> | null | undefined): CollectionPageCopy {
@@ -133,13 +138,14 @@ export function mergeCollections(remote: ArchiveCollection[], local: ArchiveColl
   for (const collection of remote) {
     if (!collection.slug || !hasText(collection.name)) continue;
     const current = bySlug.get(collection.slug);
+    const empty = { en: "", es: "", zh: "" };
     bySlug.set(collection.slug, {
       slug: collection.slug,
-      name: collection.name,
-      description: hasText(collection.description) ? collection.description : current?.description || { en: "", es: "", zh: "" },
-      label: hasText(collection.label) ? collection.label : current?.label || collection.name,
+      name: filledOr(collection.name, current?.name || empty),
+      description: filledOr(collection.description, current?.description || empty),
+      label: filledOr(collection.label, current?.label || collection.name || empty),
       image: collection.image || current?.image,
-      imageAlt: hasText(collection.imageAlt) ? collection.imageAlt : current?.imageAlt || { en: "", es: "", zh: "" },
+      imageAlt: filledOr(collection.imageAlt, current?.imageAlt || empty),
       displayOrder: collection.displayOrder,
     });
   }

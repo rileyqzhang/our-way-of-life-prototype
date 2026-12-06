@@ -13,7 +13,7 @@ import type {
   TimelineSource,
   TimelineStructuredEvent,
 } from "@/lib/timeline/types";
-import { hotspotObjectPosition, sanityImageUrl } from "@/lib/sanity/image";
+import { hotspotObjectPosition, sanityImageUrl, volumeCoverImageUrl } from "@/lib/sanity/image";
 
 type LocaleValue = Partial<LocalizedText> | null | undefined;
 
@@ -99,7 +99,12 @@ type SanityCollection = {
   name?: LocaleValue;
   description?: LocaleValue;
   displayOrder?: number;
-  cover?: { asset?: { _ref?: string }; alt?: LocaleValue } | null;
+  cover?: {
+    asset?: { _ref?: string };
+    hotspot?: { x?: number; y?: number; height?: number; width?: number } | null;
+    crop?: { top?: number; bottom?: number; left?: number; right?: number } | null;
+    alt?: LocaleValue;
+  } | null;
 };
 
 type SanityCollectionPage = { backLabel?: LocaleValue; eyebrow?: LocaleValue; titleSuffix?: LocaleValue };
@@ -107,12 +112,8 @@ type SanityCollectionPage = { backLabel?: LocaleValue; eyebrow?: LocaleValue; ti
 type SanityStory = {
   slug?: string;
   participantCode?: string;
-  collection?: string;
   communitySlug?: string;
-  title?: LocaleValue;
   overview?: { en?: StoryArticleBlock[] | null; es?: StoryArticleBlock[] | null; zh?: StoryArticleBlock[] | null } | null;
-  body?: LocaleValue;
-  article?: { en?: StoryArticleBlock[] | null; es?: StoryArticleBlock[] | null; zh?: StoryArticleBlock[] | null } | null;
   location?: LocaleValue;
   externalHref?: string;
   published?: boolean;
@@ -298,14 +299,6 @@ function mapOverview(overview: SanityStory["overview"]): LocalizedText | undefin
   return text.en || text.es || text.zh ? text : undefined;
 }
 
-function mapArticle(article: SanityStory["article"]): ArchiveStory["article"] {
-  const en = article?.en || [];
-  const es = article?.es || [];
-  const zh = article?.zh || [];
-  if (!en.length && !es.length && !zh.length) return undefined;
-  return { en, es, zh };
-}
-
 export function mapCollections(collections: SanityCollection[] | null | undefined): ArchiveCollection[] {
   return (collections || [])
     .filter((collection) => collection.slug && (collection.name?.en || collection.name?.es || collection.name?.zh))
@@ -316,7 +309,8 @@ export function mapCollections(collections: SanityCollection[] | null | undefine
         name: locale(collection.name),
         description: locale(collection.description),
         label: { en: "", es: "", zh: "" },
-        image: sanityImageUrl(collection.cover, 1200) || undefined,
+        // urlFor(cover) with crop + hotspot + fit("crop") for the vertical book window.
+        image: volumeCoverImageUrl(collection.cover) || undefined,
         imageAlt: alt,
         displayOrder: collection.displayOrder ?? 0,
       };
@@ -339,8 +333,6 @@ export function mapStories(stories: SanityStory[] | null | undefined): ArchiveSt
         participantCode: code,
         title: { en: code, es: code, zh: code },
         overview: mapOverview(story.overview),
-        body: story.body && (story.body.en || story.body.es || story.body.zh) ? locale(story.body) : undefined,
-        article: mapArticle(story.article),
         location: story.location && (story.location.en || story.location.es || story.location.zh) ? locale(story.location) : undefined,
         photographs: (story.photographs || []).map((photo) => mapPhoto(photo, code)).filter((photo): photo is Photo => Boolean(photo)),
         headline: story.headline && (story.headline.en || story.headline.es || story.headline.zh) ? locale(story.headline) : undefined,

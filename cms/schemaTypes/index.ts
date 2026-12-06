@@ -1,6 +1,6 @@
 import { collection } from "./collection";
 import { collectionPage } from "./collectionPage";
-import { page, person, siteSettings } from "./documents";
+import { page, siteSettings } from "./documents";
 import { homePage } from "./homePage";
 import { localeBlock, localeString, localeText } from "./locale";
 import { photograph } from "./photograph";
@@ -32,7 +32,6 @@ export const schemaTypes = [
   researchMethodologyPage,
   researchPublicationsPage,
   timelineEvent,
-  person,
   page,
   siteSettings,
   survey,

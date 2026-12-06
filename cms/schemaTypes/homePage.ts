@@ -60,7 +60,7 @@ export const homePage = defineType({
     defineField({
       name: "historyEvents",
       title: "Historical events",
-      description: "The first event is open when the page loads. Drag to reorder.",
+      description: "Short previews shown on the home page only. Editing these does not change the full timeline. The first event is open when the page loads. Drag to reorder.",
       type: "array",
       group: "timeline",
       of: [

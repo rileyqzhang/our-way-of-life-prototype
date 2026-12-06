@@ -5,10 +5,6 @@ export const structure: StructureResolver = (S) =>
     .title("Archive")
     .items([
       S.listItem()
-        .title("Site settings")
-        .id("siteSettings")
-        .child(S.document().schemaType("siteSettings").documentId("siteSettings")),
-      S.listItem()
         .title("Home page")
         .id("homePage")
         .child(S.document().schemaType("homePage").documentId("homePage")),
@@ -19,10 +15,6 @@ export const structure: StructureResolver = (S) =>
         .id("collectionPage")
         .child(S.document().schemaType("collectionPage").documentId("collectionPage")),
       S.documentTypeListItem("story").title("Stories"),
-      S.listItem()
-        .title("Story page wording")
-        .id("storyPage")
-        .child(S.document().schemaType("storyPage").documentId("storyPage")),
       S.divider(),
       S.listItem()
         .title("Our Team page wording")
@@ -49,14 +41,6 @@ export const structure: StructureResolver = (S) =>
           S.documentTypeList("timelineEvent")
             .title("Timeline events")
             .defaultOrdering([{ field: "displayOrder", direction: "asc" }]),
-        ),
-      S.listItem()
-        .title("Pages")
-        .child(
-          S.documentTypeList("page")
-            .title("Pages")
-            // Contact page documents stay in the dataset until final cleanup; hide them in Studio.
-            .filter('_type == "page" && slug.current != "contact"'),
         ),
       S.divider(),
       S.listItem()

@@ -5,21 +5,10 @@ import { client, previewClient } from "@/lib/sanity/client";
 import { isSanityConfigured } from "@/lib/sanity/env";
 import { storyBySlugQuery, storySlugQuery } from "@/lib/sanity/queries";
 
-export type StoryPageWording = {
-  toldInEnglish?: StoryText;
-  toldInSpanish?: StoryText;
-  toldInChinese?: StoryText;
-  translateSameLangPrompt?: StoryText;
-  translateHelp?: StoryText;
-};
-
 export type StoryDocument = {
   slug?: string | null;
   participantCode?: string | null;
-  title?: StoryText;
   location?: StoryText;
-  body?: StoryText;
-  article?: { en?: StoryBlock[] | null; es?: StoryBlock[] | null; zh?: StoryBlock[] | null } | null;
   overview?: { en?: StoryBlock[] | null; es?: StoryBlock[] | null; zh?: StoryBlock[] | null } | null;
   collectionSlug?: string | null;
   collectionName?: StoryText;
@@ -39,7 +28,6 @@ export type StoryDocument = {
   headline?: StoryText;
   cardIntro?: StoryText;
   segments?: StorySegmentSource[] | null;
-  wording?: StoryPageWording | null;
 };
 
 function screenshotClient() {

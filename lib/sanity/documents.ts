@@ -25,7 +25,6 @@ export function sanityDocuments(archive: ArchiveContent = localArchive()) {
     _type: "story",
     participantCode: story.participantCode,
     slug: { _type: "slug", current: story.slug },
-    title: localeString(story.title),
     headline: localeText(
       story.headline ||
         story.quotations.find((quotation) => quotation.text.en || quotation.text.es || quotation.text.zh)?.text || {

@@ -1,4 +1,5 @@
 import { defineArrayMember, defineField, defineType } from "sanity";
+import { TimelineParticipantCodeInput } from "../inputs/TimelineParticipantCodeInput";
 import { firstFilled } from "./localePreview";
 
 export const timelineEvent = defineType({
@@ -207,7 +208,9 @@ export const timelineEvent = defineType({
               title: "Participant code",
               type: "string",
               description:
-                "Archive code such as BMNJ or MLNJ. Required when there is no story link. When a story is linked, the website still shows this code if filled; otherwise it uses the story’s code.",
+                "Archive code such as BMNJ or MLNJ. Required when there is no story link. When a story is linked, this field is filled from the story and becomes read-only.",
+              readOnly: ({ parent }) => Boolean(parent?.story),
+              components: { input: TimelineParticipantCodeInput },
             }),
             defineField({
               name: "quote",

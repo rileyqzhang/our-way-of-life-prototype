@@ -5,14 +5,15 @@ const note = (name: string, language: string) =>
     name,
     title: `Note when the story is told in ${language}`,
     type: "localeText",
-    description: `Shown above the Google translate menu when this story’s original language is ${language} and the website is in another language. Write the full sentence, for example: “This story is told in Spanish. Choose a language to translate it:”`,
+    hidden: true,
+    description: `Reserved wording for a future language note when this story’s original language is ${language}.`,
   });
 
 export const storyPage = defineType({
   name: "storyPage",
   title: "Story page wording",
   type: "document",
-  description: "Shared wording for every story page, including the Google translate banner.",
+  description: "Shared wording for every story page. Banner fields are kept hidden for possible reuse.",
   fields: [
     note("toldInEnglish", "English"),
     note("toldInSpanish", "Spanish"),
@@ -21,14 +22,15 @@ export const storyPage = defineType({
       name: "translateSameLangPrompt",
       title: "Translate prompt when languages match",
       type: "localeString",
-      description:
-        "Shorter line shown with the translate menu when the website language already matches the story language. Example: “Choose a language to translate this story:”",
+      hidden: true,
+      description: "Reserved shorter language-note line when the website language already matches the story language.",
     }),
     defineField({
       name: "translateHelp",
       title: "Link to the accessibility guide (optional)",
       type: "localeString",
-      description: "Optional. Opens the accessibility guide from the language banner.",
+      hidden: true,
+      description: "Reserved optional link label for a future language note.",
     }),
   ],
   preview: { prepare: () => ({ title: "Story page wording" }) },

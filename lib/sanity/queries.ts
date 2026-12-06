@@ -8,6 +8,8 @@ export const archiveQuery = defineQuery(`{
     displayOrder,
     cover {
       asset,
+      hotspot,
+      crop,
       alt
     }
   },
@@ -51,36 +53,13 @@ export const archiveQuery = defineQuery(`{
       narrative,
       "storySlug": story->slug.current,
       "participantCode": coalesce(code, story->participantCode)
-    },
-    // Legacy block stream — used only until structured migration is published.
-    blocks[] {
-      _type,
-      _key,
-      text,
-      emphasis,
-      participantCode,
-      externalHref,
-      legacySrc,
-      image,
-      imageAlt,
-      caption,
-      title,
-      "storySlug": story->slug.current,
-      description,
-      domain,
-      linkImage,
-      src,
-      videoTitle
     }
   },
   "stories": *[_type == "story"] | order(participantCode asc) {
     "slug": slug.current,
     participantCode,
     "communitySlug": community->slug.current,
-    title,
     overview,
-    body,
-    article,
     location,
     externalHref,
     published,
@@ -126,10 +105,7 @@ export const archiveQuery = defineQuery(`{
 export const storyBySlugQuery = defineQuery(`*[_type == "story" && slug.current == $slug][0]{
   "slug": slug.current,
   participantCode,
-  title,
   location,
-  body,
-  article,
   overview,
   "collectionSlug": community->slug.current,
   "collectionName": community->name,
@@ -157,7 +133,6 @@ export const storyBySlugQuery = defineQuery(`*[_type == "story" && slug.current 
     },
     lifeStage
   },
-  "wording": *[_id == "storyPage"][0] { toldInEnglish, toldInSpanish, toldInChinese, translateSameLangPrompt, translateHelp }
 }`);
 
 export const aboutPageQuery = defineQuery(`*[_id == "aboutPage"][0]{ eyebrow, title }`);

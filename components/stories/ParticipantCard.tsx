@@ -2,8 +2,7 @@ import Link from "next/link";
 import { ArchiveImage } from "@/components/media/ArchiveImage";
 import { PortraitPlaceholder } from "@/components/PortraitPlaceholder";
 import type { ArchiveStory } from "@/lib/content/derive";
-import { openingQuotation, pick } from "@/lib/content/text";
-import { omitElicitationPlain } from "@/lib/content/story-segments";
+import { pick } from "@/lib/content/text";
 import { localizeHref, type Locale } from "@/lib/i18n";
 
 function stripQuotes(text: string) {
@@ -38,17 +37,7 @@ export function ParticipantCard({
     .filter(Boolean)
     .slice(0, 2)
     .join(" ");
-  const legacyQuote = openingQuotation(
-    story.body
-      ? {
-          en: omitElicitationPlain(story.body.en || ""),
-          es: omitElicitationPlain(story.body.es || ""),
-          zh: omitElicitationPlain(story.body.zh || ""),
-        }
-      : undefined,
-    lang,
-  );
-  const quote = headline || overviewLead || stripQuotes(legacyQuote);
+  const quote = headline || overviewLead;
   const intro = cardIntroIn(story, lang);
   const location = pick(story.location, lang);
   const hasStory = story.hasSegments === true;

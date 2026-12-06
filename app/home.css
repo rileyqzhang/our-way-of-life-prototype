@@ -3,7 +3,8 @@
 :where(.archive-home, .archive-utility, .archive-guide) :where(h1, h2, h3) { font-size: inherit; font-weight: inherit; }
 :where(.archive-home) :where(ol, ul) { list-style: none; }
 :where(.archive-home, .archive-utility, .archive-guide) :where(button) { background: transparent; border: 0 solid; border-radius: 0; padding: 0; }
-:where(.archive-home) :where(img) { height: auto; }
+/* Keep ordinary home images fluid; book-cover photos must fill their absolute frame. */
+:where(.archive-home) :where(img):not(.volumePhoto) { height: auto; }
 :where(.archive-home, .archive-utility, .archive-guide) ::before, :where(.archive-home, .archive-utility, .archive-guide) ::after { box-sizing: border-box; }
 .archive-guide { font-size: 1rem; line-height: 1.5; }
 

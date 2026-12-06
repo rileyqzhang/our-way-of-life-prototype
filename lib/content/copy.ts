@@ -67,12 +67,6 @@ export type UiCopy = {
     timeline: string;
     imageSharedBy: string;
     illustrativeImage: string;
-    translateHelp: string;
-    translateSameLangPrompt: string;
-    translateSelectLabel: string;
-    translateOriginal: string;
-    translateUnavailable: string;
-    toldIn: { en: string; es: string; zh: string };
   };
   notFound: {
     title: string;
@@ -215,16 +209,6 @@ const en: UiCopy = {
     timeline: "Story timeline",
     imageSharedBy: "Image shared by {code}",
     illustrativeImage: "Illustrative image",
-    translateHelp: "About translation and privacy",
-    translateSameLangPrompt: "Choose a language to translate this story:",
-    translateSelectLabel: "Translate this story",
-    translateOriginal: "Original",
-    translateUnavailable: "Translation is unavailable right now. You can use your browser's translate option.",
-    toldIn: {
-      en: "This story is told in English. Choose a language to translate it:",
-      es: "This story is told in Spanish. Choose a language to translate it:",
-      zh: "This story is told in Chinese. Choose a language to translate it:",
-    },
   },
   notFound: {
     title: "Page not found",
@@ -371,17 +355,6 @@ const es: UiCopy = {
     timeline: "Línea de la historia",
     imageSharedBy: "Imagen compartida por {code}",
     illustrativeImage: "Imagen ilustrativa",
-    translateHelp: "Acerca de la traducción y la privacidad",
-    translateSameLangPrompt: "Elige un idioma para traducir esta historia:",
-    translateSelectLabel: "Traducir esta historia",
-    translateOriginal: "Original",
-    translateUnavailable:
-      "La traducción no está disponible en este momento. Puedes usar la opción de traducción de tu navegador.",
-    toldIn: {
-      en: "Esta historia está contada en inglés. Elige un idioma para traducirla:",
-      es: "Esta historia está contada en español. Elige un idioma para traducirla:",
-      zh: "Esta historia está contada en chino. Elige un idioma para traducirla:",
-    },
   },
   notFound: {
     title: "Página no encontrada",
@@ -527,16 +500,6 @@ const zh: UiCopy = {
     timeline: "故事时间线",
     imageSharedBy: "由 {code} 分享的图片",
     illustrativeImage: "示意图",
-    translateHelp: "关于翻译与隐私",
-    translateSameLangPrompt: "选择一种语言来翻译这个故事：",
-    translateSelectLabel: "翻译这个故事",
-    translateOriginal: "原文",
-    translateUnavailable: "翻译功能暂时不可用。你可以使用浏览器自带的翻译选项。",
-    toldIn: {
-      en: "这个故事以英语讲述。请选择一种语言来翻译：",
-      es: "这个故事以西班牙语讲述。请选择一种语言来翻译：",
-      zh: "这个故事以中文讲述。请选择一种语言来翻译：",
-    },
   },
   notFound: {
     title: "找不到页面",

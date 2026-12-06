@@ -60,7 +60,7 @@ async function main() {
       "Elige un idioma para traducir esta historia:",
       "选择一种语言来翻译这个故事：",
     ),
-    translateHelp: localeString("About translation and privacy", "Acerca de la traducción y la privacidad", "关于翻译与隐私"),
+    translateHelp: localeString("Language note help", "Ayuda de la nota de idioma", "语言说明帮助"),
   });
 
   // Home share banner body

@@ -16,15 +16,23 @@ export function sanityImageUrl(
   const options = typeof widthOrOptions === "number" ? { width: widthOrOptions } : widthOrOptions;
   const width = options.width ?? 1200;
   try {
+    // Passing the full image object (asset + crop + hotspot) lets @sanity/image-url
+    // honor Studio crop/hotspot when fit("crop") is used.
     let image = builder.image(source).width(width).auto("format");
     if (options.height) {
-      // With hotspot/crop on the source, fit("crop") keeps the focal subject in frame.
       image = image.height(options.height).fit("crop");
     }
     return image.url();
   } catch {
     return "";
   }
+}
+
+/** Book-cover photo window (~350×455 on the shelf). */
+export const VOLUME_COVER_IMAGE = { width: 700, height: 910 } as const;
+
+export function volumeCoverImageUrl(source: SanityImageSource | null | undefined) {
+  return sanityImageUrl(source, VOLUME_COVER_IMAGE);
 }
 
 export function hotspotObjectPosition(

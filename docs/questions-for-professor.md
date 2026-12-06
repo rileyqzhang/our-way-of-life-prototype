@@ -80,6 +80,10 @@ Please confirm these two points:
 
 GJSF 和 JMOK 的卡片地名是推断的，请教授确认。代号后缀 SF 代表旧金山，OK 代表奥克兰。GJSF 的 Overview 写她移民后在旧金山的教会办学；JMOK 的 Overview 写他 1998 年来到 Oakland，并在奥克兰服务。这两处都没有直接写「现居」。卡片上现在是：GJSF「广东珠海 → 旧金山」，JMOK「广东台山 → 奥克兰」。
 
+# Note: African American headline quotes aligned to the old site
+
+The story-page headlines (hero quotations) for **BMNJ**, **WPNY**, **RBNY**, and **MLNJ** were updated to match the yellow header quotations on the old archive site (https://www.ourwayoflifearchive.com). Spanish and Chinese for these four were machine-translated from that English source for review. Outer quotation marks were removed in Sanity because the website already styles headlines as quotations.
+
 # Questions for the professor: home page
 
 ## Research resources text
@@ -89,3 +93,13 @@ The text under "Resources for Research, Advocacy & Community Engagement" on the 
 ## Accessibility guide, timeline tip
 
 The prototype's guide says the full timeline "opens in a new tab". On the website the link stays in the same tab, so the tip now reads "…or follow the link to the full interactive timeline." It can be changed in Studio under Home page → Accessibility bar.
+
+# Questions for the professor: life stages
+
+Story sections are grouped into three life stages in Studio:
+
+- Youth and Adolescence (-18)
+- Adulthood (20-59)
+- Older Adulthood (60+)
+
+Ages **19** fall in the gap between Youth (-18) and Adulthood (20-59). Please tell us whether 19 should count as youth, as adulthood, or whether the age bands should be rewritten (for example Youth through 19, or Adulthood from 18).

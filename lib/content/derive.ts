@@ -50,14 +50,12 @@ export type ArchiveStory = {
   participantCode: string;
   title: LocalizedText;
   overview?: LocalizedText;
-  body?: LocalizedText;
   location?: LocalizedText;
   photographs: Photo[];
   headline?: LocalizedText;
   cardIntro?: LocalizedText;
   quotations: StoryQuotation[];
   relatedEvents: RelatedEvent[];
-  article?: { en: StoryArticleBlock[]; es: StoryArticleBlock[]; zh: StoryArticleBlock[] };
   externalHref?: string;
   published: boolean;
   hasSegments?: boolean;

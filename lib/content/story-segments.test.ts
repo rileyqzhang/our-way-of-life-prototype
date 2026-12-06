@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { groupStorySegments, localizedPlain, readingFallback, segmentAnchorId, storyContentLocale } from "@/lib/content/story-segments";
+import { groupStorySegments, localizedPlain, segmentAnchorId, storyContentLocale } from "@/lib/content/story-segments";
 
 test("segments stay in life-stage order and a section without a stage is left out", () => {
   const stages = groupStorySegments(
@@ -39,13 +39,23 @@ test("a story with one section still keeps the empty stages", () => {
 });
 
 test("a story page uses the language that actually has the story", () => {
-  const spanish = { body: { es: "La historia completa." }, headline: { es: "Una cita." } };
-  assert.equal(storyContentLocale(spanish, "en"), "es");
-  assert.equal(storyContentLocale(spanish, "es"), "es");
-  assert.equal(storyContentLocale({ body: { en: "English.", zh: "中文故事更长一些。" } }, "es"), "zh");
+  const spanishOverview = { overview: { es: [{ children: [{ text: "La historia completa." }] }] }, headline: { es: "Una cita." } };
+  assert.equal(storyContentLocale(spanishOverview, "en"), "es");
+  assert.equal(storyContentLocale(spanishOverview, "es"), "es");
+  assert.equal(
+    storyContentLocale(
+      {
+        overview: {
+          en: [{ children: [{ text: "English." }] }],
+          zh: [{ children: [{ text: "中文故事更长一些。" }] }],
+        },
+      },
+      "es",
+    ),
+    "zh",
+  );
   const spanishSegments = {
     headline: { en: "An English quotation." },
-    article: { en: [{ children: [{ text: "The legacy English article is much longer than the sections." }] }] },
     segments: [{ quote: { es: "Mi niñez" }, body: { es: [{ children: [{ text: "Crecí en Lima." }] }] } }],
   };
   assert.equal(storyContentLocale(spanishSegments, "en"), "es");
@@ -103,39 +113,4 @@ test("duplicate English titles get distinct anchors", () => {
     stages[0].segments.map((segment) => segment.id),
     ["segment-same-title", "segment-same-title-b"],
   );
-});
-
-test("an existing article stays available when no segments have been written", () => {
-  const fallback = readingFallback(
-    { en: [{ children: [{ text: "Short." }] }] },
-    { en: "The full story from the original archive." },
-    "en",
-  );
-  assert.equal(fallback?.kind, "plain");
-  assert.match(fallback?.paragraphs[0] || "", /full story/);
-});
-
-test("an elicitation section in the old full story is not shown", () => {
-  const fallback = readingFallback(
-    {
-      en: [
-        { style: "normal", children: [{ text: "Before." }] },
-        { style: "normal", children: [{ text: "Elicitation Document" }] },
-        { style: "normal", children: [{ text: "There was two occasions I was down at the Supreme Court." }] },
-        { style: "normal", children: [{ text: "What is civic participation (CP)?" }] },
-        { style: "h2", children: [{ text: "Story 1: A title" }] },
-        { style: "normal", children: [{ text: "The story itself." }] },
-      ],
-    },
-    {
-      en: "Before.\n\nElicitation Document\n\nThere was two occasions I was down at the Supreme Court.\n\nWhat is civic participation (CP)?\n\nStory 1: A title\n\nThe story itself.",
-    },
-    "en",
-  );
-  const text = (fallback?.blocks || []).map((block) => (block.children || []).map((child) => child.text || "").join("")).join("\n");
-  assert.equal(text.includes("Elicitation"), false);
-  assert.equal(text.includes("Supreme Court"), false);
-  assert.match(text, /Before/);
-  assert.match(text, /What is civic participation/);
-  assert.match(text, /The story itself/);
 });

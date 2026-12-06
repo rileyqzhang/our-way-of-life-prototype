@@ -24,10 +24,14 @@ export type AboutPageContent = {
 
 const empty: LocalizedText = { en: "", es: "", zh: "" };
 
-function locale(value: unknown): LocalizedText {
-  if (!value || typeof value !== "object") return empty;
+function locale(value: unknown, fallback: LocalizedText = empty): LocalizedText {
+  if (!value || typeof value !== "object") return fallback;
   const item = value as Partial<LocalizedText>;
-  return { en: item.en || "", es: item.es || "", zh: item.zh || "" };
+  return {
+    en: item.en?.trim() || fallback.en,
+    es: item.es?.trim() || fallback.es,
+    zh: item.zh?.trim() || fallback.zh,
+  };
 }
 
 async function previewEnabled() {
@@ -49,11 +53,9 @@ export const getAboutPage = cache(async (): Promise<AboutPageContent> => {
     if (!active) return fallback;
     const doc = await active.fetch<Record<string, unknown> | null>(aboutPageQuery);
     if (!doc) return fallback;
-    const eyebrow = locale(doc.eyebrow);
-    const title = locale(doc.title);
     return {
-      eyebrow: eyebrow.en || eyebrow.es || eyebrow.zh ? eyebrow : fallback.eyebrow,
-      title: title.en || title.es || title.zh ? title : fallback.title,
+      eyebrow: locale(doc.eyebrow, fallback.eyebrow),
+      title: locale(doc.title, fallback.title),
     };
   } catch (error) {
     console.error("Our Team page wording could not be loaded.", error);

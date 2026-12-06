@@ -105,14 +105,9 @@ export const homeDefaults: HomeContent = {
         "网站会遵循你设备的“减少动态效果”设置。",
       ),
       t(
-        "Story pages include a Google translate menu for the story text only. Using it sends that story text to Google to create a machine translation.",
-        "Las páginas de historias incluyen un menú de traducción de Google solo para el texto de la historia. Al usarlo, ese texto se envía a Google para crear una traducción automática.",
-        "故事页提供 Google 翻译菜单，只翻译故事正文。使用时，故事文字会发送给 Google 以生成机器翻译。",
-      ),
-      t(
-        "To translate the rest of the website chrome, use your browser tools: Chrome (right click → Translate to…), Safari (View → Translation), Edge (right click → Translate to…).",
-        "Para traducir el resto de la interfaz del sitio, usa las herramientas del navegador: Chrome (clic derecho → Traducir a…), Safari (Visualización → Traducción), Edge (clic derecho → Traducir a…).",
-        "若要翻译网站其余界面，请使用浏览器自带工具：Chrome（右键 → 翻译成…）、Safari（显示 → 翻译）、Edge（右键 → 翻译成…）。",
+        "To translate a page, use your browser tools: Chrome (right click → Translate to…), Edge (right click → Translate to…), Safari (translation button in the address bar).",
+        "Para traducir una página, usa las herramientas del navegador: Chrome (clic derecho → Traducir a…), Edge (clic derecho → Traducir a…), Safari (botón de traducción en la barra de direcciones).",
+        "若要翻译页面，请使用浏览器自带工具：Chrome（右键 → 翻译成…）、Edge（右键 → 翻译成…）、Safari（网址栏中的翻译按钮）。",
       ),
     ],
     guideLinks: [

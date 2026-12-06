@@ -53,18 +53,12 @@ export function storyContentLocale(
     overview?: StoryBlocks;
     segments?: StorySegmentSource[] | null;
     headline?: StoryText;
-    article?: StoryBlocks;
-    body?: StoryText;
   },
   lang: Locale,
 ): Locale {
   const segmentScore = (locale: Locale) => (story.segments || []).reduce((sum, segment) => sum + blockText(segment.body?.[locale]), 0);
-  const hasSegments = (["en", "es", "zh"] as const).some((locale) => segmentScore(locale) > 0);
   // Browse fields are translated separately. Story text always stays in its original language.
-  const score = (locale: Locale) => {
-    if (hasSegments) return segmentScore(locale);
-    return blockText(story.overview?.[locale]) + blockText(story.article?.[locale]) + (story.body?.[locale] || "").trim().length;
-  };
+  const score = (locale: Locale) => segmentScore(locale) + blockText(story.overview?.[locale]);
   const [original] = (["en", "es", "zh"] as const).filter((locale) => score(locale) > 0).sort((a, b) => score(b) - score(a));
   return original || lang;
 }
@@ -175,59 +169,4 @@ export function groupStorySegments(
       segments: items,
     };
   });
-}
-
-const ELICITATION = /^elicitation document\b/i;
-const NEXT_SECTION = /^(story\s+\d+\b|stories of cp\b|what is civic participation\b)/i;
-
-function blockPlain(block: StoryBlock) {
-  return (block.children || []).map((child) => child.text || "").join("").trim();
-}
-
-function startsStorySection(text: string, style?: string) {
-  if (style === "h2" || style === "h3") return true;
-  return NEXT_SECTION.test(text);
-}
-
-export function omitElicitationBlocks(blocks: StoryBlock[] | null | undefined) {
-  const kept: StoryBlock[] = [];
-  let skipping = false;
-  for (const block of blocks || []) {
-    const text = blockPlain(block);
-    if (ELICITATION.test(text)) {
-      skipping = true;
-      continue;
-    }
-    if (skipping && startsStorySection(text, block.style)) skipping = false;
-    if (!skipping) kept.push(block);
-  }
-  return kept;
-}
-
-export function omitElicitationPlain(text: string) {
-  const kept: string[] = [];
-  let skipping = false;
-  for (const paragraph of text.split(/\n\s*\n/)) {
-    const value = paragraph.trim();
-    if (!value) continue;
-    if (ELICITATION.test(value)) {
-      skipping = true;
-      continue;
-    }
-    if (skipping && startsStorySection(value)) skipping = false;
-    if (!skipping) kept.push(value);
-  }
-  return kept.join("\n\n");
-}
-
-export function readingFallback(article: StoryBlocks, body: StoryText, lang: Locale) {
-  const blocks = omitElicitationBlocks(localizedBlocks(article, lang));
-  const paragraphs = omitElicitationPlain(localizedPlain(body, lang))
-    .split(/\n\s*\n/)
-    .map((paragraph) => paragraph.trim())
-    .filter(Boolean);
-  const plainLength = paragraphs.join("").length;
-  if (blockText(blocks) >= plainLength && blockText(blocks) > 0) return { kind: "blocks" as const, blocks, paragraphs: [] as string[] };
-  if (paragraphs.length) return { kind: "plain" as const, blocks: [] as StoryBlock[], paragraphs };
-  return null;
 }

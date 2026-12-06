@@ -176,12 +176,11 @@ View Transition 和 “下一位参与者” 不在这九步里。下一位需�
 
 同一块里只给旧顶栏页脚用的 `.brand`、`.navToggle`、`.footerInner`、`.footerLinks` 一起删。
 
-确认合集页人数和改之前一致之后，再删除 story 的 Legacy community 字段（`collection`）和已经写入的旧值。在此之前字段保持隐藏，数据保留。
+**已完成（2026-12-06 batch 2）**
 
-所有参与者都导入 `segments` 之后，删除 story 的两份旧全文：`body`（Full story (plain text)）和 `article`（Full story）。同时删掉 schema 和已经写入的数据。在此之前，有分段的故事隐藏这两个字段，还没有分段的故事只读显示。
-
-网站、时间线和公开查询都不读 `person` 文档，也不读 story 上的 `participant` 引用。确认旧导入脚本不再创建这些文档之后，删除全部 Participant 文档（`_type == "person"` 且 `roleKind == "participant"`）、每篇 story 上的 `participant` 引用，以及 `person` schema。在此之前，story 里的引用保持隐藏，Studio 左侧不再列出这些文档。
-
-把每一篇 story（草稿和发布版）隐藏的 Title 三个语言 `title.en`、`title.es`、`title.zh` 都回填成该文档的 Participant name or code。网站已经直接显示代号，这一步只是让存着的旧 Title 和代号一致。FRNJ 的旧英文 Title 是引语，回填前先确认这句已经在草稿的 Quotations 里。
+- 已 unset 全部 story 的 Legacy community（`collection`）、`participant`、隐藏 `title`；JMWE 以 `community`→latine 为准，错误的 `africanAmerican` 旧值一并清掉。
+- 已删除全部 `person` 文档（含孤儿 draft）并去掉 schema；`migrate-weebly` / `migrate-docx` / `migrate-timeline` 移到 `scripts/_archive/`，原路径只留退出 stub。
+- 已将 `body` / `article` 全文导出到 `source-documents/backups/story-fulltext.json` 后 unset，并从 schema、queries、map、ParticipantCard、`readingFallback` 去掉。
+- 12 篇缺旧站卡片引语、未写入 `headline`：AAWE, ALWE, AMWE, CRWE, EMWE, EROWE, ERWE, JMWE, LAWE, MMWE, MVWE, RHWE（`old-site-inventory.json` 里 `bio === cardIntro`，无尾随引语）。
 
 Contact Us 页面已从网站下线（`/[lang]/contact` → `/[lang]/research` 的 301）。Sanity 里 slug 为 `contact` 的 `page` 文档仍保留，只是 Studio 左侧 Pages 列表里隐藏。确认不再需要后再删除这些文档。
