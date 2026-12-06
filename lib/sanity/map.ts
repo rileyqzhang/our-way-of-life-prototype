@@ -3,12 +3,25 @@ import type { PageDocument, SiteSettings } from "@/lib/content/copy";
 import { localPages, localSettings } from "@/lib/content/copy";
 import type { ArchiveStory, Photo, PreparedTimelineEvent, StoryArticleBlock } from "@/lib/content/derive";
 import { portraitAlt } from "@/lib/content/derive";
-import type { LocalizedText, TimelineBlock } from "@/lib/timeline/types";
-import { sanityImageUrl } from "@/lib/sanity/image";
+import { structuredFromBlocks } from "@/lib/timeline/from-blocks";
+import type {
+  LocalizedText,
+  TimelineBlock,
+  TimelineEvent,
+  TimelineMedia,
+  TimelineParticipantEntry,
+  TimelineSource,
+  TimelineStructuredEvent,
+} from "@/lib/timeline/types";
+import { hotspotObjectPosition, sanityImageUrl } from "@/lib/sanity/image";
 
 type LocaleValue = Partial<LocalizedText> | null | undefined;
 
-type SanityImage = { asset?: { _ref?: string } } | null;
+type SanityImage = {
+  asset?: { _ref?: string } | null;
+  hotspot?: { x?: number; y?: number; height?: number; width?: number } | null;
+  crop?: { top?: number; bottom?: number; left?: number; right?: number } | null;
+} | null;
 
 type SanityBlock = {
   _type?: string;
@@ -29,11 +42,43 @@ type SanityBlock = {
   videoTitle?: string;
 };
 
+type SanityMedia = {
+  _type?: string;
+  src?: string;
+  videoTitle?: string;
+  image?: SanityImage;
+  legacySrc?: string;
+  alt?: LocaleValue;
+  caption?: LocaleValue;
+};
+
+type SanitySource = {
+  externalHref?: string;
+  title?: LocaleValue;
+  description?: LocaleValue;
+  domain?: string;
+  linkImage?: SanityImage;
+  legacySrc?: string;
+  imageAlt?: LocaleValue;
+};
+
+type SanityParticipant = {
+  code?: string;
+  participantCode?: string;
+  storySlug?: string;
+  quote?: LocaleValue;
+  narrative?: LocaleValue;
+};
+
 type SanityEvent = {
   id?: string;
   date?: string;
   title?: LocaleValue;
   displayOrder?: number;
+  intro?: LocaleValue;
+  media?: SanityMedia[] | null;
+  sources?: SanitySource[] | null;
+  participants?: SanityParticipant[] | null;
   blocks?: SanityBlock[] | null;
 };
 
@@ -41,6 +86,9 @@ type SanityPhoto = {
   image?: SanityImage;
   legacySrc?: string;
   alt?: LocaleValue;
+  credit?: LocaleValue;
+  creditUrl?: string;
+  licenseUrl?: string;
   caption?: LocaleValue;
   source?: string;
   usagePermission?: string;
@@ -98,20 +146,30 @@ function locale(value: LocaleValue): LocalizedText {
   return { en: value?.en || "", es: value?.es || "", zh: value?.zh || "" };
 }
 
-function photoSrc(image: SanityImage | undefined, legacySrc: string | undefined, width: number) {
-  return sanityImageUrl(image, width) || legacySrc || "";
+function photoSrc(
+  image: SanityImage | undefined,
+  legacySrc: string | undefined,
+  width: number,
+  height?: number,
+) {
+  return sanityImageUrl(image, height ? { width, height } : { width }) || legacySrc || "";
 }
 
 function mapPhoto(photo: SanityPhoto, code: string): Photo | null {
-  const src = photoSrc(photo.image, photo.legacySrc, 1600);
+  // Card media is landscape (~10:7). Crop with hotspot so portrait stand-ins keep the street subject.
+  const src = photoSrc(photo.image, photo.legacySrc, 1280, 896);
   if (!src) return null;
   const alt = locale(photo.alt);
   return {
     src,
     alt: alt.en || alt.es || alt.zh ? alt : portraitAlt(code),
+    credit: photo.credit ? locale(photo.credit) : undefined,
+    creditUrl: photo.creditUrl || undefined,
+    licenseUrl: photo.licenseUrl || undefined,
     caption: photo.caption ? locale(photo.caption) : undefined,
     source: photo.source || undefined,
     usagePermission: photo.usagePermission || undefined,
+    objectPosition: hotspotObjectPosition(photo.image?.hotspot),
   };
 }
 
@@ -126,7 +184,8 @@ function mapBlock(block: SanityBlock): TimelineBlock | null {
     return {
       type: "participant",
       code,
-      href: block.externalHref || "",
+      // Story links are resolved at render time from Sanity story slugs — never ship old-archive URLs.
+      href: "",
       avatar: photoSrc(block.image, block.legacySrc, 240),
       title: locale(block.title),
       slug,
@@ -154,16 +213,73 @@ function mapBlock(block: SanityBlock): TimelineBlock | null {
   return null;
 }
 
+function mapMedia(item: SanityMedia): TimelineMedia | null {
+  const caption = item.caption ? locale(item.caption) : undefined;
+  if (item._type === "timelineMediaVideo" || item.src) {
+    if (!item.src) return null;
+    return { type: "video", src: item.src, title: item.videoTitle || "Video", caption };
+  }
+  const src = photoSrc(item.image, item.legacySrc, 1200);
+  if (!src) return null;
+  return { type: "image", src, alt: locale(item.alt), caption };
+}
+
+function mapSource(item: SanitySource): TimelineSource | null {
+  if (!item.externalHref) return null;
+  return {
+    href: item.externalHref,
+    title: locale(item.title),
+    description: item.description ? locale(item.description) : undefined,
+    domain: item.domain || undefined,
+    image: photoSrc(item.linkImage, item.legacySrc, 800) || undefined,
+    imageAlt: item.imageAlt ? locale(item.imageAlt).en : undefined,
+  };
+}
+
+function mapParticipant(item: SanityParticipant): TimelineParticipantEntry | null {
+  const code = (item.code || item.participantCode || "").trim();
+  if (!code && !item.storySlug) return null;
+  return {
+    code: code || (item.storySlug || "").toUpperCase(),
+    slug: item.storySlug || undefined,
+    quote: item.quote ? locale(item.quote) : undefined,
+    narrative: item.narrative ? locale(item.narrative) : undefined,
+  };
+}
+
+function isStructuredEvent(event: SanityEvent) {
+  return Boolean(event.intro || event.media?.length || event.sources?.length || event.participants?.length);
+}
+
 export function mapTimeline(events: SanityEvent[] | null | undefined): PreparedTimelineEvent[] {
   return (events || [])
     .filter((event) => event.id && event.title)
-    .map((event, index) => ({
-      id: event.id as string,
-      date: event.date || "",
-      title: locale(event.title),
-      displayOrder: event.displayOrder ?? index,
-      blocks: (event.blocks || []).map(mapBlock).filter((block): block is TimelineBlock => Boolean(block)),
-    }));
+    .map((event, index) => {
+      const displayOrder = event.displayOrder ?? index;
+      if (isStructuredEvent(event)) {
+        const structured: TimelineStructuredEvent = {
+          id: event.id as string,
+          date: event.date || "",
+          title: locale(event.title),
+          displayOrder,
+          intro: event.intro ? locale(event.intro) : undefined,
+          media: (event.media || []).map(mapMedia).filter((item): item is TimelineMedia => Boolean(item)),
+          sources: (event.sources || []).map(mapSource).filter((item): item is TimelineSource => Boolean(item)),
+          participants: (event.participants || [])
+            .map(mapParticipant)
+            .filter((item): item is TimelineParticipantEntry => Boolean(item)),
+        };
+        return structured;
+      }
+
+      const legacy: TimelineEvent = {
+        id: event.id as string,
+        date: event.date || "",
+        title: locale(event.title),
+        blocks: (event.blocks || []).map(mapBlock).filter((block): block is TimelineBlock => Boolean(block)),
+      };
+      return structuredFromBlocks(legacy, displayOrder).structured;
+    });
 }
 
 function plainBlocks(blocks: StoryArticleBlock[] | null | undefined) {

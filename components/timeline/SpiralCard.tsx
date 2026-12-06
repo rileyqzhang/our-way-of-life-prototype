@@ -1,14 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { TimelineNarrative } from "@/components/timeline/TimelineNarrative";
+import { TimelineEventBody } from "@/components/timeline/TimelineEventBody";
 import type { VortexPoint } from "@/components/timeline/VortexCanvas";
 import type { Locale } from "@/lib/i18n";
 import type { StoryRef } from "@/lib/timeline/card-content";
-import type { TimelineEvent } from "@/lib/timeline/types";
+import type { TimelineStructuredEvent } from "@/lib/timeline/types";
 
 const archiveLabel = { en: "Archive", es: "Archivo", zh: "\u6863\u6848" } as const;
-const tapeLabel = { en: "Tape Archive", es: "Archivo en cinta", zh: "\u5f55\u97f3\u6863\u6848" } as const;
 
 export function SpiralCard({
   event,
@@ -20,7 +19,7 @@ export function SpiralCard({
   onFocus,
   onClose,
 }: {
-  event: TimelineEvent;
+  event: TimelineStructuredEvent;
   lang: Locale;
   stories?: readonly StoryRef[];
   position: VortexPoint;
@@ -151,10 +150,7 @@ export function SpiralCard({
             </button>
           </div>
           <div className="spiralCardBody">
-            <TimelineNarrative event={event} lang={lang} stories={stories} />
-          </div>
-          <div className="spiralCardFoot">
-            <span>{tapeLabel[lang]}</span>
+            <TimelineEventBody event={event} lang={lang} showKicker stories={stories} surface="dark" />
           </div>
         </div>
       </aside>

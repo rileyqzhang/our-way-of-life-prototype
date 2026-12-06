@@ -1,19 +1,36 @@
 "use client";
 
 import { useId } from "react";
-import { TimelineNarrative } from "@/components/timeline/TimelineNarrative";
+import { TimelineEventBody } from "@/components/timeline/TimelineEventBody";
 import { pick } from "@/lib/content/text";
 import type { Locale } from "@/lib/i18n";
 import type { StoryRef } from "@/lib/timeline/card-content";
-import type { TimelineEvent, TimelineLanguage } from "@/lib/timeline/types";
+import type { TimelineLanguage, TimelineStructuredEvent } from "@/lib/timeline/types";
 
 const copy: Record<TimelineLanguage, { title: string; subtitle: string }> = {
-  en: { title: "Our Way of Life", subtitle: "Weaving Our History" },
-  es: { title: "Nuestra Forma de Vida", subtitle: "Tejiendo Nuestra Historia" },
-  zh: { title: "我们的生活方式", subtitle: "编织我们的历史" },
+  en: {
+    title: "Our Way of Life",
+    subtitle: "Weaving Our History",
+  },
+  es: {
+    title: "Nuestra Forma de Vida",
+    subtitle: "Tejiendo Nuestra Historia",
+  },
+  zh: {
+    title: "我们的生活方式",
+    subtitle: "编织我们的历史",
+  },
 };
 
-function TimelineEntry({ event, lang, stories }: { event: TimelineEvent; lang: TimelineLanguage; stories: readonly StoryRef[] }) {
+function TimelineEntry({
+  event,
+  lang,
+  stories,
+}: {
+  event: TimelineStructuredEvent;
+  lang: TimelineLanguage;
+  stories: readonly StoryRef[];
+}) {
   const panelId = useId();
   return (
     <article className="itlEntry" id={event.id}>
@@ -28,14 +45,14 @@ function TimelineEntry({ event, lang, stories }: { event: TimelineEvent; lang: T
           </span>
         </summary>
         <div className="itlCard" id={panelId}>
-          <TimelineNarrative event={event} lang={lang} stories={stories} surface="paper" />
+          <TimelineEventBody event={event} lang={lang} stories={stories} surface="paper" />
         </div>
       </details>
     </article>
   );
 }
 
-export function LinearTimeline({ events, lang, stories = [] }: { events: TimelineEvent[]; lang: Locale; stories?: readonly StoryRef[] }) {
+export function LinearTimeline({ events, lang, stories = [] }: { events: TimelineStructuredEvent[]; lang: Locale; stories?: readonly StoryRef[] }) {
   const text = copy[lang];
 
   return (

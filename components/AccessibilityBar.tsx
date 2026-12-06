@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { LanguageSwitch } from "@/components/LanguageSwitch";
+import type { Locale } from "@/lib/i18n";
 import { applyReadingPreferences, readingStorageKeys } from "@/lib/reading-preferences";
 
 export type AccessibilityBarCopy = {
@@ -23,7 +25,7 @@ function store(key: string, value: string) {
   } catch {}
 }
 
-export function AccessibilityBar({ copy }: { copy: AccessibilityBarCopy }) {
+export function AccessibilityBar({ copy, lang }: { copy: AccessibilityBarCopy; lang: Locale }) {
   const [size, setSize] = useState(0);
   const [contrast, setContrast] = useState(false);
   const guide = useRef<HTMLDialogElement>(null);
@@ -58,7 +60,7 @@ export function AccessibilityBar({ copy }: { copy: AccessibilityBarCopy }) {
   }, []);
 
   return (
-    <>
+    <div className="notranslate" translate="no">
       <a href="#main" className="archive-skip-link">
         {copy.skipLink}
       </a>
@@ -79,6 +81,9 @@ export function AccessibilityBar({ copy }: { copy: AccessibilityBarCopy }) {
             <button id="accessibility-guide-open" type="button" className="utility-guide" onClick={openGuide}>
               {copy.guideButton}
             </button>
+          </div>
+          <div className="utility-lang">
+            <LanguageSwitch lang={lang} />
           </div>
         </div>
       </div>
@@ -105,6 +110,6 @@ export function AccessibilityBar({ copy }: { copy: AccessibilityBarCopy }) {
           <button className="home-button">{copy.guideClose}</button>
         </form>
       </dialog>
-    </>
+    </div>
   );
 }

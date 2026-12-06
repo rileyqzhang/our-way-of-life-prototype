@@ -1,6 +1,8 @@
 import { pick } from "@/lib/content/text";
 import type { Locale } from "@/lib/i18n";
-import type { TimelineEvent } from "@/lib/timeline/types";
+import { canonicalParticipantSlug } from "@/lib/migration/participant-code";
+import { storyPath, type StoryRef } from "@/lib/timeline/card-content";
+import type { TimelineStructuredEvent } from "@/lib/timeline/types";
 
 export const VORTEX_MAX_Z = 1350;
 export const VORTEX_CAMERA_TRAVEL = 1100;
@@ -61,68 +63,57 @@ export function scrollProgressFor(spiralParam: number) {
   return Math.max(0, Math.min(1, target / VORTEX_CAMERA_TRAVEL));
 }
 
-export function toVortexNodes(events: TimelineEvent[], lang: Locale): VortexNode[] {
+function storyAvatar(stories: readonly StoryRef[], code: string, legacy?: string) {
+  const key = canonicalParticipantSlug(code);
+  const match = stories.find((story) => canonicalParticipantSlug(story.participantCode || story.slug) === key);
+  return match?.avatar || legacy || "";
+}
+
+export function toVortexNodes(events: TimelineStructuredEvent[], lang: Locale, stories: readonly StoryRef[] = []): VortexNode[] {
   const last = Math.max(events.length - 1, 1);
   return events.map((event, index) => {
     const headline = pick(event.title, lang);
-    const paragraphs: VortexNode["paragraphs"] = [];
-    const quotes: VortexQuote[] = [];
-    const links: VortexLink[] = [];
-    const videos: VortexNode["videos"] = [];
-    let photoUrl = "";
-    let photoAlt = headline;
-    let current: VortexQuote | null = null;
-
-    for (const block of event.blocks) {
-      if (block.type === "participant") {
-        const href = block.slug ? `/${lang}/stories/${block.slug}` : block.href;
-        const alt = pick(block.imageAlt, lang) || `Portrait of participant ${block.code}`;
-        current = {
-          code: block.code,
-          tag: pick(block.title, lang) || block.code,
-          quote: "",
-          href,
-          external: href.startsWith("http"),
-          avatar: block.avatar,
-          alt,
-        };
-        quotes.push(current);
-        if (!photoUrl && block.avatar) {
-          photoUrl = block.avatar;
-          photoAlt = alt;
-        }
-        continue;
-      }
-
-      if (block.type === "paragraph") {
-        const text = pick(block.text, lang);
-        paragraphs.push({ text, caption: block.emphasis === "caption" });
-        if (block.emphasis === "caption") continue;
-        if (current && !current.quote) current.quote = plainText(text);
-        continue;
-      }
-
-      if (block.type === "video") {
-        videos.push({ src: block.src, title: block.title });
-        continue;
-      }
-
-      const title = pick(block.title, lang);
-      links.push({
-        href: block.href,
-        image: block.image,
-        imageAlt: block.imageAlt || title,
-        title,
-        description: pick(block.description, lang),
-        domain: block.domain,
-      });
-      if (!photoUrl && block.image) {
-        photoUrl = block.image;
-        photoAlt = block.imageAlt || title;
+    const intro = event.intro ? pick(event.intro, lang) : "";
+    const paragraphs: VortexNode["paragraphs"] = intro
+      ? intro.split(/\n\n+/).map((text) => ({ text, caption: false }))
+      : [];
+    const media = event.media || [];
+    const sources = event.sources || [];
+    const people = event.participants || [];
+    const quotes: VortexQuote[] = people.map((participant) => {
+      const href = storyPath(stories, participant.code || participant.slug || "", lang) || "";
+      const avatar = storyAvatar(stories, participant.code, participant.legacyAvatar);
+      return {
+        code: participant.code,
+        tag: participant.code,
+        quote: participant.quote ? plainText(pick(participant.quote, lang)) : "",
+        href,
+        external: false,
+        avatar,
+        alt: `Portrait of participant ${participant.code}`,
+      };
+    });
+    const links: VortexLink[] = sources.map((source) => ({
+      href: source.href,
+      image: source.image || "",
+      imageAlt: source.imageAlt || pick(source.title, lang),
+      title: pick(source.title, lang),
+      description: source.description ? pick(source.description, lang) : "",
+      domain: source.domain || "",
+    }));
+    const videos = media.filter((item) => item.type === "video").map((item) => ({ src: item.src, title: item.title }));
+    const photo = media.find((item) => item.type === "image");
+    let photoUrl = photo && photo.type === "image" ? photo.src : "";
+    let photoAlt = photo && photo.type === "image" ? pick(photo.alt, lang) || headline : headline;
+    if (!photoUrl) {
+      const withAvatar = quotes.find((quote) => quote.avatar);
+      if (withAvatar) {
+        photoUrl = withAvatar.avatar;
+        photoAlt = withAvatar.alt;
       }
     }
 
-    const lead = quotes.find((quote) => quote.quote)?.quote || paragraphs.find((item) => !item.caption)?.text || headline;
+    const lead = quotes.find((quote) => quote.quote)?.quote || paragraphs[0]?.text || headline;
     const ongoing = /^ongoing$/i.test(event.date.trim());
 
     return {

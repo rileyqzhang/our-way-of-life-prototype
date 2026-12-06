@@ -8,7 +8,7 @@ import { scrollProgressFor, toVortexNodes } from "@/components/timeline/vortex-m
 import type { Locale } from "@/lib/i18n";
 import type { StoryRef } from "@/lib/timeline/card-content";
 import { closeTimelineCard, openTimelineCard } from "@/lib/timeline/open-cards";
-import type { TimelineEvent } from "@/lib/timeline/types";
+import type { TimelineStructuredEvent } from "@/lib/timeline/types";
 
 const chrome = {
   en: {
@@ -48,18 +48,18 @@ export function InteractiveTimeline({
   lang,
   stories = [],
 }: {
-  events: TimelineEvent[];
+  events: TimelineStructuredEvent[];
   lang: Locale;
   stories?: readonly StoryRef[];
 }) {
   const copy = chrome[lang];
-  const nodes = useMemo(() => toVortexNodes(events, lang), [events, lang]);
+  const nodes = useMemo(() => toVortexNodes(events, lang, stories), [events, lang, stories]);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [positions, setPositions] = useState<Record<string, VortexPoint>>({});
   const [scrollProgress, setScrollProgress] = useState(0);
   const [openIds, setOpenIds] = useState<string[]>([]);
   const [activeId, setActiveId] = useState<string | null>(null);
-  const [view, setView] = useState<"vortex" | "linear">("vortex");
+  const [view, setView] = useState<"vortex" | "linear">("linear");
   const progressRef = useRef(0);
   const diveFrame = useRef<number | null>(null);
   const labelId = useId();

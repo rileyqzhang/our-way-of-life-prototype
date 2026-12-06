@@ -6,7 +6,6 @@ import { client, previewClient } from "@/lib/sanity/client";
 import { isSanityConfigured } from "@/lib/sanity/env";
 import { mergeCollections } from "@/lib/content/collections";
 import { mapCollectionPage, mapCollections, mapPages, mapSettings, mapStories, mapTimeline, type SanityArchive, type SanitySettings } from "@/lib/sanity/map";
-import { mergeTimeline } from "@/lib/content/derive";
 import { canonicalParticipantSlug } from "@/lib/migration/participant-code";
 import { archiveQuery, siteSettingsQuery } from "@/lib/sanity/queries";
 
@@ -33,7 +32,7 @@ async function readSanity(): Promise<ArchiveContent | null> {
     const local = localArchive();
     return {
       source: "sanity",
-      timeline: mergeTimeline(timeline, local.timeline),
+      timeline,
       stories: stories.length ? stories : local.stories,
       collections: mergeCollections(collections, local.collections),
       collectionPage: mapCollectionPage(data?.collectionPage),
@@ -41,7 +40,7 @@ async function readSanity(): Promise<ArchiveContent | null> {
       settings: mapSettings(data?.settings),
     };
   } catch (error) {
-    console.error("Sanity content could not be loaded. Using the local timeline JSON.", error);
+    console.error("Sanity content could not be loaded.", error);
     return null;
   }
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { ProtectLiteral } from "@/components/story/ProtectLiteral";
 
 export type StoryTimelineStage = {
   id: string;
@@ -13,7 +14,15 @@ function reducedMotion() {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
-export function StoryTimeline({ stages, label }: { stages: StoryTimelineStage[]; label: string }) {
+export function StoryTimeline({
+  stages,
+  label,
+  protectCode = "",
+}: {
+  stages: StoryTimelineStage[];
+  label: string;
+  protectCode?: string;
+}) {
   const firstOpen = stages.find((stage) => !stage.empty)?.id;
   const [open, setOpen] = useState<Record<string, boolean>>(() => (firstOpen ? { [firstOpen]: true } : {}));
   const [activeId, setActiveId] = useState("");
@@ -111,9 +120,10 @@ export function StoryTimeline({ stages, label }: { stages: StoryTimelineStage[];
     <nav className={`storyTimeline ${menuOpen ? "isOpen" : ""}`} aria-label={label}>
       <button
         type="button"
-        className="storyTimelineMenu"
+        className="storyTimelineMenu notranslate"
         aria-expanded={menuOpen}
         aria-controls="story-timeline-panel"
+        translate="no"
         onClick={() => setMenuOpen((value) => !value)}
       >
         {label}
@@ -131,7 +141,7 @@ export function StoryTimeline({ stages, label }: { stages: StoryTimelineStage[];
                   <span className="storySidebarDot" aria-hidden="true" />
                   {stage.empty ? (
                     <button type="button" className="storyStageToggle" disabled>
-                      {stage.title}
+                      <ProtectLiteral code={protectCode} text={stage.title} />
                     </button>
                   ) : (
                     <button
@@ -142,7 +152,7 @@ export function StoryTimeline({ stages, label }: { stages: StoryTimelineStage[];
                       aria-current={stageCurrent ? "true" : undefined}
                       onClick={() => setOpen((current) => ({ ...current, [stage.id]: !current[stage.id] }))}
                     >
-                      {stage.title}
+                      <ProtectLiteral code={protectCode} text={stage.title} />
                     </button>
                   )}
                   {stage.empty ? null : (
@@ -158,7 +168,7 @@ export function StoryTimeline({ stages, label }: { stages: StoryTimelineStage[];
                             jump(segment.id);
                           }}
                         >
-                          {segment.label}
+                          <ProtectLiteral code={protectCode} text={segment.label} />
                         </a>
                       ))}
                     </div>

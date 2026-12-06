@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import type { ArchiveContent } from "@/lib/content/local";
 import { localArchive } from "@/lib/content/local";
+import { structuredDocumentFor } from "@/lib/migration/timeline-structured";
 import type { LocalizedText } from "@/lib/timeline/types";
 
 function keyFor(value: string) {
@@ -15,10 +16,6 @@ function localeText(value: LocalizedText) {
   return { _type: "localeText", en: value.en, es: value.es, zh: value.zh };
 }
 
-function sameLanguage(value: string): LocalizedText {
-  return { en: value, es: value, zh: value };
-}
-
 export function sanityDocuments(archive: ArchiveContent = localArchive()) {
   const storyId = new Map(archive.stories.map((story) => [story.slug, `story-${story.slug}`] as const));
   const eventId = new Map(archive.timeline.map((event) => [event.id, `timeline-${event.id}`] as const));
@@ -29,12 +26,22 @@ export function sanityDocuments(archive: ArchiveContent = localArchive()) {
     participantCode: story.participantCode,
     slug: { _type: "slug", current: story.slug },
     title: localeString(story.title),
-    headline: localeText(story.headline || story.quotations.find((quotation) => quotation.text.en || quotation.text.es || quotation.text.zh)?.text || { en: "", es: "", zh: "" }),
+    headline: localeText(
+      story.headline ||
+        story.quotations.find((quotation) => quotation.text.en || quotation.text.es || quotation.text.zh)?.text || {
+          en: "",
+          es: "",
+          zh: "",
+        },
+    ),
     photographs: story.photographs.map((photo, index) => ({
       _key: keyFor(`${story.slug}-photo-${index}-${photo.src}`),
       _type: "photograph",
       legacySrc: photo.src,
       alt: localeString(photo.alt),
+      credit: photo.credit ? localeString(photo.credit) : undefined,
+      creditUrl: photo.creditUrl,
+      licenseUrl: photo.licenseUrl,
       caption: photo.caption ? localeText(photo.caption) : undefined,
       source: photo.source,
       usagePermission: photo.usagePermission,
@@ -50,68 +57,7 @@ export function sanityDocuments(archive: ArchiveContent = localArchive()) {
     published: story.published,
   }));
 
-  const events = archive.timeline.map((event) => {
-    const related = new Set<string>();
-    const blocks = event.blocks.map((block, index) => {
-      const _key = keyFor(`${event.id}-${index}-${block.type}`);
-      if (block.type === "paragraph") {
-        return {
-          _key,
-          _type: "timelineParagraph",
-          text: localeText(block.text),
-          emphasis: block.emphasis,
-        };
-      }
-      if (block.type === "participant") {
-        if (block.slug) related.add(block.slug);
-        return {
-          _key,
-          _type: "timelineParticipant",
-          participantCode: block.code,
-          title: localeString(block.title),
-          legacySrc: block.avatar || undefined,
-          imageAlt: localeString(block.imageAlt ?? sameLanguage(block.code)),
-          caption: block.caption ? localeText(block.caption) : undefined,
-          externalHref: block.href.startsWith("http") ? block.href : undefined,
-          story:
-            block.slug && storyId.has(block.slug)
-              ? { _type: "reference", _ref: storyId.get(block.slug) as string }
-              : undefined,
-        };
-      }
-      if (block.type === "video") {
-        return { _key, _type: "timelineVideo", src: block.src, videoTitle: block.title };
-      }
-      const alt = block.imageAlt || block.title.en;
-      return {
-        _key,
-        _type: "timelineLink",
-        externalHref: block.href,
-        title: localeString(block.title),
-        description: localeText(block.description),
-        domain: block.domain,
-        legacySrc: block.image || undefined,
-        imageAlt: localeString(sameLanguage(alt)),
-      };
-    });
-
-    return {
-      _id: `timeline-${event.id}`,
-      _type: "timelineEvent",
-      date: event.date,
-      slug: { _type: "slug", current: event.id },
-      title: localeString(event.title),
-      displayOrder: event.displayOrder,
-      blocks,
-      relatedStories: [...related]
-        .filter((slug) => storyId.has(slug))
-        .map((slug) => ({
-          _key: keyFor(`${event.id}-story-${slug}`),
-          _type: "reference",
-          _ref: storyId.get(slug) as string,
-        })),
-    };
-  });
+  const events = archive.timeline.map((event) => structuredDocumentFor(event, storyId));
 
   const pages = archive.pages.map((page) => ({
     _id: `page-${page.slug}`,
@@ -128,13 +74,10 @@ export function sanityDocuments(archive: ArchiveContent = localArchive()) {
     siteName: localeString(archive.settings.siteName),
     navigation: archive.settings.navigation.map((item) => ({
       _key: keyFor(`nav-${item.path}`),
-      _type: "navigationItem",
       label: localeString(item.label),
       path: item.path,
     })),
-    contactEmail: archive.settings.contactEmail,
-    accessibilityUrl: archive.settings.accessibilityUrl,
   };
 
-  return [...events, ...stories, ...pages, settings];
+  return [...stories, ...events, ...pages, settings];
 }

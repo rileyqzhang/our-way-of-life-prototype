@@ -6,101 +6,264 @@ export const timelineEvent = defineType({
   title: "Timeline event",
   type: "document",
   fields: [
-    defineField({ name: "date", title: "Year or date", type: "string", validation: (rule) => rule.required() }),
-    defineField({ name: "slug", title: "Slug", type: "slug", validation: (rule) => rule.required() }),
-    defineField({ name: "title", title: "Title", type: "localeString", validation: (rule) => rule.required() }),
-    defineField({ name: "description", title: "Description", type: "localeText" }),
-    defineField({ name: "displayOrder", title: "Display order", type: "number", validation: (rule) => rule.required().integer().min(0) }),
     defineField({
-      name: "blocks",
-      title: "Timeline content",
+      name: "date",
+      title: "Year or date",
+      type: "string",
+      description:
+        "What appears before the bullet in the heading, for example 1966, 1400s, or Ongoing. Keep it short.",
+      validation: (rule) => rule.required(),
+    }),
+    defineField({
+      name: "slug",
+      title: "Slug",
+      type: "slug",
+      description: "Stable id used in links and imports. Do not change after the event is published.",
+      validation: (rule) => rule.required(),
+    }),
+    defineField({
+      name: "title",
+      title: "Title",
+      type: "localeString",
+      description:
+        "Event name in English, Spanish, and Chinese. The website shows: Year · Title. You can repeat the year in the title; the site will not print it twice.",
+      validation: (rule) => rule.required(),
+    }),
+    defineField({
+      name: "displayOrder",
+      title: "Display order",
+      type: "number",
+      description: "Sort position on the spiral and linear timelines. Lower numbers appear first (earlier in history).",
+      validation: (rule) => rule.required().integer().min(0),
+    }),
+    defineField({
+      name: "intro",
+      title: "Event introduction",
+      type: "localeText",
+      description:
+        "Background for the event itself — not a participant’s story. Put institutional or news quotes here (for example a press release). Leave blank when the event only has participant stories.",
+    }),
+    defineField({
+      name: "media",
+      title: "Photos and videos",
       type: "array",
+      description: "Shown after the introduction and before source links. Prefer one clear video or photo.",
       of: [
         defineArrayMember({
-          name: "timelineParagraph",
-          title: "Paragraph",
-          type: "object",
-          fields: [
-            defineField({ name: "text", title: "Text", type: "localeText", validation: (rule) => rule.required() }),
-            defineField({
-              name: "emphasis",
-              title: "Emphasis",
-              type: "string",
-              options: { list: [{ title: "Caption", value: "caption" }] },
-            }),
-          ],
-          preview: {
-            select: { en: "text.en", es: "text.es", zh: "text.zh" },
-            prepare({ en, es, zh }: { en?: string; es?: string; zh?: string }) {
-              return { title: firstFilled(en, es, zh) || "Untitled" };
-            },
-          },
-        }),
-        defineArrayMember({
-          name: "timelineParticipant",
-          title: "Participant",
-          type: "object",
-          fields: [
-            defineField({ name: "participantCode", title: "Participant code", type: "string" }),
-            defineField({ name: "story", title: "Related story", type: "reference", to: [{ type: "story" }] }),
-            defineField({ name: "title", title: "Label", type: "localeString" }),
-            defineField({ name: "image", title: "Photo", type: "image", options: { hotspot: true } }),
-            defineField({ name: "legacySrc", title: "Existing photo path", type: "string" }),
-            defineField({ name: "imageAlt", title: "Photo alt text", type: "localeString" }),
-            defineField({ name: "caption", title: "Caption", type: "localeText" }),
-            defineField({ name: "externalHref", title: "Current public archive URL", type: "url" }),
-          ],
-          preview: {
-            select: { title: "participantCode", en: "title.en", es: "title.es", zh: "title.zh", media: "image" },
-            prepare({ title, en, es, zh, media }: { title?: string; en?: string; es?: string; zh?: string; media?: any }) {
-              return { title, subtitle: firstFilled(en, es, zh), media };
-            },
-          },
-        }),
-        defineArrayMember({
-          name: "timelineVideo",
+          name: "timelineMediaVideo",
           title: "Video",
           type: "object",
           fields: [
-            defineField({ name: "src", title: "Embed URL", type: "url", validation: (rule) => rule.required() }),
-            defineField({ name: "videoTitle", title: "Video title", type: "string", validation: (rule) => rule.required() }),
+            defineField({
+              name: "src",
+              title: "Embed URL",
+              type: "url",
+              description: "YouTube embed URL, for example https://www.youtube.com/embed/…",
+              validation: (rule) => rule.required(),
+            }),
+            defineField({
+              name: "videoTitle",
+              title: "Video title",
+              type: "string",
+              description: "Accessible name for the video player.",
+              validation: (rule) => rule.required(),
+            }),
+            defineField({
+              name: "caption",
+              title: "Caption under the video",
+              type: "localeText",
+              description: "Optional note shown under the video on the timeline (English, Spanish, Chinese).",
+            }),
           ],
           preview: { select: { title: "videoTitle", subtitle: "src" } },
         }),
         defineArrayMember({
-          name: "timelineLink",
-          title: "External link",
+          name: "timelineMediaImage",
+          title: "Photo",
           type: "object",
           fields: [
-            defineField({ name: "externalHref", title: "URL", type: "url", validation: (rule) => rule.required() }),
-            defineField({ name: "title", title: "Title", type: "localeString" }),
-            defineField({ name: "description", title: "Description", type: "localeText" }),
-            defineField({ name: "domain", title: "Domain", type: "string" }),
-            defineField({ name: "linkImage", title: "Preview image", type: "image", options: { hotspot: true } }),
-            defineField({ name: "legacySrc", title: "Existing preview image", type: "string" }),
-            defineField({ name: "imageAlt", title: "Image alt text", type: "localeString" }),
+            defineField({
+              name: "image",
+              title: "Photo",
+              type: "image",
+              options: { hotspot: true },
+              description: "Upload the event photo. Hotspot controls cropping on the timeline.",
+            }),
+            defineField({
+              name: "legacySrc",
+              title: "Existing photo path",
+              type: "string",
+              description: "Only for older imports. Prefer uploading a photo above.",
+              hidden: ({ parent }) => Boolean(parent?.image),
+            }),
+            defineField({
+              name: "alt",
+              title: "Alt text",
+              type: "localeString",
+              description: "Short description of the photo for screen readers, in each language.",
+            }),
+            defineField({
+              name: "caption",
+              title: "Caption under the photo",
+              type: "localeText",
+              description: "Optional note shown under the photo on the timeline.",
+            }),
           ],
           preview: {
-            select: { en: "title.en", es: "title.es", zh: "title.zh", subtitle: "domain" },
-            prepare({ en, es, zh, subtitle }: { en?: string; es?: string; zh?: string; subtitle?: string }) {
-              return { title: firstFilled(en, es, zh) || "Untitled", subtitle };
+            select: { en: "alt.en", es: "alt.es", zh: "alt.zh", media: "image" },
+            prepare({ en, es, zh, media }: { en?: string; es?: string; zh?: string; media?: any }) {
+              return { title: firstFilled(en, es, zh) || "Photo", media };
             },
           },
         }),
       ],
     }),
     defineField({
-      name: "relatedStories",
-      title: "Related stories",
+      name: "sources",
+      title: "Source links",
       type: "array",
-      of: [{ type: "reference", to: [{ type: "story" }] }],
+      description: "Optional citations or further reading. Shown after media and before participants.",
+      of: [
+        defineArrayMember({
+          name: "timelineSource",
+          title: "Source link",
+          type: "object",
+          fields: [
+            defineField({
+              name: "externalHref",
+              title: "URL",
+              type: "url",
+              description: "Full https link to the source.",
+              validation: (rule) => rule.required(),
+            }),
+            defineField({
+              name: "title",
+              title: "Link title",
+              type: "localeString",
+              description: "Text people see for the link, for example the organization name.",
+            }),
+            defineField({
+              name: "description",
+              title: "Short description",
+              type: "localeText",
+              description: "Optional one-line context under the title.",
+            }),
+            defineField({
+              name: "domain",
+              title: "Domain label",
+              type: "string",
+              description: "Optional host label such as njisj.org. Leave blank to hide.",
+            }),
+            defineField({
+              name: "linkImage",
+              title: "Preview image",
+              type: "image",
+              options: { hotspot: true },
+              description: "Optional thumbnail for the source card.",
+            }),
+            defineField({
+              name: "legacySrc",
+              title: "Existing preview image path",
+              type: "string",
+              hidden: ({ parent }) => Boolean(parent?.linkImage),
+            }),
+            defineField({
+              name: "imageAlt",
+              title: "Preview image alt text",
+              type: "localeString",
+            }),
+          ],
+          preview: {
+            select: { en: "title.en", es: "title.es", zh: "title.zh", subtitle: "externalHref" },
+            prepare({ en, es, zh, subtitle }: { en?: string; es?: string; zh?: string; subtitle?: string }) {
+              return { title: firstFilled(en, es, zh) || "Source", subtitle };
+            },
+          },
+        }),
+      ],
+    }),
+    defineField({
+      name: "participants",
+      title: "Participants in this event",
+      type: "array",
+      description:
+        "People connected to this moment, one after another. The website shows each person’s code, quote, then story. Portrait comes from the linked story’s first photo — do not upload a separate portrait here.",
+      of: [
+        defineArrayMember({
+          name: "timelineParticipant",
+          title: "Participant",
+          type: "object",
+          fields: [
+            defineField({
+              name: "story",
+              title: "Story",
+              type: "reference",
+              to: [{ type: "story" }],
+              description:
+                "Link the participant’s story when it exists. The code becomes a link to that story. Leave empty for people without a story page (the code stays plain text).",
+            }),
+            defineField({
+              name: "code",
+              title: "Participant code",
+              type: "string",
+              description:
+                "Archive code such as BMNJ or MLNJ. Required when there is no story link. When a story is linked, the website still shows this code if filled; otherwise it uses the story’s code.",
+            }),
+            defineField({
+              name: "quote",
+              title: "Quote",
+              type: "localeText",
+              description: "Short spoken line shown in italics with a gold bar on the left. One or two sentences.",
+            }),
+            defineField({
+              name: "narrative",
+              title: "Story for this event",
+              type: "localeText",
+              description:
+                "This participant’s account of this moment only. Not their full life story — that lives on the story page.",
+            }),
+          ],
+          preview: {
+            select: {
+              code: "code",
+              storyCode: "story.participantCode",
+              en: "quote.en",
+              es: "quote.es",
+              zh: "quote.zh",
+            },
+            prepare({
+              code,
+              storyCode,
+              en,
+              es,
+              zh,
+            }: {
+              code?: string;
+              storyCode?: string;
+              en?: string;
+              es?: string;
+              zh?: string;
+            }) {
+              return {
+                title: code || storyCode || "Participant",
+                subtitle: firstFilled(en, es, zh),
+              };
+            },
+          },
+        }),
+      ],
     }),
   ],
   orderings: [{ title: "Display order", name: "displayOrder", by: [{ field: "displayOrder", direction: "asc" }] }],
   preview: {
-    select: { en: "title.en", es: "title.es", zh: "title.zh", subtitle: "date" },
-    prepare({ en, es, zh, subtitle }: { en?: string; es?: string; zh?: string; subtitle?: string }) {
-      return { title: firstFilled(en, es, zh) || "Untitled", subtitle };
+    select: { en: "title.en", es: "title.es", zh: "title.zh", date: "date" },
+    prepare({ en, es, zh, date }: { en?: string; es?: string; zh?: string; date?: string }) {
+      const title = firstFilled(en, es, zh) || "Untitled";
+      const year = (date || "").trim();
+      return {
+        title: year ? `${year} · ${title}` : title,
+        subtitle: "Timeline event",
+      };
     },
   },
 });

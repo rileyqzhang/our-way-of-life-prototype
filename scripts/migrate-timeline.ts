@@ -80,12 +80,16 @@ function personReady(slug: string, people: LiveRecord[]) {
 
 function counts(document: TimelineDocument) {
   return {
-    blocks: document.blocks.length,
-    paragraphs: document.blocks.filter((block) => block._type === "timelineParagraph").length,
-    participants: document.blocks.filter((block) => block._type === "timelineParticipant").length,
-    videos: document.blocks.filter((block) => block._type === "timelineVideo").length,
-    links: document.blocks.filter((block) => block._type === "timelineLink").length,
+    media: document.media.length,
+    sources: document.sources.length,
+    participants: document.participants.length,
+    videos: document.media.filter((item) => item._type === "timelineMediaVideo").length,
     title: { en: document.title.en?.length || 0, es: document.title.es?.length || 0, zh: document.title.zh?.length || 0 },
+    intro: {
+      en: document.intro?.en?.length || 0,
+      es: document.intro?.es?.length || 0,
+      zh: document.intro?.zh?.length || 0,
+    },
   };
 }
 
@@ -95,11 +99,9 @@ function difference(document: TimelineDocument, live: LiveEvent) {
     date: document.date === (live.date || ""),
     displayOrder: document.displayOrder === live.displayOrder,
     title: source.title.en === (live.title?.en || 0) && source.title.es === (live.title?.es || 0) && source.title.zh === (live.title?.zh || 0),
-    blocks: source.blocks === (live.blocks || 0),
-    paragraphs: source.paragraphs === (live.paragraphs || 0),
     participants: source.participants === (live.participants || 0),
     videos: source.videos === (live.videos || 0),
-    links: source.links === (live.links || 0),
+    links: source.sources === (live.links || 0),
   };
 }
 
@@ -134,10 +136,11 @@ async function main() {
     const unexpected = matches.filter((item) => !sameTimelineEvent(item._id, eventId));
     const fidelity = JSON.stringify(timelineShape(event)) === JSON.stringify(documentShape(document));
     const missingTitle = missingLocaleFields(document.title);
-    const missingParagraphs = document.blocks.filter((block) => block._type === "timelineParagraph" && missingLocaleFields(block.text).length).length;
-    const images = document.blocks
-      .filter((block) => block._type === "timelineParticipant" || block._type === "timelineLink")
-      .map((block) => ({ block: block._type, state: imageState(block.legacySrc) }));
+    const missingIntro = document.intro ? missingLocaleFields(document.intro).length : 0;
+    const images = document.sources.map((source) => ({
+      block: "timelineSource",
+      state: imageState(source.legacySrc as string | undefined),
+    }));
     const missingPeople = participantSlugs(document).filter((slug) => !personReady(slug, people));
     let action: "Create" | "Preserve" | "Review" = "Create";
     if (!fidelity || plan.problems.length || unexpected.length || sanityNote) action = "Review";
@@ -153,7 +156,7 @@ async function main() {
       action,
       languages: (["en", "es", "zh"] as const).filter((language) => document.title[language]?.trim()),
       missingTitleLanguages: missingTitle,
-      paragraphsMissingALanguage: missingParagraphs,
+      paragraphsMissingALanguage: missingIntro,
       counts: counts(document),
       omittedStoryIds: plan.omittedStoryIds,
       draftOnlyStoryIds: plan.omittedStoryIds.filter((id) => storyReferences.draftOnly.has(id.replace(/^story-/, ""))),
@@ -161,8 +164,8 @@ async function main() {
       linkedStoryIds: [...referencedIds(plan.draft)].sort(),
       missingParticipants: missingPeople.map((slug) => `person-${slug}`),
       images,
-      videos: document.blocks.filter((block) => block._type === "timelineVideo").length,
-      externalLinks: document.blocks.filter((block) => block._type === "timelineLink").length,
+      videos: document.media.filter((item) => item._type === "timelineMediaVideo").length,
+      externalLinks: document.sources.length,
       contentMatchesArchive: fidelity,
       existingDifference: compared ? difference(document, compared) : null,
       notes: [

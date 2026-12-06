@@ -83,11 +83,10 @@
 | Participants | `/stories` |
 | Our Team | `/about` |
 | For Research | `/research` |
-| Contact Us | `/contact` |
 
-Rightful Participation 不放进顶栏。Search 和 Account 图标也不放。
+Rightful Participation 不放进顶栏。Search 和 Account 图标也不放。Contact Us 已从顶栏和页脚移除；旧 `/contact` 永久重定向到 `/research`。
 
-故事页顶栏只显示 Home、Participants、Our Team、Contact，这是故事页自己的窄导航，放在 `StoryDetailView` 里。
+故事页顶栏使用全站 `SiteHeader`，不再单独做窄导航。
 
 ## 3. 哪些要加 `"use client"`
 
@@ -184,3 +183,5 @@ View Transition 和 “下一位参与者” 不在这九步里。下一位需�
 网站、时间线和公开查询都不读 `person` 文档，也不读 story 上的 `participant` 引用。确认旧导入脚本不再创建这些文档之后，删除全部 Participant 文档（`_type == "person"` 且 `roleKind == "participant"`）、每篇 story 上的 `participant` 引用，以及 `person` schema。在此之前，story 里的引用保持隐藏，Studio 左侧不再列出这些文档。
 
 把每一篇 story（草稿和发布版）隐藏的 Title 三个语言 `title.en`、`title.es`、`title.zh` 都回填成该文档的 Participant name or code。网站已经直接显示代号，这一步只是让存着的旧 Title 和代号一致。FRNJ 的旧英文 Title 是引语，回填前先确认这句已经在草稿的 Quotations 里。
+
+Contact Us 页面已从网站下线（`/[lang]/contact` → `/[lang]/research` 的 301）。Sanity 里 slug 为 `contact` 的 `page` 文档仍保留，只是 Studio 左侧 Pages 列表里隐藏。确认不再需要后再删除这些文档。

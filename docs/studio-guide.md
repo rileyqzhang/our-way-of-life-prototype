@@ -68,3 +68,40 @@ Group headings in the Word file decide the life stage:
 The yellow “Elicitation Document” section is skipped. Notes that say `FOR BM TO CLARIFY` are removed. A timestamp such as `[unintelligible 00:37:08]` becomes `[…]`.
 
 After a successful write, publish is already done. Refresh the story page. On the development site the new text is there on refresh. On the public site, allow about a minute.
+
+# Timeline events
+
+## Open the list
+
+In Studio, open **Timeline events**. The list is sorted by **Display order** (earlier history first). Each row shows `Year · Title`, for example `1966 · 1966 Kwanzaa is Founded`.
+
+## Add an event
+
+1. Choose **Create** (or **Add item**).
+2. Fill **Year or date** — short label such as `1966`, `1400s`, or `Ongoing`.
+3. Set **Slug** once and leave it. The website uses it in anchors and imports.
+4. Fill **Title** in English, Spanish, and Chinese.
+5. Set **Display order** so the event sits in the right place on the spiral and linear timelines (0 is first).
+6. Write **Event introduction** when the event needs background that is not one person’s story (news text, campaign language, and so on).
+7. Under **Photos and videos**, add a YouTube embed or a photo. These appear after the introduction.
+8. Under **Source links**, add optional citations. These appear after the media.
+9. Under **Participants in this event**, add each person in order:
+   - **Story** — link their story document when it exists (the code becomes a link on the website).
+   - **Participant code** — required when there is no story (for example DHNJ). The code stays plain text.
+   - **Quote** — short italic line with the gold bar.
+   - **Story for this event** — what they said about this moment only.
+10. **Publish**. Portraits come from the linked story’s first photo; there is no separate portrait field on the event.
+
+## Edit an event
+
+Open the event from the list. Change any field above, then publish. The spiral card and the linear timeline both read the same document. After publish, wait up to one minute and refresh the public timeline page.
+
+## Order on the page
+
+The website always shows:
+
+1. Year · Title  
+2. Event introduction  
+3. Photos and videos  
+4. Source links  
+5. Participants (code, quote, story), one after another

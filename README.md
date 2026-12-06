@@ -36,7 +36,7 @@ Open http://localhost:3000. The site redirects to `/en`, `/es`, or `/zh`.
 - `/[lang]/about`
 - `/[lang]/timeline`
 - `/[lang]/stories` and `/[lang]/stories/[slug]`
-- `/[lang]/contact`
+- `/[lang]/research` — contact email lives here; `/[lang]/contact` permanently redirects here
 - `/[lang]/share-your-story` — paused notice, no form
 - `/studio` — Sanity Studio, after the project id is set
 

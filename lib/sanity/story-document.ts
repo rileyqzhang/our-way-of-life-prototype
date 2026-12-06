@@ -9,6 +9,7 @@ export type StoryPageWording = {
   toldInEnglish?: StoryText;
   toldInSpanish?: StoryText;
   toldInChinese?: StoryText;
+  translateSameLangPrompt?: StoryText;
   translateHelp?: StoryText;
 };
 
@@ -22,7 +23,19 @@ export type StoryDocument = {
   overview?: { en?: StoryBlock[] | null; es?: StoryBlock[] | null; zh?: StoryBlock[] | null } | null;
   collectionSlug?: string | null;
   collectionName?: StoryText;
-  photographs?: { image?: { asset?: { _ref?: string } } | null; legacySrc?: string | null; alt?: StoryText }[] | null;
+  photographs?: {
+    image?: {
+      asset?: { _ref?: string } | null;
+      hotspot?: { x?: number; y?: number; height?: number; width?: number } | null;
+      crop?: { top?: number; bottom?: number; left?: number; right?: number } | null;
+    } | null;
+    legacySrc?: string | null;
+    alt?: StoryText;
+    credit?: StoryText;
+    creditUrl?: string | null;
+    licenseUrl?: string | null;
+    source?: string | null;
+  }[] | null;
   headline?: StoryText;
   cardIntro?: StoryText;
   segments?: StorySegmentSource[] | null;

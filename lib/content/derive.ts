@@ -1,12 +1,18 @@
 import { canonicalParticipantSlug, normalizeParticipantCode } from "@/lib/migration/participant-code";
-import type { LocalizedText, TimelineBlock, TimelineEvent } from "@/lib/timeline/types";
+import { migrateTimelineEvents } from "@/lib/migration/timeline-structured";
+import type { LocalizedText, TimelineBlock, TimelineEvent, TimelineStructuredEvent } from "@/lib/timeline/types";
+// migrateTimelineEvents converts legacy JSON blocks → structured events
 
 export type Photo = {
   src: string;
   alt: LocalizedText;
+  credit?: LocalizedText;
+  creditUrl?: string;
+  licenseUrl?: string;
   caption?: LocalizedText;
   source?: string;
   usagePermission?: string;
+  objectPosition?: string;
 };
 
 export type StoryQuotation = {
@@ -58,7 +64,7 @@ export type ArchiveStory = {
   collection?: string;
 };
 
-export type PreparedTimelineEvent = TimelineEvent & { displayOrder: number };
+export type PreparedTimelineEvent = TimelineStructuredEvent;
 
 type ParticipantBlock = Extract<TimelineBlock, { type: "participant" }>;
 
@@ -91,84 +97,56 @@ export function participantCode(block: ParticipantBlock, slug: string) {
   return block.code.trim() || block.title.en.split("|")[0]?.trim() || slug.toUpperCase();
 }
 
-export function prepareTimeline(events: TimelineEvent[]): PreparedTimelineEvent[] {
-  return events.map((event, displayOrder) => ({
-    ...event,
-    displayOrder,
-    blocks: event.blocks.map((block) => {
-      if (block.type !== "participant") return block;
-      const slug = block.slug || participantSlug(block);
-      const code = participantCode(block, slug);
-      return {
-        ...block,
-        code,
-        slug,
-        imageAlt: block.imageAlt?.en ? block.imageAlt : portraitAlt(code),
-      };
-    }),
-  }));
+export function prepareTimeline(
+  events: TimelineEvent[],
+  storySlugByCode: Map<string, string> = new Map(),
+): PreparedTimelineEvent[] {
+  return migrateTimelineEvents(events, { storySlugByCode }).events;
 }
 
 export function storiesFromTimeline(events: PreparedTimelineEvent[]): ArchiveStory[] {
   const bySlug = new Map<string, ArchiveStory>();
 
   for (const event of events) {
-    let current: ArchiveStory | undefined;
+    for (const participant of event.participants) {
+      const slug = participant.slug || canonicalParticipantSlug(participant.code);
+      if (!slug) continue;
 
-    for (const block of event.blocks) {
-      if (block.type === "participant") {
-        const slug = block.slug || participantSlug(block);
-        if (!slug) {
-          current = undefined;
-          continue;
-        }
-
-        const code = block.code || participantCode(block, slug);
-        const canonicalCode = normalizeParticipantCode(code);
-        let story = bySlug.get(slug);
-        if (!story) {
-          story = {
-            slug,
-            participantCode: canonicalCode,
-            title: { en: canonicalCode, es: canonicalCode, zh: canonicalCode },
-            photographs: [],
-            quotations: [],
-            relatedEvents: [],
-            externalHref: block.href.startsWith("http") ? block.href : undefined,
-            published: true,
-            hasSegments: false,
-          };
-          bySlug.set(slug, story);
-        }
-
-        if (block.avatar && !story.photographs.some((photo) => photo.src === block.avatar)) {
-          story.photographs.push({
-            src: block.avatar,
-            alt: block.imageAlt ?? portraitAlt(code),
-            caption: block.caption ?? block.title,
-          });
-        }
-
-        if (!story.relatedEvents.some((item) => item.id === event.id)) {
-          story.relatedEvents.push({ id: event.id, date: event.date, title: event.title });
-        }
-
-        current = story;
-        continue;
+      const canonicalCode = normalizeParticipantCode(participant.code) || participant.code;
+      let story = bySlug.get(slug);
+      if (!story) {
+        story = {
+          slug,
+          participantCode: canonicalCode,
+          title: { en: canonicalCode, es: canonicalCode, zh: canonicalCode },
+          photographs: [],
+          quotations: [],
+          relatedEvents: [],
+          published: true,
+          hasSegments: false,
+        };
+        bySlug.set(slug, story);
       }
 
-      if (!current) continue;
+      if (participant.legacyAvatar && !story.photographs.some((photo) => photo.src === participant.legacyAvatar)) {
+        story.photographs.push({
+          src: participant.legacyAvatar,
+          alt: portraitAlt(canonicalCode),
+        });
+      }
 
-      if (block.type === "paragraph" && block.emphasis !== "caption" && hasText(block.text)) {
-        current.quotations.push({
-          text: block.text,
+      if (participant.quote && hasText(participant.quote)) {
+        story.quotations.push({
+          text: participant.quote,
           eventId: event.id,
           eventDate: event.date,
           eventTitle: event.title,
         });
       }
 
-      if (block.type !== "paragraph") current = undefined;
+      if (!story.relatedEvents.some((item) => item.id === event.id)) {
+        story.relatedEvents.push({ id: event.id, date: event.date, title: event.title });
+      }
     }
   }
 

@@ -24,6 +24,12 @@ export function middleware(request: NextRequest) {
     return finish(NextResponse.redirect(url), request);
   }
 
+  if (/^\/(en|es|zh)\/contact\/?$/.test(pathname)) {
+    const url = request.nextUrl.clone();
+    url.pathname = `/${segment}/research`;
+    return finish(NextResponse.redirect(url, 301), request);
+  }
+
   return finish(NextResponse.next(), request);
 }
 

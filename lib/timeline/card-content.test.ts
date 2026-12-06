@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { prepareTimeline } from "@/lib/content/derive";
 import { cardContent, formatQuote, type StoryRef } from "@/lib/timeline/card-content";
 import type { TimelineEvent } from "@/lib/timeline/types";
 
@@ -9,7 +10,7 @@ const stories: StoryRef[] = [
   { slug: "senj", participantCode: "SENJ" },
 ];
 
-const event: TimelineEvent = {
+const raw: TimelineEvent = {
   id: "sample",
   date: "1400s",
   title: { en: "1400s Colonization of the Americas", es: "", zh: "" },
@@ -61,10 +62,11 @@ const event: TimelineEvent = {
   ],
 };
 
+const event = prepareTimeline([raw])[0];
+
 test("card content keeps the event introduction separate and links the canonical story", () => {
   const card = cardContent(event, "en", stories);
-  assert.equal(card.hero, '"When we were conquered there was cruelty."');
-  assert.equal(formatQuote(card.hero), "\u201cWhen we were conquered there was cruelty.\u201d");
+  assert.equal(card.hero, "");
   assert.equal(card.kicker, "1400s \u2022 Colonization of the Americas");
   assert.deepEqual(card.eventIntro, ["A movement note that stays above the stories."]);
   assert.deepEqual(
@@ -74,12 +76,14 @@ test("card content keeps the event introduction separate and links the canonical
       ["MLNJ", "/en/stories/mlnj"],
     ],
   );
+  assert.equal(card.stories[0].quote, '"When we were conquered there was cruelty."');
   assert.equal(card.stories[0].body[0], "The body of MGNJ's account.");
-  assert.equal(card.stories[0].body.includes("A movement note that stays above the stories."), false);
-  assert.equal(card.elderAdvice?.title, "Advice from this elder mother");
+  assert.equal(card.stories[1].body[0], "[Advice from this elder mother]\nTake it easy and love your family.");
   assert.equal(card.media.length, 1);
   assert.equal(card.media[0].kind, "video");
   assert.equal(card.omittedVideos[0]?.title, "A second talk");
+  assert.equal(event.media[0]?.type, "video");
+  assert.ok(event.participants.length === 2);
 });
 
 test("a participant without a story document has no link", () => {
@@ -88,21 +92,19 @@ test("a participant without a story document has no link", () => {
 });
 
 test("the year label keeps the time point's own writing", () => {
-  const harlem: TimelineEvent = {
-    ...event,
-    date: "1920s",
-    title: { en: "1920s Harlem Renaissance", es: "", zh: "" },
-  };
+  const harlem = prepareTimeline([{ ...raw, date: "1920s", title: { en: "1920s Harlem Renaissance", es: "", zh: "" } }])[0];
   const card = cardContent(harlem, "en", stories);
   assert.equal(card.yearLabel, "1920s");
   assert.equal(card.kicker, "1920s \u2022 Harlem Renaissance");
 });
 
 test("a participant story does not replace a missing event introduction", () => {
-  const bare: TimelineEvent = {
-    ...event,
-    blocks: event.blocks.filter((block) => !(block.type === "paragraph" && block.text.en.startsWith("A movement"))),
-  };
+  const bare = prepareTimeline([
+    {
+      ...raw,
+      blocks: raw.blocks.filter((block) => !(block.type === "paragraph" && block.text.en.startsWith("A movement"))),
+    },
+  ])[0];
   const card = cardContent(bare, "en", stories);
   assert.deepEqual(card.eventIntro, []);
   assert.equal(card.stories[0]?.body[0], "The body of MGNJ's account.");
@@ -114,12 +116,7 @@ test("a straight quote is not wrapped twice", () => {
   assert.equal(formatQuote("Plain words"), "\u201cPlain words\u201d");
 });
 
-test("a node without a video uses the first site photo and not an unsplash stand-in", () => {
-  const plain: TimelineEvent = {
-    ...event,
-    blocks: event.blocks.filter((block) => block.type !== "video"),
-  };
-  const card = cardContent(plain, "en", stories);
-  assert.equal(card.media[0]?.kind, "photo");
-  if (card.media[0]?.kind === "photo") assert.equal(card.media[0].src, "/timeline/mlnj.jpg");
+test("videos that followed participants are moved into media before them", () => {
+  assert.equal(event.media.length, 2);
+  assert.equal(event.participants[0].code, "SENJ");
 });

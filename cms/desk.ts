@@ -42,8 +42,22 @@ export const structure: StructureResolver = (S) =>
         .title("Research and publications")
         .id("researchPublicationsPage")
         .child(S.document().schemaType("researchPublicationsPage").documentId("researchPublicationsPage")),
-      S.documentTypeListItem("timelineEvent").title("Timeline events"),
-      S.documentTypeListItem("page").title("Pages"),
+      S.listItem()
+        .title("Timeline events")
+        .schemaType("timelineEvent")
+        .child(
+          S.documentTypeList("timelineEvent")
+            .title("Timeline events")
+            .defaultOrdering([{ field: "displayOrder", direction: "asc" }]),
+        ),
+      S.listItem()
+        .title("Pages")
+        .child(
+          S.documentTypeList("page")
+            .title("Pages")
+            // Contact page documents stay in the dataset until final cleanup; hide them in Studio.
+            .filter('_type == "page" && slug.current != "contact"'),
+        ),
       S.divider(),
       S.listItem()
         .title("Share Your Story survey")

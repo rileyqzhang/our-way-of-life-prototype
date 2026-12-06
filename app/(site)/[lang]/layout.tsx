@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Cormorant_Garamond, DM_Sans, Noto_Serif_SC, Plus_Jakarta_Sans, Source_Serif_4 } from "next/font/google";
+import { Cormorant_Garamond, DM_Sans, Libre_Franklin, Noto_Serif_SC, Plus_Jakarta_Sans, Source_Serif_4 } from "next/font/google";
 import { draftMode } from "next/headers";
 import { VisualEditing } from "next-sanity";
 import { AccessibilityBar } from "@/components/AccessibilityBar";
@@ -35,6 +35,14 @@ const sourceSerif = Source_Serif_4({
   axes: ["opsz"],
   style: ["normal", "italic"],
   variable: "--font-source-serif",
+  display: "swap",
+});
+
+const libreFranklin = Libre_Franklin({
+  subsets: ["latin", "latin-ext"],
+  weight: ["300", "400", "600", "700"],
+  style: ["normal", "italic"],
+  variable: "--font-libre-franklin",
   display: "swap",
 });
 
@@ -94,7 +102,14 @@ export default async function SiteLayout({
   return (
     <html
       lang={lang}
-      className={[dmSans.variable, plusJakarta.variable, sourceSerif.variable, cormorant.variable, lang === "zh" ? notoSerifSC.variable : ""]
+      className={[
+        dmSans.variable,
+        plusJakarta.variable,
+        sourceSerif.variable,
+        libreFranklin.variable,
+        cormorant.variable,
+        lang === "zh" ? notoSerifSC.variable : "",
+      ]
         .filter(Boolean)
         .join(" ")}
       suppressHydrationWarning
@@ -103,7 +118,7 @@ export default async function SiteLayout({
         <script dangerouslySetInnerHTML={{ __html: readingPreferencesScript }} />
       </head>
       <body>
-        <AccessibilityBar copy={accessCopy} />
+        <AccessibilityBar copy={accessCopy} lang={lang} />
         <SiteHeader lang={lang} />
         <main id="main" tabIndex={-1}>{children}</main>
         <SiteFooter lang={lang} accessibilityUrl={settings.accessibilityUrl} />

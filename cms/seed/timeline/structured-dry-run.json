@@ -1,0 +1,743 @@
+{
+  "writtenAt": "2026-12-05T06:50:43.588Z",
+  "apply": true,
+  "storyCount": 34,
+  "eventCount": 34,
+  "uncertaintyCount": 8,
+  "unknownQuotedSources": 3,
+  "rows": [
+    {
+      "eventId": "01-colonization-of-the-americas",
+      "date": "1400s",
+      "titleEn": "Colonization of the Americas",
+      "hasIntro": false,
+      "mediaCount": 1,
+      "sourceCount": 0,
+      "participantCodes": [
+        "MGNJ",
+        "MLNJ"
+      ],
+      "storyLinks": [
+        {
+          "code": "MGNJ",
+          "slug": "mgnj"
+        },
+        {
+          "code": "MLNJ",
+          "slug": "mlnj"
+        }
+      ],
+      "uncertainties": []
+    },
+    {
+      "eventId": "02-1790-naturalization-act",
+      "date": "1790",
+      "titleEn": "1790 Naturalization Act",
+      "hasIntro": true,
+      "mediaCount": 1,
+      "sourceCount": 0,
+      "participantCodes": [],
+      "storyLinks": [],
+      "uncertainties": []
+    },
+    {
+      "eventId": "03-1823-the-monroe-doctrine",
+      "date": "1823",
+      "titleEn": "1823 The Monroe Doctrine",
+      "hasIntro": true,
+      "mediaCount": 1,
+      "sourceCount": 0,
+      "participantCodes": [],
+      "storyLinks": [],
+      "uncertainties": []
+    },
+    {
+      "eventId": "04-1865-voting-rights",
+      "date": "1865",
+      "titleEn": "1865 Voting Rights",
+      "hasIntro": false,
+      "mediaCount": 1,
+      "sourceCount": 0,
+      "participantCodes": [
+        "SENJ"
+      ],
+      "storyLinks": [
+        {
+          "code": "SENJ",
+          "slug": "senj"
+        }
+      ],
+      "uncertainties": []
+    },
+    {
+      "eventId": "05-1910-the-great-migration",
+      "date": "1910",
+      "titleEn": "1910 The Great Migration",
+      "hasIntro": true,
+      "mediaCount": 1,
+      "sourceCount": 0,
+      "participantCodes": [],
+      "storyLinks": [],
+      "uncertainties": []
+    },
+    {
+      "eventId": "06-1920-harlem-renaissance",
+      "date": "1920",
+      "titleEn": "1920 Harlem Renaissance",
+      "hasIntro": false,
+      "mediaCount": 2,
+      "sourceCount": 0,
+      "participantCodes": [
+        "SENJ",
+        "WPNY"
+      ],
+      "storyLinks": [
+        {
+          "code": "SENJ",
+          "slug": "senj"
+        },
+        {
+          "code": "WPNY",
+          "slug": "wpny"
+        }
+      ],
+      "uncertainties": []
+    },
+    {
+      "eventId": "07-1924-the-immigration-act-border-patrol-establish",
+      "date": "1924",
+      "titleEn": "1924 The Immigration Act & Border Patrol Established",
+      "hasIntro": true,
+      "mediaCount": 0,
+      "sourceCount": 1,
+      "participantCodes": [],
+      "storyLinks": [],
+      "uncertainties": []
+    },
+    {
+      "eventId": "08-1940-white-flight",
+      "date": "1940",
+      "titleEn": "1940 White Flight",
+      "hasIntro": false,
+      "mediaCount": 1,
+      "sourceCount": 0,
+      "participantCodes": [
+        "SENJ"
+      ],
+      "storyLinks": [
+        {
+          "code": "SENJ",
+          "slug": "senj"
+        }
+      ],
+      "uncertainties": []
+    },
+    {
+      "eventId": "09-1942-the-bracero-program",
+      "date": "1942",
+      "titleEn": "1942 The Bracero Program",
+      "hasIntro": true,
+      "mediaCount": 1,
+      "sourceCount": 0,
+      "participantCodes": [],
+      "storyLinks": [],
+      "uncertainties": []
+    },
+    {
+      "eventId": "10-1947-mendez-v-westminster-school-district",
+      "date": "1947",
+      "titleEn": "1947 Mendez v. Westminster School District",
+      "hasIntro": true,
+      "mediaCount": 1,
+      "sourceCount": 0,
+      "participantCodes": [],
+      "storyLinks": [],
+      "uncertainties": []
+    },
+    {
+      "eventId": "11-1949-the-groveland-four",
+      "date": "1949",
+      "titleEn": "1949 The Groveland Four",
+      "hasIntro": false,
+      "mediaCount": 1,
+      "sourceCount": 0,
+      "participantCodes": [
+        "FRNJ"
+      ],
+      "storyLinks": [
+        {
+          "code": "FRNJ",
+          "slug": "frnj"
+        }
+      ],
+      "uncertainties": []
+    },
+    {
+      "eventId": "12-1952-puerto-rico-becomes-a-commonwealth",
+      "date": "1952",
+      "titleEn": "1952 Puerto Rico becomes a commonwealth",
+      "hasIntro": true,
+      "mediaCount": 1,
+      "sourceCount": 0,
+      "participantCodes": [
+        "EBNJ"
+      ],
+      "storyLinks": [
+        {
+          "code": "EBNJ",
+          "slug": "ebnj"
+        }
+      ],
+      "uncertainties": [
+        {
+          "eventId": "12-1952-puerto-rico-becomes-a-commonwealth",
+          "date": "1952",
+          "titleEn": "1952 Puerto Rico becomes a commonwealth",
+          "kind": "participant-body-without-quote",
+          "note": "First paragraph after this participant is not a quotation; stored as narrative (no separate quote).",
+          "enPreview": "I practically couldn't enjoy childhood because by the time I was nine or ten years old I was already…"
+        }
+      ]
+    },
+    {
+      "eventId": "13-the-civil-rights-movement",
+      "date": "1954 – 1968",
+      "titleEn": "The Civil Rights Movement",
+      "hasIntro": true,
+      "mediaCount": 1,
+      "sourceCount": 1,
+      "participantCodes": [
+        "RBNY",
+        "FRNJ"
+      ],
+      "storyLinks": [
+        {
+          "code": "RBNY",
+          "slug": "rbny"
+        },
+        {
+          "code": "FRNJ",
+          "slug": "frnj"
+        }
+      ],
+      "uncertainties": []
+    },
+    {
+      "eventId": "14-brown-vs-boe-of-topeka",
+      "date": "1954",
+      "titleEn": "Brown Vs. BOE of Topeka",
+      "hasIntro": true,
+      "mediaCount": 1,
+      "sourceCount": 0,
+      "participantCodes": [
+        "RBNY",
+        "BMNJ",
+        "MLNJ"
+      ],
+      "storyLinks": [
+        {
+          "code": "RBNY",
+          "slug": "rbny"
+        },
+        {
+          "code": "BMNJ",
+          "slug": "bmnj"
+        },
+        {
+          "code": "MLNJ",
+          "slug": "mlnj"
+        }
+      ],
+      "uncertainties": []
+    },
+    {
+      "eventId": "15-emmett-till-murdered",
+      "date": "1955",
+      "titleEn": "Emmett Till Murdered",
+      "hasIntro": true,
+      "mediaCount": 1,
+      "sourceCount": 0,
+      "participantCodes": [
+        "BMNJ",
+        "HSNJ"
+      ],
+      "storyLinks": [
+        {
+          "code": "BMNJ",
+          "slug": "bmnj"
+        },
+        {
+          "code": "HSNJ",
+          "slug": "hsnj"
+        }
+      ],
+      "uncertainties": []
+    },
+    {
+      "eventId": "16-1961-the-u-s-increases-military-in-the-vietnam-w",
+      "date": "1961",
+      "titleEn": "1961 The U.S. increases military in the Vietnam War",
+      "hasIntro": false,
+      "mediaCount": 1,
+      "sourceCount": 0,
+      "participantCodes": [
+        "HSNJ",
+        "ETNY",
+        "WPNY"
+      ],
+      "storyLinks": [
+        {
+          "code": "HSNJ",
+          "slug": "hsnj"
+        },
+        {
+          "code": "ETNY",
+          "slug": "etny"
+        },
+        {
+          "code": "WPNY",
+          "slug": "wpny"
+        }
+      ],
+      "uncertainties": []
+    },
+    {
+      "eventId": "17-1964-malcolm-x-the-ballot-or-the-bullet",
+      "date": "1964",
+      "titleEn": "1964 Malcolm X — 'The Ballot or the Bullet'",
+      "hasIntro": true,
+      "mediaCount": 1,
+      "sourceCount": 0,
+      "participantCodes": [
+        "MLNJ"
+      ],
+      "storyLinks": [
+        {
+          "code": "MLNJ",
+          "slug": "mlnj"
+        }
+      ],
+      "uncertainties": []
+    },
+    {
+      "eventId": "18-1966-kwanzaa-is-founded",
+      "date": "1966",
+      "titleEn": "1966 Kwanzaa is Founded",
+      "hasIntro": true,
+      "mediaCount": 1,
+      "sourceCount": 0,
+      "participantCodes": [
+        "MLNJ"
+      ],
+      "storyLinks": [
+        {
+          "code": "MLNJ",
+          "slug": "mlnj"
+        }
+      ],
+      "uncertainties": []
+    },
+    {
+      "eventId": "19-the-black-panthers-the-young-lords",
+      "date": "1966 & 1968",
+      "titleEn": "The Black Panthers & The Young Lords",
+      "hasIntro": true,
+      "mediaCount": 2,
+      "sourceCount": 1,
+      "participantCodes": [],
+      "storyLinks": [],
+      "uncertainties": []
+    },
+    {
+      "eventId": "20-1967-adam-clayton-powell-what-s-in-your-hand-spe",
+      "date": "1967",
+      "titleEn": "1967 Adam Clayton Powell 'What's In Your Hand' Speech",
+      "hasIntro": true,
+      "mediaCount": 1,
+      "sourceCount": 0,
+      "participantCodes": [
+        "MLNJ"
+      ],
+      "storyLinks": [
+        {
+          "code": "MLNJ",
+          "slug": "mlnj"
+        }
+      ],
+      "uncertainties": [
+        {
+          "eventId": "20-1967-adam-clayton-powell-what-s-in-your-hand-spe",
+          "date": "1967",
+          "titleEn": "1967 Adam Clayton Powell 'What's In Your Hand' Speech",
+          "kind": "participant-body-without-quote",
+          "note": "First paragraph after this participant is not a quotation; stored as narrative (no separate quote).",
+          "enPreview": "Adam Clayton Powell was so big, because he said, \"Work where you buy.\" We couldn't get jobs in none…"
+        }
+      ]
+    },
+    {
+      "eventId": "21-1969-stonewall-riots",
+      "date": "1969",
+      "titleEn": "1969 Stonewall Riots",
+      "hasIntro": true,
+      "mediaCount": 1,
+      "sourceCount": 0,
+      "participantCodes": [
+        "RBNY"
+      ],
+      "storyLinks": [
+        {
+          "code": "RBNY",
+          "slug": "rbny"
+        }
+      ],
+      "uncertainties": []
+    },
+    {
+      "eventId": "22-1970-christopher-street-liberation-day",
+      "date": "1970",
+      "titleEn": "1970 Christopher Street Liberation Day",
+      "hasIntro": true,
+      "mediaCount": 1,
+      "sourceCount": 0,
+      "participantCodes": [],
+      "storyLinks": [],
+      "uncertainties": [
+        {
+          "eventId": "22-1970-christopher-street-liberation-day",
+          "date": "1970",
+          "titleEn": "1970 Christopher Street Liberation Day",
+          "kind": "quoted-intro-source-unknown",
+          "note": "Quoted intro kept without a clear source attribution.",
+          "enPreview": "\"Circle of Life Celebration & Pride Memorial honors and acknowledges the older members of the LGBTQ…"
+        }
+      ]
+    },
+    {
+      "eventId": "23-1982-hiv-aids-epidemic",
+      "date": "1982",
+      "titleEn": "1982 HIV/AIDS Epidemic",
+      "hasIntro": true,
+      "mediaCount": 1,
+      "sourceCount": 0,
+      "participantCodes": [
+        "EMNJ",
+        "LRNJ",
+        "RBNY"
+      ],
+      "storyLinks": [
+        {
+          "code": "EMNJ",
+          "slug": "emnj"
+        },
+        {
+          "code": "LRNJ",
+          "slug": "lrnj"
+        },
+        {
+          "code": "RBNY",
+          "slug": "rbny"
+        }
+      ],
+      "uncertainties": []
+    },
+    {
+      "eventId": "24-1986-reagan-signs-the-immigration-reform-and-con",
+      "date": "1986",
+      "titleEn": "1986 Reagan signs the Immigration Reform and Control Act",
+      "hasIntro": true,
+      "mediaCount": 1,
+      "sourceCount": 0,
+      "participantCodes": [
+        "NCNJ"
+      ],
+      "storyLinks": [
+        {
+          "code": "NCNJ",
+          "slug": "ncnj"
+        }
+      ],
+      "uncertainties": []
+    },
+    {
+      "eventId": "25-the-1994-crime-bill",
+      "date": "1994",
+      "titleEn": "The 1994 Crime Bill",
+      "hasIntro": true,
+      "mediaCount": 1,
+      "sourceCount": 0,
+      "participantCodes": [],
+      "storyLinks": [],
+      "uncertainties": []
+    },
+    {
+      "eventId": "26-2001-the-dream-act-is-introduced",
+      "date": "2001",
+      "titleEn": "2001 The DREAM Act is Introduced",
+      "hasIntro": true,
+      "mediaCount": 1,
+      "sourceCount": 1,
+      "participantCodes": [],
+      "storyLinks": [],
+      "uncertainties": []
+    },
+    {
+      "eventId": "27-2003-ice-is-established",
+      "date": "2003",
+      "titleEn": "2003 ICE is Established",
+      "hasIntro": true,
+      "mediaCount": 1,
+      "sourceCount": 0,
+      "participantCodes": [
+        "DHNJ"
+      ],
+      "storyLinks": [
+        {
+          "code": "DHNJ",
+          "slug": null
+        }
+      ],
+      "uncertainties": [
+        {
+          "eventId": "27-2003-ice-is-established",
+          "date": "2003",
+          "titleEn": "2003 ICE is Established",
+          "kind": "story-missing",
+          "note": "No published story found for code DHNJ; code kept as plain text (not a link).",
+          "enPreview": "DHNJ"
+        },
+        {
+          "eventId": "27-2003-ice-is-established",
+          "date": "2003",
+          "titleEn": "2003 ICE is Established",
+          "kind": "quoted-intro-source-unknown",
+          "note": "Quoted intro kept without a clear source attribution.",
+          "enPreview": "\"ICE, or Immigration and Customs Enforcement, was created in 2003, as part of post-9/11 legislation…"
+        }
+      ]
+    },
+    {
+      "eventId": "28-2005-hurricane-katrina-devastates-new-orleans-co",
+      "date": "2005",
+      "titleEn": "2005 Hurricane Katrina Devastates New Orleans Community",
+      "hasIntro": false,
+      "mediaCount": 1,
+      "sourceCount": 0,
+      "participantCodes": [
+        "BMNJ"
+      ],
+      "storyLinks": [
+        {
+          "code": "BMNJ",
+          "slug": "bmnj"
+        }
+      ],
+      "uncertainties": []
+    },
+    {
+      "eventId": "29-2008-president-barack-obama-is-elected",
+      "date": "2008",
+      "titleEn": "2008 President Barack Obama is Elected",
+      "hasIntro": false,
+      "mediaCount": 1,
+      "sourceCount": 0,
+      "participantCodes": [
+        "SENJ",
+        "ETNY"
+      ],
+      "storyLinks": [
+        {
+          "code": "SENJ",
+          "slug": "senj"
+        },
+        {
+          "code": "ETNY",
+          "slug": "etny"
+        }
+      ],
+      "uncertainties": [
+        {
+          "eventId": "29-2008-president-barack-obama-is-elected",
+          "date": "2008",
+          "titleEn": "2008 President Barack Obama is Elected",
+          "kind": "participant-body-without-quote",
+          "note": "First paragraph after this participant is not a quotation; stored as narrative (no separate quote).",
+          "enPreview": "My greatest joy was in 2008. They weren't doing anything down here but up in Rockland County where I…"
+        }
+      ]
+    },
+    {
+      "eventId": "30-2012-daca-is-established",
+      "date": "2012",
+      "titleEn": "2012 DACA is established",
+      "hasIntro": true,
+      "mediaCount": 1,
+      "sourceCount": 0,
+      "participantCodes": [
+        "BMNJ"
+      ],
+      "storyLinks": [
+        {
+          "code": "BMNJ",
+          "slug": "bmnj"
+        }
+      ],
+      "uncertainties": []
+    },
+    {
+      "eventId": "31-2019-new-jersey-signs-licenses-for-all",
+      "date": "2019",
+      "titleEn": "2019 New Jersey signs Licenses for All!",
+      "hasIntro": true,
+      "mediaCount": 1,
+      "sourceCount": 0,
+      "participantCodes": [
+        "DHNJ"
+      ],
+      "storyLinks": [
+        {
+          "code": "DHNJ",
+          "slug": null
+        }
+      ],
+      "uncertainties": [
+        {
+          "eventId": "31-2019-new-jersey-signs-licenses-for-all",
+          "date": "2019",
+          "titleEn": "2019 New Jersey signs Licenses for All!",
+          "kind": "story-missing",
+          "note": "No published story found for code DHNJ; code kept as plain text (not a link).",
+          "enPreview": "DHNJ"
+        },
+        {
+          "eventId": "31-2019-new-jersey-signs-licenses-for-all",
+          "date": "2019",
+          "titleEn": "2019 New Jersey signs Licenses for All!",
+          "kind": "quoted-intro-source-unknown",
+          "note": "Quoted intro kept without a clear source attribution.",
+          "enPreview": "\"Nearly 750,000 people will be affected by the law, which passed in December 2019 and will also bene…"
+        }
+      ]
+    },
+    {
+      "eventId": "32-2020-new-jersey-restores-voting-rights-to-former",
+      "date": "2020",
+      "titleEn": "2020 New Jersey restores voting rights to former felons",
+      "hasIntro": true,
+      "mediaCount": 1,
+      "sourceCount": 1,
+      "participantCodes": [
+        "BMNJ"
+      ],
+      "storyLinks": [
+        {
+          "code": "BMNJ",
+          "slug": "bmnj"
+        }
+      ],
+      "uncertainties": []
+    },
+    {
+      "eventId": "33-covid-19-pandemic",
+      "date": "Ongoing",
+      "titleEn": "Covid-19 Pandemic",
+      "hasIntro": true,
+      "mediaCount": 1,
+      "sourceCount": 0,
+      "participantCodes": [
+        "NCNJ"
+      ],
+      "storyLinks": [
+        {
+          "code": "NCNJ",
+          "slug": "ncnj"
+        }
+      ],
+      "uncertainties": []
+    },
+    {
+      "eventId": "34-black-lives-matter",
+      "date": "Ongoing",
+      "titleEn": "Black Lives Matter",
+      "hasIntro": true,
+      "mediaCount": 1,
+      "sourceCount": 1,
+      "participantCodes": [
+        "ETNY"
+      ],
+      "storyLinks": [
+        {
+          "code": "ETNY",
+          "slug": "etny"
+        }
+      ],
+      "uncertainties": []
+    }
+  ],
+  "uncertainties": [
+    {
+      "eventId": "12-1952-puerto-rico-becomes-a-commonwealth",
+      "date": "1952",
+      "titleEn": "1952 Puerto Rico becomes a commonwealth",
+      "kind": "participant-body-without-quote",
+      "note": "First paragraph after this participant is not a quotation; stored as narrative (no separate quote).",
+      "enPreview": "I practically couldn't enjoy childhood because by the time I was nine or ten years old I was already…"
+    },
+    {
+      "eventId": "20-1967-adam-clayton-powell-what-s-in-your-hand-spe",
+      "date": "1967",
+      "titleEn": "1967 Adam Clayton Powell 'What's In Your Hand' Speech",
+      "kind": "participant-body-without-quote",
+      "note": "First paragraph after this participant is not a quotation; stored as narrative (no separate quote).",
+      "enPreview": "Adam Clayton Powell was so big, because he said, \"Work where you buy.\" We couldn't get jobs in none…"
+    },
+    {
+      "eventId": "22-1970-christopher-street-liberation-day",
+      "date": "1970",
+      "titleEn": "1970 Christopher Street Liberation Day",
+      "kind": "quoted-intro-source-unknown",
+      "note": "Quoted intro kept without a clear source attribution.",
+      "enPreview": "\"Circle of Life Celebration & Pride Memorial honors and acknowledges the older members of the LGBTQ…"
+    },
+    {
+      "eventId": "27-2003-ice-is-established",
+      "date": "2003",
+      "titleEn": "2003 ICE is Established",
+      "kind": "story-missing",
+      "note": "No published story found for code DHNJ; code kept as plain text (not a link).",
+      "enPreview": "DHNJ"
+    },
+    {
+      "eventId": "27-2003-ice-is-established",
+      "date": "2003",
+      "titleEn": "2003 ICE is Established",
+      "kind": "quoted-intro-source-unknown",
+      "note": "Quoted intro kept without a clear source attribution.",
+      "enPreview": "\"ICE, or Immigration and Customs Enforcement, was created in 2003, as part of post-9/11 legislation…"
+    },
+    {
+      "eventId": "29-2008-president-barack-obama-is-elected",
+      "date": "2008",
+      "titleEn": "2008 President Barack Obama is Elected",
+      "kind": "participant-body-without-quote",
+      "note": "First paragraph after this participant is not a quotation; stored as narrative (no separate quote).",
+      "enPreview": "My greatest joy was in 2008. They weren't doing anything down here but up in Rockland County where I…"
+    },
+    {
+      "eventId": "31-2019-new-jersey-signs-licenses-for-all",
+      "date": "2019",
+      "titleEn": "2019 New Jersey signs Licenses for All!",
+      "kind": "story-missing",
+      "note": "No published story found for code DHNJ; code kept as plain text (not a link).",
+      "enPreview": "DHNJ"
+    },
+    {
+      "eventId": "31-2019-new-jersey-signs-licenses-for-all",
+      "date": "2019",
+      "titleEn": "2019 New Jersey signs Licenses for All!",
+      "kind": "quoted-intro-source-unknown",
+      "note": "Quoted intro kept without a clear source attribution.",
+      "enPreview": "\"Nearly 750,000 people will be affected by the law, which passed in December 2019 and will also bene…"
+    }
+  ]
+}

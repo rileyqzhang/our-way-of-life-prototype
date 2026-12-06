@@ -41,21 +41,26 @@ async function main() {
     _id: "storyPage",
     _type: "storyPage",
     toldInEnglish: localeText(
-      "This story is told in English. Use your browser's translate option to read it in English.",
-      "Esta historia está contada en inglés. Usa la opción de traducción de tu navegador para leerla en español.",
-      "这个故事以英语讲述。可以使用浏览器的翻译功能阅读中文版本。",
+      "This story is told in English. Choose a language to translate it:",
+      "Esta historia está contada en inglés. Elige un idioma para traducirla:",
+      "这个故事以英语讲述。请选择一种语言来翻译：",
     ),
     toldInSpanish: localeText(
-      "This story is told in Spanish. Use your browser's translate option to read it in English.",
-      "Esta historia está contada en español. Usa la opción de traducción de tu navegador para leerla en español.",
-      "这个故事以西班牙语讲述。可以使用浏览器的翻译功能阅读中文版本。",
+      "This story is told in Spanish. Choose a language to translate it:",
+      "Esta historia está contada en español. Elige un idioma para traducirla:",
+      "这个故事以西班牙语讲述。请选择一种语言来翻译：",
     ),
     toldInChinese: localeText(
-      "This story is told in Chinese. Use your browser's translate option to read it in English.",
-      "Esta historia está contada en chino. Usa la opción de traducción de tu navegador para leerla en español.",
-      "这个故事以中文讲述。可以使用浏览器的翻译功能阅读中文版本。",
+      "This story is told in Chinese. Choose a language to translate it:",
+      "Esta historia está contada en chino. Elige un idioma para traducirla:",
+      "这个故事以中文讲述。请选择一种语言来翻译：",
     ),
-    translateHelp: localeString("How to translate this page", "Cómo traducir esta página", "如何翻译此页面"),
+    translateSameLangPrompt: localeString(
+      "Choose a language to translate this story:",
+      "Elige un idioma para traducir esta historia:",
+      "选择一种语言来翻译这个故事：",
+    ),
+    translateHelp: localeString("About translation and privacy", "Acerca de la traducción y la privacidad", "关于翻译与隐私"),
   });
 
   // Home share banner body

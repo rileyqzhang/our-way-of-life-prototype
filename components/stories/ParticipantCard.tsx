@@ -59,7 +59,15 @@ export function ParticipantCard({
     <>
       <div className="participantCardMedia">
         {photo ? (
-          <ArchiveImage alt={pick(photo.alt, lang)} className="participantCardPhoto" height={448} sizes="(max-width: 640px) calc(100vw - 48px), (max-width: 1100px) 46vw, 300px" src={photo.src} width={640} />
+          <ArchiveImage
+            alt={pick(photo.alt, lang)}
+            className="participantCardPhoto"
+            height={448}
+            sizes="(max-width: 640px) calc(100vw - 48px), (max-width: 1100px) 46vw, 300px"
+            src={photo.src}
+            style={photo.objectPosition ? { objectPosition: photo.objectPosition } : undefined}
+            width={640}
+          />
         ) : (
           <PortraitPlaceholder code={story.participantCode} />
         )}

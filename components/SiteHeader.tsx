@@ -2,71 +2,16 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname, useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import { LanguageSwitch } from "@/components/LanguageSwitch";
 import { ui } from "@/lib/content/copy";
-import { locales, localizeHref, swapLocale, type Locale } from "@/lib/i18n";
-
-const languageLabel: Record<Locale, string> = { en: "English", es: "Español", zh: "中文" };
-const languageShort: Record<Locale, string> = { en: "EN", es: "ES", zh: "中文" };
+import { localizeHref, type Locale } from "@/lib/i18n";
 
 function isCurrent(pathname: string, lang: Locale, path: string) {
   const href = localizeHref(lang, path);
   if (path === "/") return pathname === href;
   return pathname === href || pathname.startsWith(`${href}/`);
-}
-
-function isTimelinePath(href: string) {
-  return /^\/(en|es|zh)\/timeline(\/|$)/.test(href);
-}
-
-function LanguageLinks({
-  lang,
-  pathname,
-  onNavigate,
-  query = "",
-}: {
-  lang: Locale;
-  pathname: string;
-  onNavigate: () => void;
-  query?: string;
-}) {
-  const copy = ui[lang];
-
-  return (
-    <div className="archiveLang" role="group" aria-label={copy.languageLabel}>
-      {locales.map((locale) => {
-        const href = swapLocale(pathname, locale);
-        return (
-          <Link
-            key={locale}
-            href={query ? `${href}?${query}` : href}
-            hrefLang={locale}
-            lang={locale}
-            prefetch={isTimelinePath(href) ? false : undefined}
-            aria-current={locale === lang ? "true" : undefined}
-            onClick={onNavigate}
-          >
-            <span className="archiveLangFull">{languageLabel[locale]}</span>
-            <span className="archiveLangShort">{languageShort[locale]}</span>
-          </Link>
-        );
-      })}
-    </div>
-  );
-}
-
-function LanguageSwitch({
-  lang,
-  pathname,
-  onNavigate,
-}: {
-  lang: Locale;
-  pathname: string;
-  onNavigate: () => void;
-}) {
-  const query = useSearchParams().toString();
-  return <LanguageLinks lang={lang} pathname={pathname} onNavigate={onNavigate} query={query} />;
 }
 
 export function SiteHeader({ lang }: { lang: Locale }) {
@@ -81,7 +26,6 @@ export function SiteHeader({ lang }: { lang: Locale }) {
     { label: copy.nav.stories, path: "/stories" },
     { label: copy.story.team, path: "/about" },
     { label: copy.nav.research, path: "/research" },
-    { label: copy.nav.contact, path: "/contact" },
   ];
 
   useEffect(() => {
@@ -99,12 +43,17 @@ export function SiteHeader({ lang }: { lang: Locale }) {
     return () => document.removeEventListener("keydown", onKey);
   }, [open]);
 
-  const useHomeHeader = isCurrent(pathname, lang, "/") || isCurrent(pathname, lang, "/about");
-
   return (
-    <header className={useHomeHeader ? "archiveHeader home-site-header" : "archiveHeader"}>
+    <header className="archiveHeader notranslate" translate="no">
       <div className="archiveHeaderBar">
-        <Link className="archiveLogo" href={localizeHref(lang, "/")} onClick={() => setOpen(false)}>
+        <Link
+          className="archiveLogo"
+          href={localizeHref(lang, "/")}
+          onClick={(event) => {
+            setOpen(false);
+            if (event.detail > 0) (event.currentTarget as HTMLElement).blur();
+          }}
+        >
           <Image src="/images/logo.png" alt={copy.siteName} width={64} height={64} priority />
         </Link>
         <button
@@ -127,9 +76,7 @@ export function SiteHeader({ lang }: { lang: Locale }) {
           )}
         </button>
         <div className="archiveHeaderTools">
-          <Suspense fallback={<LanguageLinks lang={lang} pathname={pathname} onNavigate={() => setOpen(false)} />}>
-            <LanguageSwitch lang={lang} pathname={pathname} onNavigate={() => setOpen(false)} />
-          </Suspense>
+          <LanguageSwitch lang={lang} onNavigate={() => setOpen(false)} />
         </div>
         <nav id="primary-navigation" className={open ? "archiveNav isOpen" : "archiveNav"} aria-label={copy.primaryNav}>
           {items.map((item) => {
@@ -141,7 +88,11 @@ export function SiteHeader({ lang }: { lang: Locale }) {
                 href={href}
                 prefetch={item.path === "/timeline" ? false : undefined}
                 aria-current={current ? "page" : undefined}
-                onClick={() => setOpen(false)}
+                onClick={(event) => {
+                  setOpen(false);
+                  // Pointer clicks leave a sticky focus ring; keyboard activation keeps focus for a11y.
+                  if (event.detail > 0) (event.currentTarget as HTMLElement).blur();
+                }}
               >
                 {item.label}
               </Link>

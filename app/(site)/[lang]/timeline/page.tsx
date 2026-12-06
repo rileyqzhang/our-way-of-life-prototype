@@ -18,7 +18,11 @@ export default async function TimelinePage({ params }: { params: Promise<{ lang:
   const lang = await readLang(params);
   const archive = await getArchive();
   const stories = archive.stories
-    .filter((story) => story.published && story.slug && story.participantCode)
-    .map((story) => ({ slug: story.slug, participantCode: story.participantCode }));
+    .filter((story) => story.slug)
+    .map((story) => ({
+      slug: story.slug,
+      participantCode: story.participantCode || story.slug,
+      avatar: story.photographs[0]?.src,
+    }));
   return <InteractiveTimeline events={archive.timeline} lang={lang} stories={stories} />;
 }

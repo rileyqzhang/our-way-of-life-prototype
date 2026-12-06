@@ -21,6 +21,38 @@ export const archiveQuery = defineQuery(`{
     date,
     title,
     displayOrder,
+    intro,
+    media[] {
+      _type,
+      _key,
+      src,
+      videoTitle,
+      image,
+      legacySrc,
+      alt,
+      caption
+    },
+    sources[] {
+      _type,
+      _key,
+      externalHref,
+      title,
+      description,
+      domain,
+      linkImage,
+      legacySrc,
+      imageAlt
+    },
+    participants[] {
+      _type,
+      _key,
+      code,
+      quote,
+      narrative,
+      "storySlug": story->slug.current,
+      "participantCode": coalesce(code, story->participantCode)
+    },
+    // Legacy block stream — used only until structured migration is published.
     blocks[] {
       _type,
       _key,
@@ -57,6 +89,9 @@ export const archiveQuery = defineQuery(`{
       image,
       legacySrc,
       alt,
+      credit,
+      creditUrl,
+      licenseUrl,
       caption,
       source,
       usagePermission
@@ -102,7 +137,11 @@ export const storyBySlugQuery = defineQuery(`*[_type == "story" && slug.current 
     _key,
     image,
     legacySrc,
-    alt
+    alt,
+    credit,
+    creditUrl,
+    licenseUrl,
+    source
   },
   headline,
   cardIntro,
@@ -118,7 +157,7 @@ export const storyBySlugQuery = defineQuery(`*[_type == "story" && slug.current 
     },
     lifeStage
   },
-  "wording": *[_id == "storyPage"][0] { toldInEnglish, toldInSpanish, toldInChinese, translateHelp }
+  "wording": *[_id == "storyPage"][0] { toldInEnglish, toldInSpanish, toldInChinese, translateSameLangPrompt, translateHelp }
 }`);
 
 export const aboutPageQuery = defineQuery(`*[_id == "aboutPage"][0]{ eyebrow, title }`);

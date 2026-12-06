@@ -17,7 +17,6 @@ export type UiCopy = {
     share: string;
     stories: string;
     research: string;
-    contact: string;
   };
   home: {
     eyebrow: string;
@@ -61,14 +60,18 @@ export type UiCopy = {
     home: string;
     participants: string;
     team: string;
-    contact: string;
     backTo: string;
     next: string;
     rights: string;
     sections: string;
     timeline: string;
     imageSharedBy: string;
+    illustrativeImage: string;
     translateHelp: string;
+    translateSameLangPrompt: string;
+    translateSelectLabel: string;
+    translateOriginal: string;
+    translateUnavailable: string;
     toldIn: { en: string; es: string; zh: string };
   };
   notFound: {
@@ -97,13 +100,6 @@ export type UiCopy = {
     archiveBody: string;
     browse: string;
   };
-  contact: {
-    eyebrow: string;
-    title: string;
-    lede: string;
-    heading: string;
-    body: string;
-  };
   share: {
     title: string;
     pausedTitle: string;
@@ -127,7 +123,7 @@ export type UiCopy = {
     methodologyTitle: string;
     methodologyBody: string;
   };
-  footer: { about: string; contact: string; share: string; accessibility: string };
+  footer: { about: string; share: string; accessibility: string };
 };
 
 const en: UiCopy = {
@@ -145,7 +141,6 @@ const en: UiCopy = {
     share: "Share Your Story",
     stories: "Participants",
     research: "For Research",
-    contact: "Contact Us",
   },
   home: {
     eyebrow: "Community life stories · visual art · oral history",
@@ -213,18 +208,22 @@ const en: UiCopy = {
     home: "Home",
     participants: "Participants",
     team: "Our Team",
-    contact: "Contact",
     backTo: "Back to",
     next: "Next Participant Story",
     rights: "© 2026 Our Way of Life Archive. All rights reserved.",
     sections: "Story sections",
     timeline: "Story timeline",
     imageSharedBy: "Image shared by {code}",
-    translateHelp: "How to translate this page",
+    illustrativeImage: "Illustrative image",
+    translateHelp: "About translation and privacy",
+    translateSameLangPrompt: "Choose a language to translate this story:",
+    translateSelectLabel: "Translate this story",
+    translateOriginal: "Original",
+    translateUnavailable: "Translation is unavailable right now. You can use your browser's translate option.",
     toldIn: {
-      en: "This story is told in English. Use your browser's translate option to read it in English.",
-      es: "This story is told in Spanish. Use your browser's translate option to read it in English.",
-      zh: "This story is told in Chinese. Use your browser's translate option to read it in English.",
+      en: "This story is told in English. Choose a language to translate it:",
+      es: "This story is told in Spanish. Choose a language to translate it:",
+      zh: "This story is told in Chinese. Choose a language to translate it:",
     },
   },
   notFound: {
@@ -255,13 +254,6 @@ const en: UiCopy = {
     archiveBody: "Move from project context into the participant quotations.",
     browse: "Browse participants",
   },
-  contact: {
-    eyebrow: "Contact",
-    title: "Get in touch",
-    lede: "Verified contact information will be added here before launch.",
-    heading: "Project contact details",
-    body: "This page does not publish an unverified email address or staff contact.",
-  },
   share: {
     title: "Share Your Story",
     pausedTitle: "Send a project by email",
@@ -286,7 +278,7 @@ const en: UiCopy = {
     methodologyTitle: "Research Methodology",
     methodologyBody: "Verified research methods will be added here.",
   },
-  footer: { about: "For Research", contact: "Contact", share: "Share Your Story", accessibility: "Accessibility" },
+  footer: { about: "For Research", share: "Share Your Story", accessibility: "Accessibility" },
 };
 
 const es: UiCopy = {
@@ -304,7 +296,6 @@ const es: UiCopy = {
     share: "Comparte tu historia",
     stories: "Participantes",
     research: "Para la investigación",
-    contact: "Contacto",
   },
   home: {
     eyebrow: "Historias de vida comunitaria · arte visual · historia oral",
@@ -373,18 +364,23 @@ const es: UiCopy = {
     home: "Inicio",
     participants: "Participantes",
     team: "Nuestro equipo",
-    contact: "Contacto",
     backTo: "Volver a",
     next: "Siguiente historia",
     rights: "© 2026 Archivo Our Way of Life. Todos los derechos reservados.",
     sections: "Secciones de la historia",
     timeline: "Línea de la historia",
     imageSharedBy: "Imagen compartida por {code}",
-    translateHelp: "Cómo traducir esta página",
+    illustrativeImage: "Imagen ilustrativa",
+    translateHelp: "Acerca de la traducción y la privacidad",
+    translateSameLangPrompt: "Elige un idioma para traducir esta historia:",
+    translateSelectLabel: "Traducir esta historia",
+    translateOriginal: "Original",
+    translateUnavailable:
+      "La traducción no está disponible en este momento. Puedes usar la opción de traducción de tu navegador.",
     toldIn: {
-      en: "Esta historia está contada en inglés. Usa la opción de traducción de tu navegador para leerla en español.",
-      es: "Esta historia está contada en español. Usa la opción de traducción de tu navegador para leerla en español.",
-      zh: "Esta historia está contada en chino. Usa la opción de traducción de tu navegador para leerla en español.",
+      en: "Esta historia está contada en inglés. Elige un idioma para traducirla:",
+      es: "Esta historia está contada en español. Elige un idioma para traducirla:",
+      zh: "Esta historia está contada en chino. Elige un idioma para traducirla:",
     },
   },
   notFound: {
@@ -415,13 +411,6 @@ const es: UiCopy = {
     archiveBody: "Pasar del contexto del proyecto a las citas de las personas participantes.",
     browse: "Ver participantes",
   },
-  contact: {
-    eyebrow: "Contacto",
-    title: "Escríbenos",
-    lede: "La información de contacto verificada se añadirá aquí antes del lanzamiento.",
-    heading: "Datos de contacto del proyecto",
-    body: "Esta página no publica un correo ni un contacto del equipo que no haya sido verificado.",
-  },
   share: {
     title: "Comparte tu historia",
     pausedTitle: "Envía un proyecto por correo",
@@ -446,7 +435,7 @@ const es: UiCopy = {
     methodologyTitle: "Metodología de investigación",
     methodologyBody: "Los métodos de investigación verificados se añadirán aquí.",
   },
-  footer: { about: "Para la investigación", contact: "Contacto", share: "Comparte tu historia", accessibility: "Accesibilidad" },
+  footer: { about: "Para la investigación", share: "Comparte tu historia", accessibility: "Accesibilidad" },
 };
 
 const zh: UiCopy = {
@@ -464,7 +453,6 @@ const zh: UiCopy = {
     share: "分享你的故事",
     stories: "参与者",
     research: "研究专区",
-    contact: "联系",
   },
   home: {
     eyebrow: "社区生命故事 · 视觉艺术 · 口述历史",
@@ -532,18 +520,22 @@ const zh: UiCopy = {
     home: "首页",
     participants: "参与者",
     team: "我们的团队",
-    contact: "联系",
     backTo: "返回",
     next: "下一位参与者的故事",
     rights: "© 2026 我们的生活方式档案。保留所有权利。",
     sections: "故事章节",
     timeline: "故事时间线",
     imageSharedBy: "由 {code} 分享的图片",
-    translateHelp: "如何翻译此页面",
+    illustrativeImage: "示意图",
+    translateHelp: "关于翻译与隐私",
+    translateSameLangPrompt: "选择一种语言来翻译这个故事：",
+    translateSelectLabel: "翻译这个故事",
+    translateOriginal: "原文",
+    translateUnavailable: "翻译功能暂时不可用。你可以使用浏览器自带的翻译选项。",
     toldIn: {
-      en: "这个故事以英语讲述。可以使用浏览器的翻译功能阅读中文版本。",
-      es: "这个故事以西班牙语讲述。可以使用浏览器的翻译功能阅读中文版本。",
-      zh: "这个故事以中文讲述。可以使用浏览器的翻译功能阅读中文版本。",
+      en: "这个故事以英语讲述。请选择一种语言来翻译：",
+      es: "这个故事以西班牙语讲述。请选择一种语言来翻译：",
+      zh: "这个故事以中文讲述。请选择一种语言来翻译：",
     },
   },
   notFound: {
@@ -572,13 +564,6 @@ const zh: UiCopy = {
     archiveBody: "从项目背景进入参与者的引语。",
     browse: "查看参与者",
   },
-  contact: {
-    eyebrow: "联系",
-    title: "与我们联系",
-    lede: "上线前会在这里补充已核实的联系方式。",
-    heading: "项目联系信息",
-    body: "本页不公布未经核实的电子邮箱或工作人员联系方式。",
-  },
   share: {
     title: "分享你的故事",
     pausedTitle: "通过邮件发送项目",
@@ -602,7 +587,7 @@ const zh: UiCopy = {
     methodologyTitle: "研究方法",
     methodologyBody: "已核实的研究方法将补充在这里。",
   },
-  footer: { about: "研究专区", contact: "联系", share: "分享你的故事", accessibility: "无障碍" },
+  footer: { about: "研究专区", share: "分享你的故事", accessibility: "无障碍" },
 };
 
 export const ui: Record<Locale, UiCopy> = { en, es, zh };
@@ -631,7 +616,6 @@ export const localPages: PageDocument[] = [
   { slug: "home", title: field((copy) => copy.home.title), summary: field((copy) => copy.home.lede) },
   { slug: "stories", title: field((copy) => copy.stories.title), summary: field((copy) => copy.stories.lede), body: field((copy) => copy.stories.ledeContinued) },
   { slug: "about", title: field((copy) => copy.about.title), summary: field((copy) => copy.about.lede), body: field((copy) => copy.about.missionBody) },
-  { slug: "contact", title: field((copy) => copy.contact.title), summary: field((copy) => copy.contact.lede), body: field((copy) => copy.contact.body) },
   { slug: "share-your-story", title: field((copy) => copy.share.title), summary: field((copy) => copy.share.pausedBody) },
 ];
 
@@ -643,7 +627,6 @@ export const localSettings: SiteSettings = {
     { label: field((copy) => copy.nav.share), path: "/share-your-story" },
     { label: field((copy) => copy.nav.stories), path: "/stories" },
     { label: field((copy) => copy.nav.research), path: "/research" },
-    { label: field((copy) => copy.nav.contact), path: "/contact" },
   ],
   accessibilityUrl: "https://dap.berkeley.edu/",
 };

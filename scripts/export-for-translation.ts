@@ -17,6 +17,8 @@ const SINGLETONS = [
   "storyPage",
   "shareYourStorySurvey",
 ];
+/** Card browse fields already translated — do not re-export. */
+const SKIP_CARD_KEYS = new Set(["headline", "cardIntro", "location"]);
 
 type Lang = (typeof LANGS)[number];
 type Span = { _type: string; text?: string; marks?: string[] };
@@ -30,6 +32,7 @@ type Story = {
   collection?: string;
   headline?: Localized;
   cardIntro?: Localized;
+  overview?: Localized;
   location?: Localized;
   segments?: Segment[];
 };
@@ -96,6 +99,10 @@ function valueText(value: string | Block[] | undefined) {
   return typeof value === "string" ? value.trim() : portableToText(value).trim();
 }
 
+function hasPhoto(value: string | Block[] | undefined) {
+  return Array.isArray(value) && value.some((block) => block._type !== "block");
+}
+
 function isLocalized(value: unknown): value is Localized {
   if (!value || typeof value !== "object" || Array.isArray(value)) return false;
   const keys = Object.keys(value).filter((key) => key !== "_type");
@@ -133,29 +140,28 @@ function countWords(text: string) {
 function exportStory(story: Story) {
   const source = storyLanguage(story);
   const targets = LANGS.filter((lang) => lang !== source);
-  const fields: (Field | null)[] = [
-    field("headline", "Headline", story.headline, source, targets),
-    field("cardIntro", "cardIntro", story.cardIntro, source, targets),
-    field("location", "Places", story.location, source, targets),
-  ];
+  const fields: (Field | null)[] = [field("overview", "Overview", story.overview, source, targets)];
   (story.segments || []).forEach((segment, index) => {
     const base = `segments[_key=="${segment._key}"]`;
     const label = `Section ${index + 1}`;
     fields.push(field(`${base}.quote`, `${label} title`, segment.quote, source, targets));
     fields.push(field(`${base}.shortTitle`, `${label} short title`, segment.shortTitle, source, targets));
+    fields.push(field(`${base}.body`, `${label} text`, segment.body, source, targets));
   });
-  const kept = fields.filter((item): item is Field => item !== null);
+  const kept = fields.filter((item): item is Field => Boolean(item && item.missing.length && !SKIP_CARD_KEYS.has(item.key)));
   return {
-    entry: {
+    file: {
       documentId: story._id.replace(/^drafts\./, ""),
       participantCode: story.participantCode,
       published: Boolean(story.published),
       exportedFromDraft: story._id.startsWith("drafts."),
       sourceLanguage: source,
       targetLanguages: targets,
+      keyFormat: "Sanity path of the localized object. Write a translation to `${key}.${language}`. portableText fields use one line per paragraph, **bold**, *italic*, and [PHOTO:key] for a photo block that must stay in place.",
       fields: kept,
     },
     words: kept.reduce((sum, item) => sum + countWords(item.source), 0),
+    photos: (story.segments || []).filter((segment) => hasPhoto(segment.body?.[source])).length,
   };
 }
 
@@ -209,7 +215,7 @@ async function main() {
   const sanity = client();
   const stories = await sanity.fetch<Story[]>(
     `*[_type == "story"] | order(participantCode asc) {
-      _id, participantCode, published, collection, headline, cardIntro, location,
+      _id, participantCode, published, collection, overview,
       segments[] { _key, quote, shortTitle, body }
     }`,
   );
@@ -218,39 +224,30 @@ async function main() {
     { ids: SINGLETONS },
   );
 
-  const entries = [];
-  const totals = { en: 0, es: 0, zh: 0 };
-  let storyWords = 0;
-  let storyFields = 0;
-  for (const story of stories) {
-    if (!story.participantCode?.trim()) continue;
-    const { entry, words } = exportStory(story);
-    entries.push(entry);
-    storyWords += words;
-    storyFields += entry.fields.length;
-    totals[entry.sourceLanguage] += words;
-  }
-  const site = exportSite(siteDocs);
-  const siteWords = site.reduce((sum, item) => sum + countWords(item.source), 0);
-
   rmSync(OUT_DIR, { recursive: true, force: true });
   mkdirSync(OUT_DIR, { recursive: true });
-  writeFileSync(
-    join(OUT_DIR, "browse-fields.json"),
-    `${JSON.stringify(
-      {
-        keyFormat: "Each key is the Sanity path of a localized object in the document named by documentId. Write a translation to `${key}.${language}`. portableText fields use one line per paragraph, **bold**, and *italic*.",
-        stories: entries,
-        site: { documents: siteDocs.map((doc) => doc._id), fields: site },
-      },
-      null,
-      2,
-    )}\n`,
-  );
 
-  console.log(`stories\t${entries.length}\t${storyFields} fields\t${storyWords} words (from en ${totals.en}, es ${totals.es}, zh ${totals.zh})`);
-  console.log(`site\t${siteDocs.length} documents\t${site.length} fields\t${siteWords} words`);
-  console.log(`TOTAL\t${storyWords + siteWords} words → ${join(OUT_DIR, "browse-fields.json")}`);
+  const seen = new Set<string>();
+  const summary: { code: string; sourceLanguage: string; words: number }[] = [];
+  for (const story of stories) {
+    const code = story.participantCode?.trim();
+    if (!code || seen.has(code)) continue;
+    seen.add(code);
+    const { file, words } = exportStory(story);
+    writeFileSync(join(OUT_DIR, `${code}.json`), `${JSON.stringify(file, null, 2)}\n`);
+    summary.push({ code, sourceLanguage: file.sourceLanguage, words });
+  }
+
+  const site = exportSite(siteDocs);
+  const siteWords = site.reduce((sum, item) => sum + countWords(item.source), 0);
+  writeFileSync(
+    join(OUT_DIR, "_site.json"),
+    `${JSON.stringify({ keyFormat: "Write a translation to `${documentId}` at `${key}.${language}`.", documents: siteDocs.map((doc) => doc._id), fields: site }, null, 2)}\n`,
+  );
+  summary.push({ code: "_site", sourceLanguage: "mixed", words: siteWords });
+
+  for (const row of summary) console.log(`${row.code}\t${row.sourceLanguage}\t${row.words}`);
+  console.log(`TOTAL\t${summary.length} files\t${summary.reduce((sum, row) => sum + row.words, 0)} words`);
 }
 
 main().catch((error) => {

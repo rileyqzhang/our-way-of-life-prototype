@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
+import { GoogleStoryTranslate } from "@/components/story/GoogleStoryTranslate";
+import { ProtectLiteral } from "@/components/story/ProtectLiteral";
 import { StoryBackLink } from "@/components/story/StoryBackLink";
 import { StoryFade } from "@/components/story/StoryFade";
+import { StoryPhotoCredit } from "@/components/story/StoryPhotoCredit";
 import { StoryPortable } from "@/components/story/StoryPortable";
 import { StoryTimeline } from "@/components/story/StoryTimeline";
 import { StoryTranslateGuideLink } from "@/components/story/StoryTranslateGuideLink";
@@ -12,7 +15,7 @@ import { browseText, groupStorySegments, localizedBlocks, localizedPlain, portab
 import { pick } from "@/lib/content/text";
 import { locales, localizeHref, type Locale } from "@/lib/i18n";
 import { readLang } from "@/lib/i18n/request";
-import { sanityImageUrl } from "@/lib/sanity/image";
+import { hotspotObjectPosition, sanityImageUrl } from "@/lib/sanity/image";
 import { getStoryDocument, publishedStorySlugs, type StoryPageWording } from "@/lib/sanity/story-document";
 
 export const dynamicParams = true;
@@ -69,8 +72,12 @@ export default async function StoryPage({ params }: { params: Promise<{ lang: st
   const copy = ui[lang];
   const code = story.participantCode;
   const originalLang = storyContentLocale(story, lang);
+  const sameLanguage = originalLang === lang;
   const note = languageNote(story.wording, originalLang, lang, copy.story.toldIn[originalLang]);
+  const sameLangPrompt =
+    story.wording?.translateSameLangPrompt?.[lang]?.trim() || copy.story.translateSameLangPrompt;
   const translateHelp = story.wording?.translateHelp?.[lang]?.trim() || copy.story.translateHelp;
+  const bannerText = sameLanguage ? sameLangPrompt : note;
   // Story content stays in the original language; browse fields on cards use the page language elsewhere.
   const location = browseText(story.location, originalLang, originalLang);
   const headline = browseText(story.headline, originalLang, originalLang);
@@ -79,8 +86,10 @@ export default async function StoryPage({ params }: { params: Promise<{ lang: st
   const hasSegments = stages.some((stage) => !stage.empty);
   const fallback = hasSegments ? null : readingFallback(story.article, story.body, originalLang);
   const photo = story.photographs?.[0];
-  const photoSrc = sanityImageUrl(photo?.image, 2400) || photo?.legacySrc?.trim() || "";
+  const photoSrc = sanityImageUrl(photo?.image, { width: 2400, height: 1350 }) || photo?.legacySrc?.trim() || "";
   const photoAlt = localizedPlain(photo?.alt, lang) || pick(portraitAlt(code), lang);
+  const photoCredit = localizedPlain(photo?.credit, lang).trim();
+  const photoObjectPosition = hotspotObjectPosition(photo?.image?.hotspot);
   const initial = code.trim().charAt(0).toUpperCase();
   const badge = location.text ? `${code} · ${location.text}` : code;
   const collectionName = localizedPlain(story.collectionName, lang);
@@ -95,44 +104,84 @@ export default async function StoryPage({ params }: { params: Promise<{ lang: st
 
   return (
     <article className="storyPage">
-      <div className="storyReturn">
+      <div className="storyReturn notranslate" translate="no">
         <StoryBackLink
           fallback={{ href: localizeHref(lang, "/stories"), label: copy.story.backParticipants }}
           collection={backToCollection}
         />
       </div>
-      <section className={["storyHero", photoSrc ? "" : "isFallback", headline.text ? "" : "isQuiet"].filter(Boolean).join(" ")}>
-        {photoSrc ? <Image className="storyHeroImage" src={photoSrc} alt={photoAlt} fill priority sizes="100vw" /> : <p className="storyHeroInitial" aria-hidden="true">{initial}</p>}
+      <section
+        className={["storyHero", "notranslate", photoSrc ? "" : "isFallback", headline.text ? "" : "isQuiet"].filter(Boolean).join(" ")}
+        translate="no"
+      >
+        {photoSrc ? (
+          <Image
+            className="storyHeroImage"
+            src={photoSrc}
+            alt={photoAlt}
+            fill
+            priority
+            sizes="100vw"
+            style={photoObjectPosition ? { objectPosition: photoObjectPosition } : undefined}
+          />
+        ) : (
+          <p className="storyHeroInitial" aria-hidden="true">
+            {initial}
+          </p>
+        )}
         <div className="storyHeroShade" />
         <div className="storyHeroCopy">
           <p className="storyBadge" lang={location.text ? location.lang : undefined}>
-            {badge}
+            <ProtectLiteral code={code} text={badge} />
           </p>
           {headline.text ? (
             <blockquote className="storyHeroQuote" lang={headline.lang}>
-              {headline.text}
+              <ProtectLiteral code={code} text={headline.text} />
             </blockquote>
           ) : null}
         </div>
       </section>
-      {note ? (
-        <section className="storyLanguageBanner" role="status" aria-live="polite">
-          <span className="storyLanguageGlobe" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8">
-              <circle cx="12" cy="12" r="9" />
-              <path d="M3 12h18M12 3c2.8 2.7 4.2 5.7 4.2 9s-1.4 6.3-4.2 9c-2.8-2.7-4.2-5.7-4.2-9S9.2 5.7 12 3z" />
-            </svg>
-          </span>
-          <div className="storyLanguageBannerCopy">
-            <p>{note}</p>
-            <StoryTranslateGuideLink label={translateHelp} />
-          </div>
-        </section>
+      {photoSrc && photoCredit ? (
+        <div className="notranslate" translate="no">
+          <StoryPhotoCredit
+            credit={photoCredit}
+            creditUrl={photo?.creditUrl}
+            label={copy.story.illustrativeImage}
+            licenseUrl={photo?.licenseUrl}
+          />
+        </div>
       ) : null}
+      <section
+        className={["storyLanguageBanner", "notranslate", sameLanguage ? "isCompact" : ""].filter(Boolean).join(" ")}
+        role="status"
+        aria-live="polite"
+        translate="no"
+      >
+        <span className="storyLanguageGlobe" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M3 12h18M12 3c2.8 2.7 4.2 5.7 4.2 9s-1.4 6.3-4.2 9c-2.8-2.7-4.2-5.7-4.2-9S9.2 5.7 12 3z" />
+          </svg>
+        </span>
+        <div className="storyLanguageBannerCopy">
+          <div className="storyLanguageBannerRow">
+            {bannerText ? <p>{bannerText}</p> : null}
+            <GoogleStoryTranslate
+              ariaLabel={copy.story.translateSelectLabel}
+              originalLabel={copy.story.translateOriginal}
+              pageLanguage={originalLang}
+              storyKey={slug}
+              unavailableMessage={copy.story.translateUnavailable}
+            />
+          </div>
+          {translateHelp ? <StoryTranslateGuideLink label={translateHelp} /> : null}
+        </div>
+      </section>
 
       <div className="storyColumns">
         <StoryTimeline
           label={copy.story.timeline}
+          protectCode={code}
           stages={stages.map((stage) => ({
             id: stage.id,
             title: stage.title,
@@ -141,40 +190,52 @@ export default async function StoryPage({ params }: { params: Promise<{ lang: st
           }))}
         />
         <header className="storyOverview">
-          <h1>{code}</h1>
+          <h1 className="notranslate" translate="no">
+            {code}
+          </h1>
           {location.text ? (
             <p className="storyOverviewPlace" lang={location.lang}>
-              {location.text}
+              <ProtectLiteral code={code} text={location.text} />
             </p>
           ) : null}
           {overview.length ? (
-            <div className="storyOverviewText" lang={originalLang}>
-              <StoryPortable value={overview} />
+            <div className="storyOverviewText storyTranslateRoot" lang={originalLang}>
+              <StoryPortable protectCode={code} value={overview} />
             </div>
           ) : null}
         </header>
-        <div className="storyStages" lang={originalLang}>
+        <div className="storyStages storyTranslateRoot" lang={originalLang}>
           {stages
             .filter((stage) => !stage.empty)
             .map((stage) => (
               <StoryFade key={stage.id}>
                 <section className="storyStageCard" aria-labelledby={`story-heading-${stage.id}`}>
                   <div className="storyCardHead">
-                    <h2 id={`story-heading-${stage.id}`}>{stage.title}</h2>
+                    <h2 id={`story-heading-${stage.id}`}>
+                      <ProtectLiteral code={code} text={stage.title} />
+                    </h2>
                   </div>
                   <div className="storyCardBody">
                     {stage.segments.map((segment) => (
                       <article key={segment.id} id={segment.id} className="storySegment" data-story-segment={segment.id} data-story-stage={stage.id}>
                         {segment.title ? (
                           <h3 className={segment.isQuote ? "storyCardQuote" : "storyCardHeading"} lang={segment.titleLang} tabIndex={-1}>
-                            {segment.isQuote ? <span aria-hidden="true">“</span> : null}
-                            {segment.title}
+                            {segment.isQuote ? (
+                              <span aria-hidden="true" className="notranslate" translate="no">
+                                “
+                              </span>
+                            ) : null}
+                            <ProtectLiteral code={code} text={segment.title} />
                           </h3>
                         ) : null}
                         {segment.title && segment.body.length ? <div className="storyCardRule" /> : null}
                         {segment.body.length ? (
                           <div lang={segment.bodyLang}>
-                            <StoryPortable imageAlt={copy.story.imageSharedBy.replace("{code}", code)} value={segment.body} />
+                            <StoryPortable
+                              imageAlt={copy.story.imageSharedBy.replace("{code}", code)}
+                              protectCode={code}
+                              value={segment.body}
+                            />
                           </div>
                         ) : null}
                       </article>
@@ -186,9 +247,13 @@ export default async function StoryPage({ params }: { params: Promise<{ lang: st
           {fallback ? (
             <div className="storyFallback" lang={originalLang}>
               {fallback.kind === "blocks" ? (
-                <StoryPortable value={fallback.blocks} />
+                <StoryPortable protectCode={code} value={fallback.blocks} />
               ) : (
-                fallback.paragraphs.map((paragraph, index) => <p key={`${index}-${paragraph.slice(0, 24)}`}>{paragraph}</p>)
+                fallback.paragraphs.map((paragraph, index) => (
+                  <p key={`${index}-${paragraph.slice(0, 24)}`}>
+                    <ProtectLiteral code={code} text={paragraph} />
+                  </p>
+                ))
               )}
             </div>
           ) : null}

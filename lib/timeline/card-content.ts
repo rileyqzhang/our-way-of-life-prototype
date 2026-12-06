@@ -1,11 +1,13 @@
 import { pick } from "@/lib/content/text";
 import type { Locale } from "@/lib/i18n";
 import { canonicalParticipantSlug, normalizeParticipantCode } from "@/lib/migration/participant-code";
-import type { TimelineEvent, TimelineParagraph } from "@/lib/timeline/types";
+import type { TimelineStructuredEvent } from "@/lib/timeline/types";
 
 export type StoryRef = {
   slug: string;
   participantCode: string;
+  /** First story photograph; used as the timeline portrait. */
+  avatar?: string;
 };
 
 export type CardStory = {
@@ -80,6 +82,29 @@ export function storyPath(stories: readonly StoryRef[], code: string, lang: Loca
   return `/${lang}/stories/${match.slug}`;
 }
 
+const OLD_STORY_HOST = /(?:^https?:\/\/)?(?:www\.)?(?:ourwayoflifearchive\.com|wjxqmv\.top)(?:\/|$)/i;
+const OLD_STORY_PATH = /(?:^https?:\/\/)?(?:www\.)?(?:ourwayoflifearchive\.com|wjxqmv\.top)\/(?:s\/)?stories\/([A-Za-z0-9_-]+)\/?(?:[?#].*)?$/i;
+
+/** True when a URL points at the retired archive / embed hosts. */
+export function isOldArchiveHref(href: string) {
+  return OLD_STORY_HOST.test(href.trim());
+}
+
+/**
+ * Resolve a rich-text / participant href for the current site.
+ * Old participant story URLs become `/{lang}/stories/{slug}` via Sanity story lookup.
+ * Unmatched old-host URLs return null (caller should drop the link).
+ * Other URLs pass through unchanged.
+ */
+export function resolveTimelineHref(href: string, stories: readonly StoryRef[], lang: Locale) {
+  const value = href.trim();
+  if (!value) return null;
+  const oldStory = value.match(OLD_STORY_PATH);
+  if (oldStory) return storyPath(stories, oldStory[1], lang);
+  if (isOldArchiveHref(value)) return null;
+  return value;
+}
+
 function isElderAdvice(value: string) {
   const title = value.trim().split("\n")[0] ?? "";
   if (!/^\[[^\]]+\]$/.test(title)) return false;
@@ -112,89 +137,62 @@ function usableImage(src: string) {
   return !/images\.unsplash\.com/i.test(src);
 }
 
-export function cardContent(event: TimelineEvent, lang: Locale, stories: readonly StoryRef[] = []): CardContent {
-  const people: CardStory[] = [];
-  const preface: string[] = [];
-  const captions: string[] = [];
+export function cardContent(event: TimelineStructuredEvent, lang: Locale, stories: readonly StoryRef[] = []): CardContent {
+  const introText = event.intro ? pick(event.intro, lang) : "";
+  const preface = introText ? introText.split(/\n\n+/).filter(Boolean) : [];
+  const people: CardStory[] = event.participants.map((participant) => {
+    const code = normalizeParticipantCode(participant.code) || participant.code.trim();
+    const narrative = participant.narrative ? pick(participant.narrative, lang) : "";
+    return {
+      code,
+      quote: participant.quote ? pick(participant.quote, lang) : "",
+      body: narrative ? narrative.split(/\n\n+/).filter(Boolean) : [],
+      href: storyPath(stories, participant.code, lang),
+    };
+  });
   const videos: CardVideo[] = [];
   const photos: { src: string; alt: string }[] = [];
-  const links: CardContent["links"] = [];
-  let current: CardStory | null = null;
+  for (const item of event.media) {
+    if (item.type === "video") {
+      const src = youtubeEmbed(item.src);
+      if (src) videos.push({ src, title: item.title });
+      continue;
+    }
+    if (usableImage(item.src)) photos.push({ src: item.src, alt: pick(item.alt, lang) });
+  }
+  const links = event.sources
+    .filter((source) => source.href)
+    .map((source) => ({
+      href: source.href,
+      title: pick(source.title, lang),
+      description: source.description ? pick(source.description, lang) : "",
+    }));
+
   let elderAdvice: CardContent["elderAdvice"] = null;
-
-  const takeParagraph = (text: string, caption: boolean) => {
-    if (!text) return;
-    if (caption) {
-      captions.push(text);
-      return;
-    }
-    if (!elderAdvice && isElderAdvice(text)) {
-      elderAdvice = readElderAdvice(text);
-      return;
-    }
-    if (current) {
-      if (!current.quote && isQuotation(text)) current.quote = text;
-      else current.body.push(text);
-      return;
-    }
-    preface.push(text);
-  };
-
-  for (const block of event.blocks) {
-    if (block.type === "participant") {
-      if (current) people.push(current);
-      const code = normalizeParticipantCode(block.code) || block.code.trim();
-      current = {
-        code,
-        quote: "",
-        body: [],
-        href: storyPath(stories, block.code, lang),
-      };
-      if (usableImage(block.avatar)) {
-        photos.push({
-          src: block.avatar,
-          alt: pick(block.imageAlt, lang) || `Portrait of participant ${code}`,
-        });
-      }
+  const eventIntro: string[] = [];
+  for (const paragraph of preface) {
+    if (!elderAdvice && isElderAdvice(paragraph)) {
+      elderAdvice = readElderAdvice(paragraph);
       continue;
     }
-
-    if (block.type === "paragraph") {
-      takeParagraph(pick(block.text, lang), (block as TimelineParagraph).emphasis === "caption");
-      continue;
-    }
-
-    if (block.type === "video") {
-      const src = youtubeEmbed(block.src);
-      if (src) videos.push({ src, title: block.title });
-      continue;
-    }
-
-    const title = pick(block.title, lang);
-    const description = pick(block.description, lang);
-    if (block.href) links.push({ href: block.href, title, description });
-    if (usableImage(block.image)) photos.push({ src: block.image, alt: block.imageAlt || title });
+    eventIntro.push(paragraph);
   }
 
-  if (current) people.push(current);
-
-  const prefaceQuote = preface.find(isQuotation) ?? "";
-  const hero = prefaceQuote || people.find((story) => story.quote)?.quote || "";
   const yearLabel = event.date.trim();
   const title = titleWithoutRepeatedYear(yearLabel, pick(event.title, lang));
 
   return {
     yearLabel,
-    hero,
+    hero: "",
     kicker: title ? `${yearLabel} \u2022 ${title}` : yearLabel,
-    eventIntro: preface.filter((paragraph) => paragraph !== hero),
+    eventIntro,
     media: videos.length
       ? [{ kind: "video", ...videos[0] }]
       : photos[0]
         ? [{ kind: "photo", ...photos[0] }]
         : [],
     omittedVideos: videos.slice(1),
-    captions,
+    captions: [],
     stories: people,
     elderAdvice,
     links,

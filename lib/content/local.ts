@@ -1,7 +1,6 @@
 import { legacyCollections, localCollectionPage, type ArchiveCollection, type CollectionPageCopy } from "@/lib/content/collections";
 import { localPages, localSettings, type PageDocument, type SiteSettings } from "@/lib/content/copy";
-import { prepareTimeline, storiesFromTimeline, type ArchiveStory, type PreparedTimelineEvent } from "@/lib/content/derive";
-import { timelineEvents } from "@/lib/timeline/events";
+import type { ArchiveStory, PreparedTimelineEvent } from "@/lib/content/derive";
 
 export type ArchiveContent = {
   source: "sanity" | "local";
@@ -13,12 +12,12 @@ export type ArchiveContent = {
   settings: SiteSettings;
 };
 
+/** Offline / fallback archive. Timeline content lives in Sanity only. */
 export function localArchive(): ArchiveContent {
-  const timeline = prepareTimeline(timelineEvents);
   return {
     source: "local",
-    timeline,
-    stories: storiesFromTimeline(timeline),
+    timeline: [],
+    stories: [],
     collections: legacyCollections,
     collectionPage: localCollectionPage,
     pages: localPages,

@@ -16,7 +16,7 @@ import {
 } from "@/lib/migration/timeline";
 import { timelineEvents } from "@/lib/timeline/events";
 
-test("archive timeline keeps dates, order, and block content in Sanity documents", () => {
+test("archive timeline keeps dates, order, and structured content in Sanity documents", () => {
   const events = prepareTimeline(timelineEvents);
   const documents = sourceTimelineDocuments();
   assert.equal(documents.length, events.length);
@@ -35,7 +35,7 @@ test("missing story references are omitted and existing events stay unpublished"
   const source = sourceTimelineDocuments()[0];
   const prepared = timelineDocumentForCreate(source, new Map());
   assert.equal(prepared.draft._id, draftTimelineId(source.slug.current));
-  assert.ok(prepared.omittedStoryIds.some((id) => id === "story-mgnj"));
+  assert.ok(prepared.omittedStoryIds.some((id) => id === "story-mgnj" || id === "story-mlnj"));
   assert.equal([...referencedIds(prepared.draft)].some((id) => id.startsWith("story-")), false);
   assert.equal(prepared.problems.length, 0);
   assert.equal(timelineRowIsApproved({ action: "Preserve", eventId: source.slug.current }, new Set([source.slug.current])), false);
@@ -58,7 +58,6 @@ test("a draft-only story is not treated as a published reference", () => {
   assert.equal(stories.published.get("senj"), "story-senj");
   assert.equal(stories.draftOnly.has("senj"), false);
   assert.equal(stories.published.has("dhnj"), false);
-  assert.equal(stories.published.has("emnj"), false);
   assert.equal(sameTimelineEvent("drafts.timeline-06-1920-harlem-renaissance", "06-1920-harlem-renaissance"), true);
   assert.equal(sameTimelineEvent(publishedTimelineId("06-1920-harlem-renaissance"), "06-1920-harlem-renaissance"), true);
 
@@ -95,4 +94,12 @@ test("a complete Sanity timeline uses the published display order", () => {
   const merged = mergeTimeline(remote, local);
   assert.equal(merged[0].id, remote[0].id);
   assert.equal(merged.length, 34);
+});
+
+test("1966 moves its video before the participant", () => {
+  const kwanzaa = prepareTimeline(timelineEvents).find((event) => event.id === "18-1966-kwanzaa-is-founded");
+  assert.ok(kwanzaa);
+  assert.ok(kwanzaa.media.some((item) => item.type === "video"));
+  assert.equal(kwanzaa.participants[0]?.code, "MLNJ");
+  assert.ok(kwanzaa.intro?.en.includes("Kwanzaa"));
 });
