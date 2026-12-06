@@ -154,9 +154,13 @@ export function SurveyForm({ survey, lang, intakeOpen }: Props) {
   if (status === "success" || status === "saved-without-email") {
     return (
       <div className="formSuccess" role="status">
-        <h3>{chromeText("thankYou", lang)}</h3>
-        <p>{status === "saved-without-email" ? chromeText("emailFailed", lang) : chromeText("received", lang)}</p>
-        <p>{chromeText("reviewed", lang)}</p>
+        <h3>{surveyText(survey.thankYouTitle, lang) || chromeText("thankYou", lang)}</h3>
+        <p>
+          {status === "saved-without-email"
+            ? chromeText("emailFailed", lang)
+            : surveyText(survey.thankYouBody, lang) || chromeText("received", lang)}
+        </p>
+        <p>{surveyText(survey.thankYouNote, lang) || chromeText("reviewed", lang)}</p>
         {fileNote ? <p>{chromeText("fileNotStored", lang)}</p> : null}
       </div>
     );

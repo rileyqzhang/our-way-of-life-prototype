@@ -16,6 +16,7 @@ export const homePage = defineType({
   name: "homePage",
   title: "Home page",
   type: "document",
+  description: "Website home page (/): hero, shelves, timeline preview, share CTA, research links, accessibility bar.",
   groups: [
     { name: "hero", title: "Top of page", default: true },
     { name: "collections", title: "Story collections" },
@@ -26,10 +27,34 @@ export const homePage = defineType({
   ],
   fields: [
     text("heroEyebrow", "Small label above the title", "hero", "Shown in capitals with a short line in front."),
-    text("heroTitleLead", "Title, first part", "hero"),
-    text("heroTitleAccent", "Title, highlighted part", "hero", "Shown in red after the first part."),
-    text("heroTitleEnd", "Title, ending", "hero", "Optional. Shown after the highlighted part, for languages where the sentence continues."),
-    paragraph("heroIntro", "Introduction", "hero", "Optional. Shown under the title. Leave empty to hide it."),
+    defineField({
+      name: "heroTitle",
+      title: "Title",
+      type: "localeHighlightTitle",
+      group: "hero",
+      description: "Write the full title. Select the words you want in red and click Highlight.",
+    }),
+    defineField({
+      name: "heroTitleLead",
+      title: "Title, first part (legacy)",
+      type: "localeString",
+      group: "hero",
+      hidden: true,
+    }),
+    defineField({
+      name: "heroTitleAccent",
+      title: "Title, highlighted part (legacy)",
+      type: "localeString",
+      group: "hero",
+      hidden: true,
+    }),
+    defineField({
+      name: "heroTitleEnd",
+      title: "Title, ending (legacy)",
+      type: "localeString",
+      group: "hero",
+      hidden: true,
+    }),
     text("exploreLabel", "Explore button", "hero", "Scrolls down to the story collections. The arrow is added automatically."),
     text("shareLabel", "Share button", "hero", "Opens the Share Your Story page."),
     defineField({

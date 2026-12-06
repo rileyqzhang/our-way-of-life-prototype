@@ -176,6 +176,11 @@ export const researchQuery = defineQuery(`{
   },
   "methodology": *[_id == "researchMethodologyPage"][0]{
     tabLabel,
+    participants{
+      heading,
+      body,
+      image{ asset, alt }
+    },
     participantsHeading,
     participantsBody,
     participantsPhoto{ asset, alt },
@@ -193,6 +198,12 @@ export const researchQuery = defineQuery(`{
   },
   "publications": *[_type == "publication"] | order(displayOrder asc){
     "id": _id,
+    citation,
+    category,
+    section,
+    displayOrder,
+    "pdfUrl": pdf.asset->url,
+    url,
     authors,
     year,
     title,
@@ -201,8 +212,6 @@ export const researchQuery = defineQuery(`{
     volume,
     issue,
     pages,
-    link,
-    section,
-    displayOrder
+    link
   }
 }`);

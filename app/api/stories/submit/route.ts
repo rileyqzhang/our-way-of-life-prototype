@@ -28,6 +28,9 @@ export async function POST(request: Request) {
   if (JSON.stringify(body).length > MAX_BODY_BYTES) return Response.json({ error: "Submission is too large." }, { status: 413 });
 
   const { survey } = await getShareSurvey();
+  if (!survey) {
+    return Response.json({ error: "The questionnaire is not available.", retry: true }, { status: 503 });
+  }
   const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
   const result = await handleSurveySubmission(body && typeof body === "object" ? body : {}, {
     survey,

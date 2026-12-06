@@ -56,7 +56,7 @@ const raw: TimelineEvent = {
     },
     {
       type: "video",
-      src: "https://www.youtube.com/embed/second-video",
+      src: "https://www.youtube.com/watch?v=dQw4w9WgXcQ&list=PLexample",
       title: "A second talk",
     },
   ],
@@ -79,9 +79,10 @@ test("card content keeps the event introduction separate and links the canonical
   assert.equal(card.stories[0].quote, '"When we were conquered there was cruelty."');
   assert.equal(card.stories[0].body[0], "The body of MGNJ's account.");
   assert.equal(card.stories[1].body[0], "[Advice from this elder mother]\nTake it easy and love your family.");
-  assert.equal(card.media.length, 1);
+  assert.equal(card.media.length, 2);
   assert.equal(card.media[0].kind, "video");
-  assert.equal(card.omittedVideos[0]?.title, "A second talk");
+  assert.equal(card.media[1].kind, "video");
+  if (card.media[1].kind === "video") assert.equal(card.media[1].title, "A second talk");
   assert.equal(event.media[0]?.type, "video");
   assert.ok(event.participants.length === 2);
 });

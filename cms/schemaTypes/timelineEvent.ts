@@ -1,4 +1,5 @@
 import { defineArrayMember, defineField, defineType } from "sanity";
+import { parseYoutubeUrl } from "@/lib/timeline/youtube";
 import { TimelineParticipantCodeInput } from "../inputs/TimelineParticipantCodeInput";
 import { firstFilled } from "./localePreview";
 
@@ -6,6 +7,7 @@ export const timelineEvent = defineType({
   name: "timelineEvent",
   title: "Timeline event",
   type: "document",
+  description: "One event card on the Interactive Timeline page (/timeline).",
   fields: [
     defineField({
       name: "date",
@@ -34,8 +36,9 @@ export const timelineEvent = defineType({
       name: "displayOrder",
       title: "Display order",
       type: "number",
-      description: "Sort position on the spiral and linear timelines. Lower numbers appear first (earlier in history).",
-      validation: (rule) => rule.required().integer().min(0),
+      description:
+        "Sort position. Lower numbers appear first. To place an event between two others, use a number in between (for example 4.5 between 4 and 5).",
+      validation: (rule) => rule.required().min(0),
     }),
     defineField({
       name: "intro",
@@ -48,7 +51,7 @@ export const timelineEvent = defineType({
       name: "media",
       title: "Photos and videos",
       type: "array",
-      description: "Shown after the introduction and before source links. Prefer one clear video or photo.",
+      description: "Shown after the introduction and before source links, in this list order.",
       of: [
         defineArrayMember({
           name: "timelineMediaVideo",
@@ -57,10 +60,15 @@ export const timelineEvent = defineType({
           fields: [
             defineField({
               name: "src",
-              title: "Embed URL",
+              title: "YouTube link",
               type: "url",
-              description: "YouTube embed URL, for example https://www.youtube.com/embed/…",
-              validation: (rule) => rule.required(),
+              description: "Paste any YouTube link (regular video or Shorts).",
+              validation: (rule) =>
+                rule.required().custom((value) => {
+                  if (value == null || value === "") return true;
+                  if (typeof value !== "string") return "This doesn't look like a YouTube link";
+                  return parseYoutubeUrl(value) ? true : "This doesn't look like a YouTube link";
+                }),
             }),
             defineField({
               name: "videoTitle",
@@ -88,7 +96,7 @@ export const timelineEvent = defineType({
               title: "Photo",
               type: "image",
               options: { hotspot: true },
-              description: "Upload the event photo. Hotspot controls cropping on the timeline.",
+              description: "Upload the event photo. Shown at its original aspect ratio on the timeline.",
             }),
             defineField({
               name: "legacySrc",

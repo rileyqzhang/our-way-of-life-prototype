@@ -13,9 +13,9 @@ const education = [
 ];
 
 /**
- * Recovered from camacosta100/our-way-of-life-timeline `content.js` and `story/index.html`.
- * Wording is copied from that source. This is the public fallback until a survey
- * document is published in Sanity. Draft survey documents are not used here.
+ * Archived seed copy recovered from camacosta100/our-way-of-life-timeline.
+ * Kept for import scripts and tests. The live website reads the Sanity `survey`
+ * document (`shareYourStorySurvey`) only — not this file.
  */
 export const legacySurvey: SurveyConfig = {
   id: "shareYourStorySurvey",
@@ -36,6 +36,17 @@ export const legacySurvey: SurveyConfig = {
     en: "Once submitted, your responses will be sent for review. You won't be able to edit them after this step.",
     es: "Una vez enviadas, sus respuestas serán revisadas. No podrá editarlas después de este paso.",
     zh: "提交后，您的回答将被送审。此步骤之后将无法再编辑。",
+  },
+  thankYouTitle: { en: "Thank You", es: "Gracias", zh: "感谢您" },
+  thankYouBody: {
+    en: "The archive received your response. It is not published.",
+    es: "El archivo recibió su respuesta. No está publicada.",
+    zh: "档案馆已收到您的回答。内容尚未发布。",
+  },
+  thankYouNote: {
+    en: "Your submission will be reviewed for posting.",
+    es: "Su envío será revisado para su publicación.",
+    zh: "您的提交将经过审阅后发布。",
   },
   questions: [
     { key: "age", type: "text", group: "basic", required: true, label: { en: "Age:", es: "Edad:", zh: "年龄：" }, placeholder: { en: "e.g. 65", es: "ej. 65", zh: "例如 65" } },

@@ -5,6 +5,7 @@ export const collection = defineType({
   name: "collection",
   title: "Collection",
   type: "document",
+  description: "One bookshelf volume and its /stories/[collection] page under Participants.",
   fields: [
     defineField({
       name: "name",

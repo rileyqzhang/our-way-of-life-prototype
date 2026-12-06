@@ -6,6 +6,7 @@ export const story = defineType({
   name: "story",
   title: "Story",
   type: "document",
+  description: "One participant story page under Participants (/stories/[code]).",
   fields: [
     defineField({ name: "participantCode", title: "Participant code", type: "string", validation: (rule) => rule.required() }),
     defineField({
@@ -50,6 +51,13 @@ export const story = defineType({
           name: "storySegment",
           title: "Story section",
           type: "object",
+          fieldsets: [
+            {
+              name: "advanced",
+              title: "Advanced",
+              options: { collapsible: true, collapsed: true },
+            },
+          ],
           fields: [
             defineField({
               name: "quote",
@@ -66,12 +74,6 @@ export const story = defineType({
               hidden: true,
             }),
             defineField({
-              name: "shortTitle",
-              title: "Short title",
-              description: "Optional. The short label on the timeline. Write English, Spanish, and Chinese. Leave empty and the website shortens the title to about eight words.",
-              type: "localeString",
-            }),
-            defineField({
               name: "body",
               title: "Section text",
               description: "The paragraphs for this section. Write each language in its own field. Leave empty if the section is not ready. To add a photo, place the cursor where it should go and choose Insert → Photo.",
@@ -84,6 +86,13 @@ export const story = defineType({
               type: "string",
               options: { list: [...lifeStages], layout: "radio" },
               validation: (rule) => rule.required(),
+            }),
+            defineField({
+              name: "shortTitle",
+              title: "Short title",
+              description: "Optional. Only fill this in if the automatic short label on the timeline looks wrong. Leave empty in most cases.",
+              type: "localeString",
+              fieldset: "advanced",
             }),
           ],
           preview: {

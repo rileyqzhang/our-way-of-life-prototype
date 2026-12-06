@@ -22,6 +22,7 @@ import type {
   TimelineSource,
   TimelineStructuredEvent,
 } from "@/lib/timeline/types";
+import { parseYoutubeUrl } from "@/lib/timeline/youtube";
 
 const richToken = /(\*\*[^*]+\*\*|\[[^\]]+\]\([^)\s]+\))/g;
 
@@ -68,18 +69,6 @@ function RichText({
       })}
     </Fragment>
   ));
-}
-
-function youtubeEmbed(src: string) {
-  try {
-    const url = new URL(src);
-    if (url.protocol === "https:" && url.hostname === "www.youtube.com" && url.pathname.startsWith("/embed/")) {
-      return url.toString();
-    }
-  } catch {
-    return null;
-  }
-  return null;
 }
 
 function storyAvatar(stories: readonly StoryRef[], code: string, legacy?: string) {
@@ -191,18 +180,18 @@ function SourceLink({
 function MediaItem({ item, lang, stories }: { item: TimelineMedia; lang: Locale; stories: readonly StoryRef[] }) {
   const caption = item.caption ? pick(item.caption, lang) : "";
   if (item.type === "video") {
-    const src = youtubeEmbed(item.src);
-    if (!src) return null;
+    const parsed = parseYoutubeUrl(item.src);
+    if (!parsed) return null;
     // Prefer caption under the video; fall back to the video title so migrated labels still show.
     const under = caption || (item.title && item.title !== "Video" ? item.title : "");
     return (
       <div className="itlMediaBlock">
-        <div className="itlVideo">
+        <div className={parsed.isShort ? "itlVideo isShort" : "itlVideo"}>
           <iframe
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
             allowFullScreen
             loading="lazy"
-            src={src}
+            src={parsed.embedUrl}
             title={item.title || "YouTube video"}
           />
         </div>
@@ -215,12 +204,21 @@ function MediaItem({ item, lang, stories }: { item: TimelineMedia; lang: Locale;
     );
   }
   if (!item.src) return null;
+  const alt = pick(item.alt, lang) || pick(item.alt, "en");
   return (
     <div className="itlMediaBlock">
       {isOptimizableImage(item.src) ? (
-        <Image alt={pick(item.alt, "en")} className="itlPhoto" height={360} src={item.src} width={640} />
+        <Image
+          alt={alt}
+          className="itlPhoto"
+          height={1200}
+          sizes="(max-width: 700px) 100vw, 640px"
+          src={item.src}
+          style={{ width: "100%", height: "auto" }}
+          width={1600}
+        />
       ) : (
-        <img alt={pick(item.alt, "en")} className="itlPhoto" loading="lazy" src={item.src} />
+        <img alt={alt} className="itlPhoto" loading="lazy" src={item.src} />
       )}
       {caption ? (
         <p className="itlCaption">

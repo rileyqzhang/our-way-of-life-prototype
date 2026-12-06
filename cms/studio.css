@@ -1,0 +1,15 @@
+/* Single-line home title: shrink Portable Text editors in localeHighlightTitle */
+.homeHighlightTitleInput [data-testid="pt-editor"] {
+  min-height: 0 !important;
+}
+
+.homeHighlightTitleInput [data-testid="pt-editor"] > div {
+  min-height: 0 !important;
+}
+
+.homeHighlightTitleInput .pt-editable,
+.homeHighlightTitleInput [contenteditable="true"] {
+  min-height: 2.25rem !important;
+  padding-top: 0.55rem !important;
+  padding-bottom: 0.55rem !important;
+}

@@ -1,6 +1,6 @@
 import { cache } from "react";
 import { draftMode } from "next/headers";
-import type { CitationSource } from "@/lib/content/citation";
+import { citationSourceToPortableText, portableTextPlain } from "@/lib/content/citation-portable";
 import type { LocalizedText } from "@/lib/timeline/types";
 import { client, previewClient } from "@/lib/sanity/client";
 import { isSanityConfigured } from "@/lib/sanity/env";
@@ -15,10 +15,13 @@ export type ResearchSection = {
   body: RichValue;
 };
 
-export type ResearchPublication = CitationSource & {
+export type ResearchPublication = {
   id: string;
-  section: "publications" | "dissertation";
+  citation: unknown[];
+  category: "publication" | "dissertation";
   displayOrder: number;
+  pdfUrl?: string;
+  url?: string;
 };
 
 export type ResearchContent = {
@@ -68,6 +71,11 @@ type SanityResearch = {
   } | null;
   methodology?: {
     tabLabel?: LocaleValue;
+    participants?: {
+      heading?: LocaleValue;
+      body?: RichValue;
+      image?: SanityImage;
+    } | null;
     participantsHeading?: LocaleValue;
     participantsBody?: RichValue;
     participantsPhoto?: SanityImage;
@@ -85,6 +93,13 @@ type SanityResearch = {
   } | null;
   publications?: {
     id?: string;
+    citation?: unknown[] | null;
+    category?: string | null;
+    section?: string | null;
+    displayOrder?: number | null;
+    pdfUrl?: string | null;
+    url?: string | null;
+    // legacy fallback while migrating
     authors?: string[] | null;
     year?: string | null;
     title?: string | null;
@@ -94,8 +109,6 @@ type SanityResearch = {
     issue?: string | null;
     pages?: string | null;
     link?: string | null;
-    section?: string | null;
-    displayOrder?: number | null;
   }[] | null;
 };
 
@@ -120,6 +133,8 @@ function mapResearch(data: SanityResearch | null): ResearchContent {
   const access = data?.access;
   const methodology = data?.methodology;
   const publicationsPage = data?.publicationsPage;
+  const participants = methodology?.participants;
+  const photo = participants?.image || methodology?.participantsPhoto || null;
   return {
     access: access
       ? {
@@ -136,10 +151,10 @@ function mapResearch(data: SanityResearch | null): ResearchContent {
     methodology: methodology
       ? {
           tabLabel: locale(methodology.tabLabel),
-          participantsHeading: locale(methodology.participantsHeading),
-          participantsBody: methodology.participantsBody || null,
-          photoSrc: sanityImageUrl(methodology.participantsPhoto, 1400),
-          photoAlt: locale(methodology.participantsPhoto?.alt),
+          participantsHeading: locale(participants?.heading || methodology.participantsHeading),
+          participantsBody: participants?.body || methodology.participantsBody || null,
+          photoSrc: sanityImageUrl(photo, 1400),
+          photoAlt: locale(photo?.alt),
           eyebrow: locale(methodology.eyebrow),
           title: locale(methodology.title),
           sections: (methodology.sections || []).map(section),
@@ -156,22 +171,25 @@ function mapResearch(data: SanityResearch | null): ResearchContent {
         }
       : null,
     publications: (data?.publications || [])
-      .filter((item) => item.title || item.authors?.length)
-      .map((item): ResearchPublication => ({
-        id: item.id || item.title || "",
-        authors: item.authors || [],
-        year: item.year || "",
-        title: item.title || "",
-        source: item.source || "",
-        publisher: item.publisher || "",
-        volume: item.volume || "",
-        issue: item.issue || "",
-        pages: item.pages || "",
-        link: item.link || "",
-        section: item.section === "dissertation" ? "dissertation" : "publications",
-        displayOrder: item.displayOrder ?? 999,
-      }))
-      .sort((a, b) => a.displayOrder - b.displayOrder || (a.title || "").localeCompare(b.title || "")),
+      .map((item): ResearchPublication | null => {
+        let citation = Array.isArray(item.citation) ? item.citation : [];
+        if (!portableTextPlain(citation) && (item.title || item.authors?.length)) {
+          citation = citationSourceToPortableText(item);
+        }
+        if (!portableTextPlain(citation)) return null;
+        const category =
+          item.category === "dissertation" || item.section === "dissertation" ? "dissertation" : "publication";
+        return {
+          id: item.id || portableTextPlain(citation) || item.title || "",
+          citation,
+          category,
+          displayOrder: item.displayOrder ?? 999,
+          pdfUrl: item.pdfUrl || undefined,
+          url: item.url || undefined,
+        };
+      })
+      .filter((item): item is ResearchPublication => Boolean(item))
+      .sort((a, b) => a.displayOrder - b.displayOrder || a.id.localeCompare(b.id)),
   };
 }
 

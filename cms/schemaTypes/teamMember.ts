@@ -4,6 +4,7 @@ export const teamMember = defineType({
   name: "teamMember",
   title: "Team member",
   type: "document",
+  description: "One person card on the Our Team page (/about).",
   fields: [
     defineField({ name: "name", title: "Name", type: "string", validation: (rule) => rule.required() }),
     defineField({
@@ -68,6 +69,7 @@ export const aboutPage = defineType({
   name: "aboutPage",
   title: "Our Team page wording",
   type: "document",
+  description: "Eyebrow and page title on the Our Team page (/about).",
   fields: [
     defineField({
       name: "eyebrow",

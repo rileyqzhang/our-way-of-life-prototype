@@ -2,6 +2,7 @@ import { pick } from "@/lib/content/text";
 import type { Locale } from "@/lib/i18n";
 import { canonicalParticipantSlug, normalizeParticipantCode } from "@/lib/migration/participant-code";
 import type { TimelineStructuredEvent } from "@/lib/timeline/types";
+import { parseYoutubeUrl } from "@/lib/timeline/youtube";
 
 export type StoryRef = {
   slug: string;
@@ -17,7 +18,7 @@ export type CardStory = {
   href: string | null;
 };
 
-export type CardVideo = { src: string; title: string };
+export type CardVideo = { src: string; title: string; isShort?: boolean };
 
 export type CardMedia =
   | ({ kind: "video" } & CardVideo)
@@ -29,7 +30,6 @@ export type CardContent = {
   kicker: string;
   eventIntro: string[];
   media: CardMedia[];
-  omittedVideos: CardVideo[];
   captions: string[];
   stories: CardStory[];
   elderAdvice: { title: string; body: string } | null;
@@ -120,18 +120,6 @@ function readElderAdvice(value: string) {
   };
 }
 
-function youtubeEmbed(src: string) {
-  try {
-    const url = new URL(src);
-    if (url.protocol === "https:" && url.hostname === "www.youtube.com" && url.pathname.startsWith("/embed/")) {
-      return url.toString();
-    }
-  } catch {
-    return null;
-  }
-  return null;
-}
-
 function usableImage(src: string) {
   if (!src) return false;
   return !/images\.unsplash\.com/i.test(src);
@@ -150,15 +138,14 @@ export function cardContent(event: TimelineStructuredEvent, lang: Locale, storie
       href: storyPath(stories, participant.code, lang),
     };
   });
-  const videos: CardVideo[] = [];
-  const photos: { src: string; alt: string }[] = [];
+  const media: CardMedia[] = [];
   for (const item of event.media) {
     if (item.type === "video") {
-      const src = youtubeEmbed(item.src);
-      if (src) videos.push({ src, title: item.title });
+      const parsed = parseYoutubeUrl(item.src);
+      if (parsed) media.push({ kind: "video", src: parsed.embedUrl, title: item.title, isShort: parsed.isShort });
       continue;
     }
-    if (usableImage(item.src)) photos.push({ src: item.src, alt: pick(item.alt, lang) });
+    if (usableImage(item.src)) media.push({ kind: "photo", src: item.src, alt: pick(item.alt, lang) });
   }
   const links = event.sources
     .filter((source) => source.href)
@@ -186,12 +173,7 @@ export function cardContent(event: TimelineStructuredEvent, lang: Locale, storie
     hero: "",
     kicker: title ? `${yearLabel} \u2022 ${title}` : yearLabel,
     eventIntro,
-    media: videos.length
-      ? [{ kind: "video", ...videos[0] }]
-      : photos[0]
-        ? [{ kind: "photo", ...photos[0] }]
-        : [],
-    omittedVideos: videos.slice(1),
+    media,
     captions: [],
     stories: people,
     elderAdvice,

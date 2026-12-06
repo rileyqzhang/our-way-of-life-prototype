@@ -31,6 +31,9 @@ export type SurveyConfig = {
   submitNote: SurveyText;
   confirmationTitle: SurveyText;
   confirmationBody: SurveyText;
+  thankYouTitle: SurveyText;
+  thankYouBody: SurveyText;
+  thankYouNote: SurveyText;
   questions: SurveyQuestion[];
 };
 

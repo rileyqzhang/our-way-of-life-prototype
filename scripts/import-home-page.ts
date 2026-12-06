@@ -3,6 +3,7 @@ import path from "node:path";
 import { loadEnvConfig } from "@next/env";
 import { createClient, type SanityClient } from "@sanity/client";
 import { homeDefaults } from "@/lib/content/home-defaults";
+import type { LocalizedHomeTitle } from "@/lib/content/home-title";
 import type { LocalizedText } from "@/lib/timeline/types";
 
 loadEnvConfig(process.cwd());
@@ -51,10 +52,7 @@ async function main() {
     _id: "homePage",
     _type: "homePage",
     heroEyebrow: words(d.heroEyebrow),
-    heroTitleLead: words(d.heroTitleLead),
-    heroTitleAccent: words(d.heroTitleAccent),
-    heroTitleEnd: words(d.heroTitleEnd),
-    heroIntro: prose(d.heroIntro),
+    heroTitle: { _type: "localeHighlightTitle", ...(d.heroTitle as LocalizedHomeTitle) },
     exploreLabel: words(d.exploreLabel),
     shareLabel: words(d.shareLabel),
     photo: { _type: "image", asset: { _type: "reference", _ref: photo._id }, alt: words(d.photo.alt) },
@@ -101,7 +99,7 @@ async function main() {
   await patchBoth(client, "researchPublicationsPage", { dissertationHeading: words(DISSERTATION_HEADING) });
 
   const written = await client.fetch(
-    `{ "home": *[_id == "homePage"][0]{ heroTitleAccent, "events": count(historyEvents), "photo": photo.asset->{ url, "size": metadata.dimensions } },
+    `{ "home": *[_id == "homePage"][0]{ heroTitle, "events": count(historyEvents), "photo": photo.asset->{ url, "size": metadata.dimensions } },
        "dissertation": *[_id == "researchPublicationsPage"][0].dissertationHeading }`,
   );
   console.log(JSON.stringify(written, null, 2));

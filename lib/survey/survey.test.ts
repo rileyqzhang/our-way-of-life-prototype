@@ -4,7 +4,7 @@ import test from "node:test";
 import { POST } from "../../app/api/stories/submit/route";
 import { storyDraftFromSubmission, submissionDocument } from "./documents";
 import { handleSurveySubmission } from "./handle";
-import { legacySurvey } from "./legacy";
+import { legacySurvey } from "../../scripts/_archive/legacy-survey";
 import { buildReviewNotice, notificationConfig } from "./notify";
 import { allowSubmission, resetSubmissionRateLimit } from "./rate-limit";
 import { resolveSurvey } from "./resolve";
@@ -196,13 +196,20 @@ test("requests are rate limited", () => {
   assert.equal(allowSubmission("203.0.113.6", NOW), true);
 });
 
-test("a published survey replaces the recovered one and a missing document does not", () => {
-  assert.equal(resolveSurvey(null).source, "recovered");
+test("a published survey is required; missing or empty documents do not fall back to code", () => {
+  assert.equal(resolveSurvey(null).source, "missing");
+  assert.equal(resolveSurvey(null).survey, null);
+  assert.equal(resolveSurvey({ version: 1, questions: [] }).source, "missing");
   const published = resolveSurvey({
     version: 4,
+    title: { en: "Share", es: "Comparta", zh: "分享" },
+    thankYouTitle: { en: "Thanks", es: "Gracias", zh: "谢" },
+    thankYouBody: { en: "Saved", es: "Guardado", zh: "已保存" },
+    thankYouNote: { en: "Review", es: "Revisión", zh: "审阅" },
     questions: [{ key: "custom-prompt", type: "textarea", group: "prompt", required: true, label: { en: "Custom", es: "Personalizada", zh: "自定义" } }],
   });
   assert.equal(published.source, "published");
+  assert.ok(published.survey);
   assert.equal(published.survey.version, 4);
   assert.deepEqual(published.survey.questions.map((question) => question.key), ["custom-prompt"]);
   assert.equal(surveySteps(published.survey.questions).length, 1);

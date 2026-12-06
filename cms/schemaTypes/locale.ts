@@ -1,4 +1,6 @@
+import { HighlightIcon } from "@sanity/icons";
 import { defineArrayMember, defineField, defineType } from "sanity";
+import { CompactHighlightTitleInput } from "../components/CompactHighlightTitleInput";
 
 const languages = [
   { name: "en", title: "English" },
@@ -78,6 +80,51 @@ export const localeBlock = defineType({
       title: language.title,
       type: "array",
       of: [portableTextBlock()],
+    }),
+  ),
+});
+
+/** Single-line title: only the custom Highlight mark (no bold/italic/links/lists). */
+export function highlightTitleBlock() {
+  return defineArrayMember({
+    type: "block",
+    styles: [{ title: "Normal", value: "normal" }],
+    lists: [],
+    marks: {
+      decorators: [{ title: "Highlight", value: "highlight", icon: HighlightIcon }],
+      annotations: [],
+    },
+  });
+}
+
+export const localeHighlightTitle = defineType({
+  name: "localeHighlightTitle",
+  title: "Localized title with highlight",
+  type: "object",
+  fields: languages.map((language) =>
+    defineField({
+      name: language.name,
+      title: language.title,
+      type: "array",
+      of: [highlightTitleBlock()],
+      components: { input: CompactHighlightTitleInput },
+      validation: (rule) =>
+        rule.custom((blocks) => {
+          if (!Array.isArray(blocks) || !blocks.length) return true;
+          if (blocks.length > 1) return "Keep the title on one line (one paragraph).";
+          const block = blocks[0];
+          if (!block || typeof block !== "object") return true;
+          const children = (block as { children?: unknown }).children;
+          if (!Array.isArray(children)) return true;
+          for (const child of children) {
+            if (!child || typeof child !== "object") continue;
+            const text = (child as { text?: unknown }).text;
+            if (typeof text === "string" && /\n/.test(text)) {
+              return "Do not use line breaks in the title.";
+            }
+          }
+          return true;
+        }),
     }),
   ),
 });

@@ -2,13 +2,14 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { HistoryEvents } from "@/components/home/HistoryEvents";
+import { HomeHeroTitle } from "@/components/home/HomeHeroTitle";
 import { SplashScreen } from "@/components/home/SplashScreen";
 import { ArchiveVolumeBook } from "@/components/stories/ArchiveVolume";
 import { VolumeLink } from "@/components/stories/VolumeLink";
 import { ui } from "@/lib/content/copy";
 import { getArchive } from "@/lib/content/get-content";
 import { getHome } from "@/lib/content/home";
-import { pick } from "@/lib/content/text";
+import { pick, pickRich } from "@/lib/content/text";
 import { localizeHref } from "@/lib/i18n";
 import { readLang } from "@/lib/i18n/request";
 import { volumeTransitionName } from "@/lib/viewTransition";
@@ -25,7 +26,6 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
   const copy = ui[lang];
   const [archive, home] = await Promise.all([getArchive(), getHome()]);
   const t = (value: Parameters<typeof pick>[0]) => pick(value, lang);
-  const intro = t(home.heroIntro);
   const shareHref = localizeHref(lang, "/share-your-story");
 
   return (
@@ -37,12 +37,8 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
             <span /> {t(home.heroEyebrow)}
           </p>
           <h1 id="home-title">
-            {t(home.heroTitleLead)}
-            {lang === "zh" ? "" : " "}
-            <em>{t(home.heroTitleAccent)}</em>
-            {home.heroTitleEnd[lang]}
+            <HomeHeroTitle value={pickRich(home.heroTitle, lang)} />
           </h1>
-          {intro ? <p className="home-intro">{intro}</p> : <div className="home-intro" />}
           <div className="home-actions">
             <a href="#archive-shelf" className="home-button">
               {t(home.exploreLabel)} <span aria-hidden="true">↗</span>

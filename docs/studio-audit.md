@@ -16,7 +16,7 @@
 | `timelineEvent` | 是 | 34 | 是 |
 | `publication` | 是 | 6 | 是 |
 | `researchAccessPage` / `researchMethodologyPage` / `researchPublicationsPage` | 是（单篇） | 各 1 | 是 |
-| `survey` / `storySubmission` | 是 | 0 / 0 | 问卷回落到代码 `legacySurvey` |
+| `survey` / `storySubmission` | 是 | 1 / 0 | 问卷读 Sanity `shareYourStorySurvey`；提交为 draft `storySubmission` |
 | `siteSettings` | 是（单篇） | **0** | 几乎无效（见下） |
 | `page` | 是 | 0 | 回落到 `copy.ts` 的 `localPages` |
 | `person` | **不在 Desk** | 32 | **否** |
@@ -188,7 +188,7 @@ Draft：`drafts.1405e04b-cd9e-482e-8027-9fdf34b1f852`，name「More collections 
 | `person` 文档类型 | 32 篇，不在 Desk，网站不读 |
 | `page` 文档类型 | 0 篇；页面文案走 copy / 各单篇 |
 | `siteSettings` | 0 篇 |
-| `survey` / `storySubmission` | 0 篇；问卷用 `legacySurvey` |
+| `survey` / `storySubmission` | 问卷读 Sanity；提交为 draft（勿发布） |
 | `copy.ts` 大量 About/Research/Home 旧字符串 | 部分页面已迁 Sanity，copy 仍庞大 |
 
 ---
@@ -196,16 +196,16 @@ Draft：`drafts.1405e04b-cd9e-482e-8027-9fdf34b1f852`，name「More collections 
 ### P3 — 拆得太碎
 
 **在哪里**  
-- 首页标题：`heroTitleLead` + `heroTitleAccent` + `heroTitleEnd`（一句话拆三截，为高亮色服务）  
+- ~~首页标题：`heroTitleLead` + `heroTitleAccent` + `heroTitleEnd`~~ → 已改为单行 `heroTitle`（Highlight 标记）；旧三栏 hidden  
 - 无障碍：十余个独立 locale 字段（合理但 Studio 很长）  
 - 故事段：`quote` + `isQuote` + `shortTitle` + `body` + `lifeStage`  
-- 出版物：APA 拆成 authors/year/title/source/publisher/volume/issue/pages/link（有意为之，说明较清）
+- 出版物：APA 拆成 authors/year/title/source/publisher/volume/issue/pages/link（有意为之，说明较清）→ 已改为整段 `citation`（旧栏 hidden）
 
 **建议**  
-标题三字段可保留（有视觉理由），但在 Desk 说明「三截拼成一句」。故事 `shortTitle` 可默认空、依赖网站截断（已如此）。不必强行合并出版物字段。
+故事 `shortTitle` 可默认空、依赖网站截断（已如此）。
 
 **风险**  
-合并标题字段：中（要改首页组件）。
+~~合并标题字段：中（要改首页组件）。~~ 已处理。
 
 ---
 
@@ -297,7 +297,7 @@ Research 三个 `tabLabel` + `navAria` 可收到一个小「Research chrome」�
 | **`person` 文档** | 是否计划做独立人物页，还是可以删？ |
 | **首页 historyEvents** | 是否必须与时间线事件同步？ |
 | **Site settings / 导航** | 教授要不要在 Studio 改顶栏？还是继续只改代码？ |
-| **问卷** | Share Your Story 是否要以 Sanity 为源，还是长期 `legacySurvey`？ |
+| **问卷** | ~~Share Your Story 是否要以 Sanity 为源~~ → 已迁入 `shareYourStorySurvey` |
 | **`story.body`/`article` 备份** | 分段完成后是否还要保留纯文本全文备查？ |
 
 ---

@@ -31,7 +31,11 @@ function printLocalReport() {
   console.log("\nEXTRA VIDEOS");
   for (const event of events) {
     const card = cardContent(event, "en");
-    for (const video of card.omittedVideos) console.log(`${event.date}\t${event.title.en}\t${video.title}\t${video.src}`);
+    const videos = card.media.filter((item) => item.kind === "video");
+    for (const video of videos.slice(1)) {
+      if (video.kind !== "video") continue;
+      console.log(`${event.date}\t${event.title.en}\t${video.title}\t${video.src}`);
+    }
   }
 }
 

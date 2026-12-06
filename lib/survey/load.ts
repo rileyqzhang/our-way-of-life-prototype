@@ -1,5 +1,4 @@
 import { client } from "@/lib/sanity/client";
-import { legacySurvey } from "@/lib/survey/legacy";
 import { resolveSurvey, type RawSurvey } from "@/lib/survey/resolve";
 
 const surveyQuery = `*[_id == "shareYourStorySurvey" && _type == "survey"][0]{
@@ -9,6 +8,9 @@ const surveyQuery = `*[_id == "shareYourStorySurvey" && _type == "survey"][0]{
   submitNote,
   confirmationTitle,
   confirmationBody,
+  thankYouTitle,
+  thankYouBody,
+  thankYouNote,
   questions[]{
     key,
     type,
@@ -23,11 +25,11 @@ const surveyQuery = `*[_id == "shareYourStorySurvey" && _type == "survey"][0]{
 }`;
 
 export async function getShareSurvey() {
-  if (!client) return { survey: legacySurvey, source: "recovered" as const };
+  if (!client) return { survey: null, source: "missing" as const };
   try {
     const published = await client.fetch<RawSurvey | null>(surveyQuery);
     return resolveSurvey(published);
   } catch {
-    return { survey: legacySurvey, source: "recovered" as const };
+    return { survey: null, source: "missing" as const };
   }
 }

@@ -216,6 +216,11 @@ function mapBlock(block: SanityBlock): TimelineBlock | null {
 
 function mapMedia(item: SanityMedia): TimelineMedia | null {
   const caption = item.caption ? locale(item.caption) : undefined;
+  if (item._type === "timelineMediaImage") {
+    const src = photoSrc(item.image, item.legacySrc, 1200);
+    if (!src) return null;
+    return { type: "image", src, alt: locale(item.alt), caption };
+  }
   if (item._type === "timelineMediaVideo" || item.src) {
     if (!item.src) return null;
     return { type: "video", src: item.src, title: item.videoTitle || "Video", caption };

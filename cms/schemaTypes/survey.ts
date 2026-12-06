@@ -14,6 +14,7 @@ const questionTypes = [
 const question = defineField({
   name: "questions",
   title: "Questions",
+  description: "Drag to reorder. Add or remove items. Do not rename a question Key after people have submitted answers under that key.",
   type: "array",
   of: [
     defineArrayMember({
@@ -69,18 +70,64 @@ const question = defineField({
 
 export const survey = defineType({
   name: "survey",
-  title: "Share Your Story survey",
+  title: "Survey",
   type: "document",
+  description: "Share Your Story questionnaire on /share-your-story. Drag questions to reorder. Add or remove questions as needed.",
   fields: [
-    defineField({ name: "version", title: "Version", type: "number", initialValue: 1, validation: (rule) => rule.required().integer().positive() }),
-    defineField({ name: "title", title: "Title", type: "localeString" }),
-    defineField({ name: "introduction", title: "Introduction", type: "localeText" }),
-    defineField({ name: "submitNote", title: "Review and anonymity note", type: "localeText" }),
-    defineField({ name: "confirmationTitle", title: "Confirmation title", type: "localeString" }),
-    defineField({ name: "confirmationBody", title: "Confirmation text", type: "localeText" }),
+    defineField({
+      name: "version",
+      title: "Version",
+      type: "number",
+      initialValue: 1,
+      description: "Raise this when you change required questions, so older in-progress forms are easier to spot.",
+      validation: (rule) => rule.required().integer().positive(),
+    }),
+    defineField({
+      name: "title",
+      title: "Page title",
+      type: "localeString",
+      description: "Shown as the page heading and browser tab title on /share-your-story.",
+    }),
+    defineField({ name: "introduction", title: "Introduction", type: "localeText", description: "Paragraph under the title." }),
+    defineField({
+      name: "submitNote",
+      title: "Review and anonymity note",
+      type: "localeText",
+      description: "Shown near the submit step.",
+    }),
+    defineField({
+      name: "confirmationTitle",
+      title: "Confirmation title",
+      type: "localeString",
+      description: "Title of the confirm dialog before sending.",
+    }),
+    defineField({
+      name: "confirmationBody",
+      title: "Confirmation text",
+      type: "localeText",
+      description: "Body of the confirm dialog before sending.",
+    }),
+    defineField({
+      name: "thankYouTitle",
+      title: "Thank-you title",
+      type: "localeString",
+      description: "Heading shown after a successful submit.",
+    }),
+    defineField({
+      name: "thankYouBody",
+      title: "Thank-you text",
+      type: "localeText",
+      description: "Main message after a successful submit.",
+    }),
+    defineField({
+      name: "thankYouNote",
+      title: "Thank-you review note",
+      type: "localeText",
+      description: "Short follow-up under the thank-you text (for example that the submission will be reviewed).",
+    }),
     question,
   ],
-  preview: { prepare: () => ({ title: "Share Your Story survey" }) },
+  preview: { prepare: () => ({ title: "Survey" }) },
 });
 
 const answer = defineArrayMember({
@@ -100,7 +147,9 @@ export const storySubmission = defineType({
   name: "storySubmission",
   title: "Story submission",
   type: "document",
-  description: "Private review record. Leave this unpublished. The public website does not query it, and the publish action is removed.",
+  description:
+    "Private review record. Submissions are created as drafts only. Publish is removed in Studio. The public website does not query this type.",
+  // Prevent accidental create from Studio menus; intake comes from the public form.
   fields: [
     defineField({ name: "submittedAt", title: "Submitted", type: "datetime", readOnly: true }),
     defineField({ name: "surveyId", title: "Survey", type: "string", readOnly: true }),

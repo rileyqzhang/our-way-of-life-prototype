@@ -70,9 +70,8 @@
 .home-hero .home-eyebrow { color: var(--home-rust); display: flex; align-items: center; gap: 10px; }
 .home-eyebrow > span { display: inline-block; width: 23px; height: 1px; background: currentColor; }
 .home-hero h1 { font-size: clamp(2.35rem, 3.5vw, 3.25rem); line-height: 1.16; letter-spacing: -.045em; margin: 0; }
-.home-hero h1 em { font-style: normal; color: var(--home-rust); }
-.home-intro { font-size: .9375rem; color: var(--home-muted); max-width: 440px; margin: 25px 0 28px; }
-.home-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.home-hero h1 .homeTitleHighlight { font-style: normal; color: var(--home-rust); }
+.home-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 53px; }
 .home-button { display: inline-flex; justify-content: center; align-items: center; gap: 24px; padding: 14px 23px; border: 1px solid #843420; background: #843420; color: #fff8e9; font: 500 .75rem/1.5 var(--font-sans); text-decoration: none; transition: background .2s, color .2s; }
 .home-button:hover { background: #602514; }
 .home-button-outline { background: transparent; color: #843420; }
@@ -186,7 +185,6 @@ html[data-contrast="high"] .home-history-events button[aria-expanded="true"] { o
   .home-container { width: calc(100% - 40px); }
   .home-hero { grid-template-columns: 1fr; padding-block: 42px; gap: 28px; }
   .home-hero h1 { font-size: 2.4rem; }
-  .home-intro { max-width: none; }
   .home-hero-photo { margin-top: 0; }
   .home-section-heading { display: block; margin-bottom: 32px; }
   .home-volumes, .home-timeline { padding-block: 44px; }

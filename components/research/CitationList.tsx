@@ -1,24 +1,33 @@
-import { formatCitation, type CitationSource } from "@/lib/content/citation";
+import { CitationText } from "@/components/research/CitationText";
 
-export function CitationList({ items }: { items: (CitationSource & { id: string })[] }) {
+export type CitationListItem = {
+  id: string;
+  citation: unknown[];
+  pdfUrl?: string;
+  url?: string;
+};
+
+export function CitationList({ items }: { items: CitationListItem[] }) {
   if (!items.length) return null;
   return (
     <div className="researchCitations">
-      {items.map((item) => (
-        <p className="researchCitation" key={item.id}>
-          {formatCitation(item).map((part, index) => {
-            if (part.kind === "em") return <em key={index}>{part.text}</em>;
-            if (part.kind === "link") {
-              return (
-                <a key={index} href={part.href} rel="noopener noreferrer" target="_blank">
-                  {part.text}
+      {items.map((item) => {
+        const fileHref = item.pdfUrl || item.url || "";
+        return (
+          <div className="researchCitation" key={item.id}>
+            <p className="researchCitationText">
+              <CitationText value={item.citation} />
+            </p>
+            {fileHref ? (
+              <p className="researchCitationFile">
+                <a href={fileHref} rel="noopener noreferrer" target="_blank">
+                  {item.pdfUrl ? "PDF" : "Link"}
                 </a>
-              );
-            }
-            return <span key={index}>{part.text}</span>;
-          })}
-        </p>
-      ))}
+              </p>
+            ) : null}
+          </div>
+        );
+      })}
     </div>
   );
 }

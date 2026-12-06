@@ -3,8 +3,10 @@ import { defineConfig } from "sanity";
 import { presentationTool } from "sanity/presentation";
 import { structureTool } from "sanity/structure";
 import { createStoryDraftAction } from "./cms/actions/createStoryDraft";
+import { SubmissionPrivateLayout } from "./cms/components/SubmissionPrivateBanner";
 import { structure } from "./cms/desk";
 import { schemaTypes } from "./cms/schemaTypes";
+import "./cms/studio.css";
 
 function defined(value: string | undefined) {
   return value?.trim() || "";
@@ -98,10 +100,36 @@ export default defineConfig({
   ],
   schema: { types: schemaTypes },
   document: {
-    newDocumentOptions: (prev) => prev.filter((item) => item.templateId !== "person"),
+    components: {
+      unstable_layout: SubmissionPrivateLayout,
+    },
+    newDocumentOptions: (prev) =>
+      prev.filter(
+        (item) =>
+          ![
+            "person",
+            "page",
+            "siteSettings",
+            "storyPage",
+            "homePage",
+            "aboutPage",
+            "collectionPage",
+            "researchAccessPage",
+            "researchMethodologyPage",
+            "researchPublicationsPage",
+            "survey",
+            "storySubmission",
+          ].includes(item.templateId),
+      ),
     actions: (prev, context) => {
       if (context.schemaType !== "storySubmission") return prev;
-      return [createStoryDraftAction, ...prev.filter((action) => action.action !== "publish")];
+      // Never publish submissions. Keep delete (+ discard for draft edits) and the
+      // reviewer helper that creates an unpublished story draft.
+      const keep = new Set(["delete", "discardChanges"]);
+      return [
+        createStoryDraftAction,
+        ...prev.filter((action) => action.action != null && keep.has(action.action)),
+      ];
     },
   },
 });

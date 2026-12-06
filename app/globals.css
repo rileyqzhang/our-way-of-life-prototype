@@ -998,6 +998,11 @@ button, input, textarea, select { font: inherit; color: inherit; }
   color: #deb353;
 }
 .timelineEventBody.isDark .itlVideo { background: #120d0b; width: 100%; max-width: none; }
+.timelineEventBody.isDark .itlVideo.isShort {
+  width: min(100%, calc(320px * 9 / 16));
+  max-height: 320px;
+}
+.timelineEventBody.isDark .itlPhoto { max-height: 320px; }
 .timelineEventBody.isDark .itlLink {
   border-color: rgba(139, 109, 59, 0.4);
   background: #231a14;
@@ -1492,15 +1497,25 @@ a.itlParticipant:focus-visible {
   text-underline-offset: 2px;
 }
 .itlCard a:not(.itlParticipant):not(.itlLink):not(.spiralStoryLink):not(.spiralReference):hover { color: #e8a317; }
+.itlMediaBlock {
+  margin: 1rem 0;
+}
 .itlVideo {
   position: relative;
   width: 68%;
   max-width: 450px;
   aspect-ratio: 16 / 9;
-  margin: 1rem 0;
+  margin: 0;
   border-radius: 6px;
   overflow: hidden;
   background: #f0e4c8;
+}
+.itlVideo.isShort {
+  width: min(100%, calc(480px * 9 / 16));
+  max-width: none;
+  max-height: 480px;
+  aspect-ratio: 9 / 16;
+  margin-inline: auto;
 }
 .itlVideo iframe {
   position: absolute;
@@ -1508,6 +1523,14 @@ a.itlParticipant:focus-visible {
   width: 100%;
   height: 100%;
   border: 0;
+}
+.itlPhoto {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 480px;
+  object-fit: contain;
+  margin-inline: auto;
 }
 .itlLink {
   display: block;
@@ -1642,8 +1665,19 @@ a.itlParticipant:focus-visible {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-.researchCitation { padding-left: 28px; text-indent: -28px; }
+.researchCitationText {
+  margin: 0;
+  padding-left: 28px;
+  text-indent: -28px;
+}
+.researchCitation { padding-left: 0; text-indent: 0; }
 .researchCitation em { font-style: italic; }
+.researchCitationFile {
+  margin: 8px 0 0;
+  padding-left: 28px;
+  font-size: 15px;
+  line-height: 1.5;
+}
 .researchCitations .researchCitation:last-child { margin-bottom: 0; }
 .researchBlock {
   margin-top: 64px;

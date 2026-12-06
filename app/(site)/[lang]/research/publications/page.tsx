@@ -23,8 +23,8 @@ export default async function ResearchPublicationsPage({ params }: { params: Pro
   const lang = await readLang(params);
   const research = await getResearch();
   const page = research.publicationsPage;
-  const articles = research.publications.filter((item) => item.section !== "dissertation");
-  const dissertations = research.publications.filter((item) => item.section === "dissertation");
+  const articles = research.publications.filter((item) => item.category !== "dissertation");
+  const dissertations = research.publications.filter((item) => item.category === "dissertation");
   const downloadUrl = httpUrl(page?.downloadUrl || "");
   const downloadLabel = pick(page?.downloadLabel, lang);
 

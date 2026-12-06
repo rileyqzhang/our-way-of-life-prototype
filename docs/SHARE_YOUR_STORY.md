@@ -6,7 +6,7 @@ This repository already pauses story intake until privacy review. The project no
 
 Because of that, `SURVEY_INTAKE_ENABLED` is unset. The public page shows the questionnaire and does not post it. `POST /api/stories/submit` returns 403 and does not read or store the body.
 
-Do not set `SURVEY_INTAKE_ENABLED=true`, and do not publish a survey document, until the project confirms whether institutional review, research consent, and a data-retention rule are required. The recovered introduction already says the study will ask for approval before publication. It does not state a retention period, and this implementation does not invent one.
+Do not set `SURVEY_INTAKE_ENABLED=true` until the project confirms whether institutional review, research consent, and a data-retention rule are required. The questionnaire copy itself lives in the published Sanity `survey` document (`shareYourStorySurvey`) and is edited in Studio. The recovered seed wording is archived at `scripts/_archive/legacy-survey.ts`. The introduction already says the study will ask for approval before publication. It does not state a retention period, and this implementation does not invent one.
 
 When intake is explicitly enabled later:
 

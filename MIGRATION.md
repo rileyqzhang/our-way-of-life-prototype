@@ -165,6 +165,18 @@ View Transition 和 “下一位参与者” 不在这九步里。下一位需�
 
 ## 最后清理
 
+### `publication` 旧 APA 分栏（勿删数据）
+
+Research & Publications 已改为整段 `citation` 富文本（加 `category` / 可选 PDF 或网址）。下列栏位仍留在文档与 schema 里但已 `hidden`，确认教授只用新栏位、网站不再回退拼装后再 unset / 删 schema：
+
+- `authors`、`year`、`title`、`source`、`publisher`、`volume`、`issue`、`pages`、`link`、`section`
+
+Research Methodology 的 Participants 已收进嵌套 `participants`（heading / body / image）。旧扁平栏位 `participantsHeading`、`participantsBody`、`participantsPhoto` 同样 hidden，确认无回退读取后再清理。
+
+### 首页标题三截（勿删数据）
+
+首页标题已改为单行 `heroTitle`（`localeHighlightTitle`，仅 Highlight 标记）。旧栏位 `heroTitleLead`、`heroTitleAccent`、`heroTitleEnd` 仍留在文档与 schema 里但已 `hidden`。网站只读 `heroTitle`，不再回退旧三栏或 defaults。确认教授只用新栏位后再 unset / 删 schema。迁移脚本：`npx tsx scripts/migrate-home-title.ts`（先 dry run，再 `--write`）。
+
 这些旧样式现在没有页面使用，先留在 `app/globals.css` 里。移植做完后再删：
 
 - `.siteHeader`

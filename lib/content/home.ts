@@ -1,6 +1,7 @@
 import { cache } from "react";
 import { draftMode } from "next/headers";
 import { homeDefaults, type HomeContent } from "@/lib/content/home-defaults";
+import { localeHomeTitle, type LocalizedHomeTitle } from "@/lib/content/home-title";
 import type { LocalizedText } from "@/lib/timeline/types";
 import { client, previewClient } from "@/lib/sanity/client";
 import { isSanityConfigured } from "@/lib/sanity/env";
@@ -11,7 +12,10 @@ type LocaleValue = Partial<LocalizedText> | null | undefined;
 type SanityDoc = Record<string, unknown> & {
   photo?: { asset?: { _ref?: string }; alt?: LocaleValue; dimensions?: { width?: number; height?: number } | null } | null;
   accessibility?: Record<string, unknown> | null;
+  heroTitle?: unknown;
 };
+
+const emptyTitle: LocalizedHomeTitle = { en: [], es: [], zh: [] };
 
 function locale(value: unknown, fallback: LocalizedText): LocalizedText {
   if (!value || typeof value !== "object") return fallback;
@@ -65,11 +69,8 @@ function mapHome(doc: SanityDoc | null): HomeContent {
       guideClose: access("guideClose"),
     },
     heroEyebrow: field("heroEyebrow"),
-    heroTitleLead: field("heroTitleLead"),
-    heroTitleAccent: field("heroTitleAccent"),
-    // Optional lines: empty means hide, so do not pull defaults back in.
-    heroTitleEnd: locale(doc.heroTitleEnd, empty),
-    heroIntro: locale(doc.heroIntro, empty),
+    // Title comes only from Sanity heroTitle — no legacy fields or defaults merge.
+    heroTitle: localeHomeTitle(doc.heroTitle, emptyTitle),
     exploreLabel: field("exploreLabel"),
     shareLabel: field("shareLabel"),
     photo: photoSrc && dimensions?.width && dimensions.height

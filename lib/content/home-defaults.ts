@@ -1,3 +1,4 @@
+import { localeTitleFromParts, type LocalizedHomeTitle } from "@/lib/content/home-title";
 import type { LocalizedText } from "@/lib/timeline/types";
 
 export type HomeEvent = { period: LocalizedText; title: LocalizedText; description: LocalizedText };
@@ -21,10 +22,7 @@ export type AccessibilityCopy = {
 export type HomeContent = {
   accessibility: AccessibilityCopy;
   heroEyebrow: LocalizedText;
-  heroTitleLead: LocalizedText;
-  heroTitleAccent: LocalizedText;
-  heroTitleEnd: LocalizedText;
-  heroIntro: LocalizedText;
+  heroTitle: LocalizedHomeTitle;
   exploreLabel: LocalizedText;
   shareLabel: LocalizedText;
   photo: { src: string; width: number; height: number; alt: LocalizedText };
@@ -131,18 +129,20 @@ export const homeDefaults: HomeContent = {
     guideClose: t("Close guide", "Cerrar guía", "关闭指南"),
   },
   heroEyebrow: t("Our Way of Life Archive", "Archivo Our Way of Life", "我们的生活方式档案"),
-  heroTitleLead: t(
-    "Amplifying the lifelong work and commitment of",
-    "Amplificando el trabajo y el compromiso de toda una vida de",
-    "彰显",
+  heroTitle: localeTitleFromParts(
+    t(
+      "Amplifying the lifelong work and commitment of",
+      "Amplificando el trabajo y el compromiso de toda una vida de",
+      "彰显",
+    ),
+    t(
+      "African American, Latine, and Chinese immigrant elders.",
+      "las personas mayores afroamericanas, latinas y chinas.",
+      "非裔美国人、拉丁裔和华裔长者",
+    ),
+    t("", "de compromiso y contribución a lo largo de la vida.", "毕生的付出与奉献。"),
+    "def",
   ),
-  heroTitleAccent: t(
-    "African American, Latine, and Chinese immigrant elders.",
-    "las personas mayores afroamericanas, latinas y chinas.",
-    "非裔美国人、拉丁裔和华裔长者",
-  ),
-  heroTitleEnd: t("", "", "毕生的付出与奉献。"),
-  heroIntro: t("", "", ""),
   exploreLabel: t("Explore Stories", "Explorar historias", "探索故事"),
   shareLabel: t("Share Your Story", "Comparte tu historia", "分享你的故事"),
   photo: {

@@ -2,7 +2,7 @@ import { collection } from "./collection";
 import { collectionPage } from "./collectionPage";
 import { page, siteSettings } from "./documents";
 import { homePage } from "./homePage";
-import { localeBlock, localeString, localeText } from "./locale";
+import { localeBlock, localeHighlightTitle, localeString, localeText } from "./locale";
 import { photograph } from "./photograph";
 import { publication } from "./publication";
 import { researchAccessPage } from "./researchAccess";
@@ -18,6 +18,7 @@ export const schemaTypes = [
   localeString,
   localeText,
   localeBlock,
+  localeHighlightTitle,
   storySectionText,
   photograph,
   homePage,

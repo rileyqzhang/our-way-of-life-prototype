@@ -25,8 +25,9 @@ function accessSection(name: string, title: string) {
 
 export const researchAccessPage = defineType({
   name: "researchAccessPage",
-  title: "Archive overview and access",
+  title: "Archive Overview & Access",
   type: "document",
+  description: "First For Research tab on /research.",
   fields: [
     defineField({
       name: "tabLabel",
@@ -69,5 +70,5 @@ export const researchAccessPage = defineType({
       validation: (rule) => rule.email(),
     }),
   ],
-  preview: { prepare: () => ({ title: "Archive overview and access" }) },
+  preview: { prepare: () => ({ title: "Archive Overview & Access" }) },
 });
