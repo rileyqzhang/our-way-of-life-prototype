@@ -54,15 +54,16 @@ export const story = defineType({
             defineField({
               name: "quote",
               title: "Title",
-              description: "The full title shown with this section in the story. Write it in English, Spanish, and Chinese. Leave a language blank if that translation is not ready. Do not type quotation marks; use the checkbox below.",
+              description: "The full title shown with this section in the story. Write it in English, Spanish, and Chinese. Leave a language blank if that translation is not ready. Do not type quotation marks; the website adds quotation styling.",
               type: "localeText",
             }),
             defineField({
               name: "isQuote",
               title: "This title is the participant's own words",
-              description: "Checked titles are shown in quotation style. The title text itself does not include quotation marks.",
+              description: "Legacy. All section titles now use quotation styling. Kept for existing data; hidden in Studio.",
               type: "boolean",
               initialValue: false,
+              hidden: true,
             }),
             defineField({
               name: "shortTitle",

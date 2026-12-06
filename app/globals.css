@@ -3194,13 +3194,17 @@ body:has(.storyPage) { background: #F7F5EE; color: #22201D; }
 .storyHeroQuote {
   margin: 0;
   padding-left: 20px;
-  border-left: 3px solid #deb353;
-  color: #f5efe0;
-  font-family: var(--story-display);
+  border-left: 3px solid var(--brand-cream);
+  color: var(--brand-cream);
+  font-family: var(--font-serif), var(--font-noto-sc, "Noto Serif SC"), "Songti SC", Georgia, serif;
   font-size: clamp(1.25rem, 3vw, 1.75rem);
   font-style: italic;
   font-weight: 400;
   line-height: 1.5;
+}
+.storyHeroQuote em {
+  font-style: italic;
+  font-synthesis: none;
 }
 .storyIntro {
   max-width: 720px;
@@ -3307,6 +3311,7 @@ body:has(.storyPage) { background: #F7F5EE; color: #22201D; }
   text-transform: uppercase;
 }
 .storyCardBody { padding: 36px; }
+/* Match prototype BmnjChapterCard pull-quote (Story Page Prototype App.tsx). */
 .storyCardQuote {
   position: relative;
   margin: 0 0 28px;
@@ -3319,16 +3324,7 @@ body:has(.storyPage) { background: #F7F5EE; color: #22201D; }
   font-weight: 400;
   line-height: 1.45;
 }
-.storyCardHeading {
-  margin: 0 0 28px;
-  color: #2C1B14;
-  font-family: var(--story-display);
-  font-size: 28px;
-  font-style: normal;
-  font-weight: 400;
-  line-height: 1.35;
-}
-.storyCardQuote > span {
+.storyCardQuoteMark {
   position: absolute;
   top: -8px;
   left: 0;
@@ -3429,15 +3425,13 @@ body:has(.storyPage) { background: #F7F5EE; color: #22201D; }
 .storyStageItems a[aria-current="true"] { color: #2C1B14; font-weight: 600; }
 .storyTimeline a:focus-visible,
 .storyTimeline button:focus-visible,
-.storyCardQuote:focus-visible,
-.storyCardHeading:focus-visible {
+.storyCardQuote:focus-visible {
   outline: 2px solid #8B4513;
   outline-offset: 3px;
 }
 .storyFade { opacity: 1; transform: none; }
 .storySegment,
-.storyCardQuote,
-.storyCardHeading { scroll-margin-top: calc(var(--site-header-height, 96px) + 16px); }
+.storyCardQuote { scroll-margin-top: calc(var(--site-header-height, 96px) + 16px); }
 .storySegment.isJumpTarget {
   background: #F4E4B8;
   box-shadow: inset 4px 0 0 #DEB353;

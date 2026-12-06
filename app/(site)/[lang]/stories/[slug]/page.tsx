@@ -4,11 +4,13 @@ import { notFound } from "next/navigation";
 import { ProtectLiteral } from "@/components/story/ProtectLiteral";
 import { StoryBackLink } from "@/components/story/StoryBackLink";
 import { StoryFade } from "@/components/story/StoryFade";
+import { StoryHeroHeadline } from "@/components/story/StoryHeroHeadline";
 import { StoryPhotoCredit } from "@/components/story/StoryPhotoCredit";
 import { StoryPortable } from "@/components/story/StoryPortable";
 import { StoryTimeline } from "@/components/story/StoryTimeline";
 import { ui } from "@/lib/content/copy";
 import { portraitAlt } from "@/lib/content/derive";
+import { stripEmphasisMarkers } from "@/lib/content/segment-title";
 import { browseText, groupStorySegments, localizedBlocks, localizedPlain, portablePlain, storyContentLocale, type StorySegmentSource } from "@/lib/content/story-segments";
 import { pick } from "@/lib/content/text";
 import { locales, localizeHref, type Locale } from "@/lib/i18n";
@@ -45,7 +47,7 @@ export async function generateMetadata({
   const story = await getStoryDocument(slug);
   if (!story) return { title: ui[lang].stories.title };
   const originalLang = storyContentLocale(story, lang);
-  const headline = browseText(story.headline, lang, originalLang).text;
+  const headline = stripEmphasisMarkers(browseText(story.headline, lang, originalLang).text);
   const cardIntro = browseText(story.cardIntro, lang, originalLang).text;
   const overviewLead = portablePlain(localizedBlocks(story.overview, originalLang)).split(/\n\s*\n/).find(Boolean);
   const description = cardIntro || headline || overviewLead || firstSegmentExcerpt(story.segments, originalLang);
@@ -120,7 +122,7 @@ export default async function StoryPage({ params }: { params: Promise<{ lang: st
           </p>
           {headline.text ? (
             <blockquote className="storyHeroQuote" lang={headline.lang}>
-              <ProtectLiteral code={code} text={headline.text} />
+              <StoryHeroHeadline code={code} text={headline.text} />
             </blockquote>
           ) : null}
         </div>
@@ -177,12 +179,10 @@ export default async function StoryPage({ params }: { params: Promise<{ lang: st
                     {stage.segments.map((segment) => (
                       <article key={segment.id} id={segment.id} className="storySegment" data-story-segment={segment.id} data-story-stage={stage.id}>
                         {segment.title ? (
-                          <h3 className={segment.isQuote ? "storyCardQuote" : "storyCardHeading"} lang={segment.titleLang} tabIndex={-1}>
-                            {segment.isQuote ? (
-                              <span aria-hidden="true" className="notranslate" translate="no">
-                                “
-                              </span>
-                            ) : null}
+                          <h3 className="storyCardQuote" lang={segment.titleLang} tabIndex={-1}>
+                            <span aria-hidden="true" className="storyCardQuoteMark notranslate" translate="no">
+                              "
+                            </span>
                             <ProtectLiteral code={code} text={segment.title} />
                           </h3>
                         ) : null}

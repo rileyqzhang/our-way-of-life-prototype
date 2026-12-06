@@ -2,11 +2,12 @@ import Link from "next/link";
 import { ArchiveImage } from "@/components/media/ArchiveImage";
 import { PortraitPlaceholder } from "@/components/PortraitPlaceholder";
 import type { ArchiveStory } from "@/lib/content/derive";
+import { stripEmphasisMarkers } from "@/lib/content/segment-title";
 import { pick } from "@/lib/content/text";
 import { localizeHref, type Locale } from "@/lib/i18n";
 
 function stripQuotes(text: string) {
-  return text.trim().replace(/^["“«]+|["”»]+$/g, "").trim();
+  return stripEmphasisMarkers(text.trim().replace(/^["“«]+|["”»]+$/g, "").trim());
 }
 
 function cardIntroIn(story: ArchiveStory, lang: Locale) {
