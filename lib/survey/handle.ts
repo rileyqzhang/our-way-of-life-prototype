@@ -1,6 +1,6 @@
 import { allowSubmission } from "@/lib/survey/rate-limit";
 import { MAX_ATTACHMENT_BYTES } from "@/lib/survey/limits";
-import { buildSubmissionEmail, createSubmissionId, gmailConfig, sendSubmissionEmail } from "@/lib/survey/mail";
+import { buildSubmissionEmail, createSubmissionId, resendConfig, sendSubmissionEmail } from "@/lib/survey/mail";
 import type { SurveyConfig, SurveySubmissionInput } from "@/lib/survey/types";
 import { validateSurveySubmission } from "@/lib/survey/validate";
 
@@ -51,7 +51,8 @@ export async function handleSurveySubmission(input: SurveySubmissionInput, deps:
   }
 
   const send = deps.send || sendSubmissionEmail;
-  if (!deps.send && !gmailConfig().configured) {
+  if (!deps.send && !resendConfig().configured) {
+    console.error("[survey] RESEND_API_KEY is missing or empty; submission email was not sent");
     return { status: 503, body: { ...MAIL_FAILED, retry: true } };
   }
 
@@ -68,8 +69,12 @@ export async function handleSurveySubmission(input: SurveySubmissionInput, deps:
 
   try {
     const sent = await send(message);
-    if (!sent.sent) return { status: 503, body: { ...MAIL_FAILED, retry: true } };
-  } catch {
+    if (!sent.sent) {
+      console.error("[survey] submission email not sent:", sent.reason);
+      return { status: 503, body: { ...MAIL_FAILED, retry: true } };
+    }
+  } catch (error) {
+    console.error("[survey] submission email failed:", error);
     return { status: 500, body: { ...MAIL_FAILED, retry: true } };
   }
 

@@ -4,7 +4,7 @@ import test from "node:test";
 import { POST } from "../../app/api/stories/submit/route";
 import { legacySurvey } from "../../scripts/_archive/legacy-survey";
 import { handleSurveySubmission } from "./handle";
-import { buildSubmissionEmail, createSubmissionId, gmailConfig } from "./mail";
+import { buildSubmissionEmail, createSubmissionId, resendConfig, SURVEY_MAIL_FROM, SURVEY_MAIL_TO } from "./mail";
 import { allowSubmission, resetSubmissionRateLimit } from "./rate-limit";
 import { resolveSurvey } from "./resolve";
 import { surveySteps } from "./steps";
@@ -117,14 +117,33 @@ test("review email builder keeps the old-site subject and body shape", () => {
   assert.match(message.html, /New Story Submission/);
   assert.match(message.html, /Submission ID/);
   assert.match(message.html, /Age:/);
+  // Old-email sample styles (gold rule, left bar, palette)
+  assert.match(message.html, /border-bottom:2px solid #daa520/);
+  assert.match(message.html, /border-left:3px solid #daa520/);
+  assert.match(message.html, /color:#5c3a1e/);
+  assert.match(message.html, /color:#7a6347/);
+  assert.match(message.html, /color:#3d2817/);
+  assert.match(message.html, /max-width:680px/);
+  assert.match(message.html, /Audio recordings and any creative file are attached to this email\./);
 });
 
-test("gmail config stays server-only and does not read NEXT_PUBLIC secrets", () => {
-  assert.equal("GMAIL_USER" in process.env || true, true);
-  assert.equal(typeof gmailConfig, "function");
+test("resend config stays server-only and defaults match the old site", () => {
+  const previous = process.env.RESEND_API_KEY;
+  delete process.env.RESEND_API_KEY;
+  assert.equal(resendConfig().configured, false);
+  process.env.RESEND_API_KEY = "re_test";
+  const config = resendConfig();
+  assert.equal(config.configured, true);
+  assert.equal(config.to, SURVEY_MAIL_TO);
+  assert.equal(config.from, SURVEY_MAIL_FROM);
+  if (previous === undefined) delete process.env.RESEND_API_KEY;
+  else process.env.RESEND_API_KEY = previous;
+
   const source = readFileSync(new URL("./mail.ts", import.meta.url), "utf8");
-  assert.equal(source.includes("NEXT_PUBLIC_GMAIL"), false);
-  assert.equal(source.includes("nodemailer"), true);
+  assert.equal(source.includes("NEXT_PUBLIC_RESEND"), false);
+  assert.equal(source.includes("nodemailer"), false);
+  assert.equal(source.includes("GMAIL_"), false);
+  assert.match(source, /api\.resend\.com\/emails/);
 });
 
 test("requests are rate limited", () => {

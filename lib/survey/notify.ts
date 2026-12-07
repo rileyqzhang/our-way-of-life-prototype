@@ -1,3 +1,5 @@
+import { SURVEY_MAIL_FROM, SURVEY_MAIL_TO, resendConfig } from "@/lib/survey/mail";
+
 export type ReviewNotice = {
   subject: string;
   text: string;
@@ -22,13 +24,18 @@ export function reviewUrlFor(submissionId: string) {
   return `${studio.replace(/\/$/, "")}/studio/intent/edit/id=${encodeURIComponent(submissionId)};type=storySubmission`;
 }
 
+/** @deprecated Legacy Studio-link notice helper. Share Your Story now emails full answers via mail.ts. */
 export function notificationConfig() {
-  const apiKey = process.env.RESEND_API_KEY?.trim() || "";
-  const to = process.env.SURVEY_NOTIFY_TO?.trim() || "";
-  const from = process.env.SURVEY_NOTIFY_FROM?.trim() || "";
-  return { apiKey, to, from, configured: Boolean(apiKey && to && from) };
+  const config = resendConfig();
+  return {
+    apiKey: config.apiKey,
+    to: config.to || SURVEY_MAIL_TO,
+    from: config.from || SURVEY_MAIL_FROM,
+    configured: config.configured,
+  };
 }
 
+/** @deprecated Legacy Studio-link notice helper. Share Your Story now emails full answers via mail.ts. */
 export async function sendReviewNotice(notice: ReviewNotice) {
   const config = notificationConfig();
   if (!config.configured) return { sent: false as const, reason: "not_configured" as const };
