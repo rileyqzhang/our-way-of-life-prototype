@@ -17,7 +17,7 @@ import { extractDocx } from "@/lib/migration/docx";
 import { hasWeakReference, referencedIds } from "@/lib/migration/references";
 import { canonicalParticipantSlug, normalizeParticipantCode, participantCollisions } from "@/lib/migration/participant-code";
 import { slugFromHref } from "@/lib/migration/catalog";
-import { timelineEvents } from "@/lib/timeline/events";
+import { loadTimelineEvents } from "../lib/load-timeline-events";
 
 loadEnvConfig(process.cwd());
 
@@ -80,7 +80,7 @@ function inventoryStories() {
 
 function timelineCodes() {
   const codes: string[] = [];
-  for (const event of timelineEvents) {
+  for (const event of loadTimelineEvents()) {
     for (const block of event.blocks) {
       if (block.type === "participant") codes.push(block.code);
       if (block.type === "participant" && block.href) {
@@ -365,7 +365,7 @@ async function main() {
       const role = documentRole(roleInput.find((candidate) => candidate.relativePath === item.file.relativePath) as (typeof roleInput)[number], roleInput);
       const slug = storySlug(canonical, role, item.file.filename);
       const sanity = sanityBySlug.get(slug) || (role === "primary" ? sanityBySlug.get(canonical) : undefined);
-      const links = archiveLinks(canonical, timelineIds);
+      const links = archiveLinks(canonical, timelineIds, loadTimelineEvents());
       const decision = propose({
         canonical,
         read: item.sourceStatus === "Read successfully",

@@ -1,5 +1,5 @@
 import { prepareTimeline, storiesFromTimeline, type ArchiveStory } from "@/lib/content/derive";
-import { timelineEvents } from "@/lib/timeline/events";
+import type { TimelineEvent } from "@/lib/timeline/types";
 
 const ARCHIVE_ORIGIN = "https://www.ourwayoflifearchive.com";
 
@@ -16,8 +16,8 @@ export function slugFromHref(href: string) {
   }
 }
 
-export function timelineStories() {
-  const prepared = storiesFromTimeline(prepareTimeline(timelineEvents));
+export function timelineStories(events: TimelineEvent[]) {
+  const prepared = storiesFromTimeline(prepareTimeline(events));
   return new Map(prepared.map((story) => [story.slug, story] as const));
 }
 

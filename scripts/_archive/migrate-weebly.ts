@@ -12,6 +12,7 @@ import { isStoryCollection } from "@/lib/content/collections";
 import { verifiedCommunityFor } from "@/lib/migration/communities";
 import { canonicalParticipantSlug, normalizeParticipantCode } from "@/lib/migration/participant-code";
 import { timelineStories } from "@/lib/migration/catalog";
+import { loadTimelineEvents } from "../lib/load-timeline-events";
 import { missingRecord, recordFromPost, type StoryRecord, type WeeblyPost } from "@/lib/migration/records";
 import {
   hasWeakReference,
@@ -149,7 +150,7 @@ function writeInventory(records: StoryRecord[], errors: { slug: string; message:
 }
 
 async function extract() {
-  const timeline = timelineStories();
+  const timeline = timelineStories(loadTimelineEvents());
   const errors: { slug: string; message: string }[] = [];
   const posts = await fetchPosts();
   const bySlug = new Map<string, WeeblyPost>();

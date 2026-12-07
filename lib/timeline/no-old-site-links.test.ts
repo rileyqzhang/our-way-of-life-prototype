@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { isOldArchiveHref, resolveTimelineHref, storyPath, type StoryRef } from "@/lib/timeline/card-content";
-import { timelineEvents } from "@/lib/timeline/events";
+import fixtureEvents from "@/lib/timeline/fixtures/timeline-events.json";
+import type { TimelineEvent } from "@/lib/timeline/types";
 
+const timelineEvents = fixtureEvents as TimelineEvent[];
 const OLD_HOST = /ourwayoflifearchive\.com|wjxqmv\.top/i;
 
 function collectHrefLikeValues(value: unknown, out: string[]) {

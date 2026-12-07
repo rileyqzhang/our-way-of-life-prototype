@@ -3,8 +3,7 @@ import type { StoryCollection } from "@/lib/content/collections";
 import { prepareTimeline, storiesFromTimeline, type ArchiveStory } from "@/lib/content/derive";
 import type { DocxBlock, DocxImage } from "@/lib/migration/docx";
 import { detectLanguage, sectionLanguage, type StoryLanguage } from "@/lib/migration/language";
-import { timelineEvents } from "@/lib/timeline/events";
-import type { LocalizedText } from "@/lib/timeline/types";
+import type { LocalizedText, TimelineEvent } from "@/lib/timeline/types";
 
 const STORY_SECTION = /^story\s+\d+\b/i;
 const QUOTED = /^["“«].+["”»]$/;
@@ -145,8 +144,12 @@ export function storySlug(canonical: string, role: DocumentRole, filename: strin
   return `${canonical}-additional`;
 }
 
-export function archiveLinks(canonical: string, liveTimelineIds: Set<string>): TimelineAvailability {
-  const story = storiesFromTimeline(prepareTimeline(timelineEvents)).find(
+export function archiveLinks(
+  canonical: string,
+  liveTimelineIds: Set<string>,
+  events: TimelineEvent[],
+): TimelineAvailability {
+  const story = storiesFromTimeline(prepareTimeline(events)).find(
     (item) => item.slug === canonical || item.participantCode.toLowerCase() === canonical,
   );
   return linksFromStory(story, liveTimelineIds);

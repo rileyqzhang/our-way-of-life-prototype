@@ -1,15 +1,15 @@
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { loadEnvConfig } from "@next/env";
 import { createClient } from "@sanity/client";
 import { prepareTimeline } from "@/lib/content/derive";
 import { cardContent, storyPath, titleWithoutRepeatedYear, type StoryRef } from "@/lib/timeline/card-content";
 import { normalizeParticipantCode } from "@/lib/migration/participant-code";
-import type { TimelineEvent } from "@/lib/timeline/types";
+import { loadTimelineEvents } from "./lib/load-timeline-events";
 
 loadEnvConfig(process.cwd());
 
-const rawEvents = JSON.parse(readFileSync(path.join(process.cwd(), "source-documents/timeline-events.json"), "utf8")) as TimelineEvent[];
+const rawEvents = loadTimelineEvents();
 const events = prepareTimeline(rawEvents);
 
 function printLocalReport() {

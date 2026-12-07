@@ -10,7 +10,7 @@ import { loadEnvConfig } from "@next/env";
 import { createClient } from "@sanity/client";
 import { migrateTimelineEvents } from "@/lib/migration/timeline-structured";
 import { canonicalParticipantSlug } from "@/lib/migration/participant-code";
-import { timelineEvents } from "@/lib/timeline/events";
+import { loadTimelineEvents } from "./lib/load-timeline-events";
 
 loadEnvConfig(process.cwd());
 
@@ -178,6 +178,7 @@ function moveEventsJson() {
 
 async function main() {
   const { storySlugByCode, storyIdBySlug, live } = await loadStories();
+  const timelineEvents = loadTimelineEvents();
   const result = migrateTimelineEvents(timelineEvents, { storySlugByCode, storyIdBySlug });
 
   mkdirSync(path.dirname(REPORT_PATH), { recursive: true });
@@ -218,16 +219,8 @@ async function main() {
   console.log(`Wrote and published ${written} timeline events.`);
 
   const movedTo = moveEventsJson();
-  const eventsModule = `import type { TimelineEvent } from "@/lib/timeline/types";
-import events from "../../source-documents/timeline-events.json";
-
-/** Backup of the archive timeline (moved off the live site path). Used by migration scripts/tests only. */
-export const timelineEvents = events as TimelineEvent[];
-`;
-  writeFileSync(path.join("lib", "timeline", "events.ts"), eventsModule);
-  console.log(`Updated lib/timeline/events.ts → ${movedTo}`);
+  console.log(`Events JSON at ${movedTo} (site runtime reads Sanity only).`);
 }
-
 main().catch((error) => {
   console.error(error);
   process.exit(1);

@@ -25,7 +25,7 @@ import {
   timelineShape,
   type TimelineDocument,
 } from "@/lib/migration/timeline";
-import { timelineEvents } from "@/lib/timeline/events";
+import { loadTimelineEvents } from "../lib/load-timeline-events";
 
 loadEnvConfig(process.cwd());
 
@@ -117,7 +117,7 @@ async function main() {
   if (apply && (!only || !only.size)) {
     throw new Error("Refusing to import every timeline event. Pass --only with the approved event ids. Nothing was written.");
   }
-  const events = prepareTimeline(timelineEvents);
+  const events = prepareTimeline(loadTimelineEvents());
   const documents = sourceTimelineDocuments();
   const duplicateIds = documents.map((document) => document.slug.current).filter((id, index, all) => all.indexOf(id) !== index);
   let remote: Awaited<ReturnType<typeof sanityContext>> = null;

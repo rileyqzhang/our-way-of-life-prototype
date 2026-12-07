@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { toVortexNodes } from "@/components/timeline/vortex-model";
-import { mergeTimeline, prepareTimeline } from "@/lib/content/derive";
+import { localArchive } from "@/lib/content/local";
+import { mergeTimeline, prepareTimeline, storiesFromTimeline } from "@/lib/content/derive";
 import { referencedIds } from "@/lib/migration/references";
 import {
   documentShape,
@@ -9,16 +10,26 @@ import {
   publishedStoryIdsBySlug,
   publishedTimelineId,
   sameTimelineEvent,
-  sourceTimelineDocuments,
   timelineDocumentForCreate,
   timelineRowIsApproved,
   timelineShape,
+  type TimelineDocument,
 } from "@/lib/migration/timeline";
-import { timelineEvents } from "@/lib/timeline/events";
+import { sanityDocuments } from "@/lib/sanity/documents";
+import fixtureEvents from "@/lib/timeline/fixtures/timeline-events.json";
+import type { TimelineEvent } from "@/lib/timeline/types";
+
+const timelineEvents = fixtureEvents as TimelineEvent[];
+
+function seedTimelineDocuments() {
+  const timeline = prepareTimeline(timelineEvents);
+  const archive = { ...localArchive(), timeline, stories: storiesFromTimeline(timeline) };
+  return sanityDocuments(archive).filter((document) => document._type === "timelineEvent") as TimelineDocument[];
+}
 
 test("archive timeline keeps dates, order, and structured content in Sanity documents", () => {
   const events = prepareTimeline(timelineEvents);
-  const documents = sourceTimelineDocuments();
+  const documents = seedTimelineDocuments();
   assert.equal(documents.length, events.length);
   assert.equal(documents.length, 34);
   assert.equal(documents[0].date, "1400s");
@@ -32,7 +43,7 @@ test("archive timeline keeps dates, order, and structured content in Sanity docu
 });
 
 test("missing story references are omitted and existing events stay unpublished", () => {
-  const source = sourceTimelineDocuments()[0];
+  const source = seedTimelineDocuments()[0];
   const prepared = timelineDocumentForCreate(source, new Map());
   assert.equal(prepared.draft._id, draftTimelineId(source.slug.current));
   assert.ok(prepared.omittedStoryIds.some((id) => id === "story-mgnj" || id === "story-mlnj"));
@@ -61,7 +72,7 @@ test("a draft-only story is not treated as a published reference", () => {
   assert.equal(sameTimelineEvent("drafts.timeline-06-1920-harlem-renaissance", "06-1920-harlem-renaissance"), true);
   assert.equal(sameTimelineEvent(publishedTimelineId("06-1920-harlem-renaissance"), "06-1920-harlem-renaissance"), true);
 
-  const harlem = sourceTimelineDocuments().find((document) => document.slug.current === "06-1920-harlem-renaissance");
+  const harlem = seedTimelineDocuments().find((document) => document.slug.current === "06-1920-harlem-renaissance");
   assert.ok(harlem);
   const prepared = timelineDocumentForCreate(harlem, stories.published);
   assert.equal(prepared.draft._id, draftTimelineId("06-1920-harlem-renaissance"));
