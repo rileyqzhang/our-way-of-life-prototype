@@ -13,12 +13,29 @@ const chrome = {
   submit: { en: "Submit Your Story", es: "Enviar Su Historia", zh: "提交您的故事" },
   record: { en: "Record your answer", es: "Grabe su respuesta", zh: "录制您的回答" },
   stopRecord: { en: "Stop recording", es: "Detener grabación", zh: "停止录制" },
-  listening: { en: "Listening...", es: "Escuchando...", zh: "正在聆听..." },
+  listening: { en: "Recording…", es: "Grabando…", zh: "正在录音…" },
   saved: { en: "Recording saved.", es: "Grabación guardada.", zh: "录音已保存。" },
+  deleteRecording: { en: "Delete recording", es: "Eliminar grabación", zh: "删除录音" },
+  reRecord: { en: "Record again", es: "Grabar de nuevo", zh: "重新录制" },
   denied: {
-    en: "Microphone access denied. Please allow microphone access.",
-    es: "Acceso al micrófono denegado. Por favor, permita el acceso al micrófono.",
-    zh: "麦克风访问被拒绝。请允许使用麦克风。",
+    en: "Microphone access was denied or is unavailable. You can still type your answer.",
+    es: "No se pudo usar el micrófono. Todavía puede escribir su respuesta.",
+    zh: "无法使用麦克风。您仍可以打字填写回答。",
+  },
+  unsupported: {
+    en: "This browser cannot record audio. Please type your answer.",
+    es: "Este navegador no puede grabar audio. Por favor, escriba su respuesta.",
+    zh: "此浏览器无法录音。请用打字填写回答。",
+  },
+  tooLong: {
+    en: "Recordings are limited to 5 minutes. Recording stopped.",
+    es: "Las grabaciones tienen un límite de 5 minutos. Se detuvo la grabación.",
+    zh: "录音最长 5 分钟，已自动停止。",
+  },
+  attachmentsTooLarge: {
+    en: "All attachments together must be under 20MB. Shorten your recordings or type your answers instead.",
+    es: "Todos los archivos juntos deben pesar menos de 20 MB. Acorte las grabaciones o escriba sus respuestas.",
+    zh: "所有附件合计不能超过 20MB。请缩短录音，或改用打字回答。",
   },
   answerPlaceholder: { en: "Type your answer here...", es: "Escriba su respuesta aquí...", zh: "在此输入您的回答..." },
   or: { en: "You can also:", es: "También puede:", zh: "您也可以：" },
@@ -38,9 +55,9 @@ const chrome = {
     zh: "较大的图片将自动缩小尺寸。",
   },
   fileTooLarge: {
-    en: "Image is too large even after compression. Try a smaller image.",
-    es: "La imagen es demasiado grande incluso después de comprimirla. Intente con una imagen más pequeña.",
-    zh: "图片即使经过压缩仍然过大。请尝试上传较小的图片。",
+    en: "That file is too large. Try a smaller image or a shorter recording.",
+    es: "Ese archivo es demasiado grande. Pruebe con una imagen más pequeña o una grabación más corta.",
+    zh: "文件过大。请换较小的图片或更短的录音。",
   },
   notImage: {
     en: "Please choose an image file.",
@@ -54,19 +71,9 @@ const chrome = {
     zh: "档案馆已收到您的回答。内容尚未发布。",
   },
   emailFailed: {
-    en: "Your response was saved for review. The email notice to the archive could not be sent. Do not submit again.",
-    es: "Su respuesta quedó guardada para revisión. No se pudo enviar el aviso por correo. No la envíe otra vez.",
-    zh: "您的回答已保存待审。给档案馆的邮件通知未能发送。请不要再次提交。",
-  },
-  fileNotStored: {
-    en: "The written response can be reviewed. The image or recording itself is not stored, because this project does not yet have a private file store.",
-    es: "La respuesta escrita puede revisarse. La imagen o la grabación no se guardan, porque el proyecto todavía no tiene un almacén privado de archivos.",
-    zh: "文字回答可以进入审阅。图片或录音本身不会被保存，因为项目还没有私人文件存储。",
-  },
-  paused: {
-    en: "This questionnaire is not collecting responses. The project is waiting on its privacy review before any story, health information, or contact detail can be stored.",
-    es: "Este cuestionario no está recogiendo respuestas. El proyecto espera su revisión de privacidad antes de guardar cualquier historia, información de salud o dato de contacto.",
-    zh: "本问卷目前不收集回答。在隐私审查完成之前，项目不会保存任何故事、健康信息或联系方式。",
+    en: "We could not send your submission. Please email your story directly to ourwayoflifearchive@gmail.com.",
+    es: "No pudimos enviar su respuesta. Por favor, envíe su historia por correo a ourwayoflifearchive@gmail.com.",
+    zh: "未能发送您的提交。请将您的故事直接发邮件到 ourwayoflifearchive@gmail.com。",
   },
 } as const;
 

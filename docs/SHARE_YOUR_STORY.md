@@ -1,18 +1,32 @@
-# Share Your Story — privacy hold
+# Share Your Story
 
-The recovered questionnaire is a civic-participation research instrument. It asks for age, gender, race/ethnicity, country of origin, languages, years in the United States, years in the current city, education, voting, volunteering, health conditions, a personal email address, a creative work, and seven life-story prompts. Health details, identity, and contact information are sensitive research data.
+The public questionnaire lives in the published Sanity `survey` document (`shareYourStorySurvey`) and is edited in Studio under **Share Your Story → Survey**.
 
-This repository already pauses story intake until privacy review. The project notes name INC2010471 and an ISO confirmation before the production domain is attached. Those reviews have not been confirmed in this codebase.
+## Submission flow
 
-Because of that, `SURVEY_INTAKE_ENABLED` is unset. The public page shows the questionnaire and does not post it. `POST /api/stories/submit` returns 403 and does not read or store the body.
+Visitors submit on `/[lang]/share-your-story`. The site:
 
-Do not set `SURVEY_INTAKE_ENABLED=true` until the project confirms whether institutional review, research consent, and a data-retention rule are required. The questionnaire copy itself lives in the published Sanity `survey` document (`shareYourStorySurvey`) and is edited in Studio. The recovered seed wording is archived at `scripts/_archive/legacy-survey.ts`. The introduction already says the study will ask for approval before publication. It does not state a retention period, and this implementation does not invent one.
+1. Validates answers (required fields, email format, honeypot, timing, rate limit).
+2. Accepts optional audio recordings (MediaRecorder) and an optional creative image.
+3. Emails everything to `ourwayoflifearchive@gmail.com` through Gmail SMTP with **nodemailer**.
+4. Does **not** create a Sanity `storySubmission` (or any other) document.
 
-When intake is explicitly enabled later:
+Mail format matches the previous Netlify site:
 
-- Responses are created as Sanity drafts (`drafts.storySubmission-…`), not published documents.
-- The public archive query does not read `storySubmission`.
-- Studio removes the publish action for submissions.
-- Image and audio bytes are not uploaded. Sanity file assets are served from a public CDN, so they are the wrong store for recordings and photographs.
-- A reviewer can create an unpublished story draft only after status is Approved, publication authorization is checked, and a participant code is entered. Demographics, health, and email are not copied into that story.
-- Resend mail, when `RESEND_API_KEY`, `SURVEY_NOTIFY_TO`, and `SURVEY_NOTIFY_FROM` are all set, contains the submission id and a Studio link. It does not contain the story.
+- Subject: `Submission {ISO-datetime}-{id}`
+- Body: “New Story Submission”, Submission ID, time, language, then each question and answer
+- Audio/creative files as attachments named `Q{n}-{submissionId}.{ext}`
+
+If sending fails, the visitor sees an error asking them to email `ourwayoflifearchive@gmail.com` directly. Success is never shown unless the email was accepted.
+
+## Server env (never `NEXT_PUBLIC_`)
+
+```bash
+GMAIL_USER=ourwayoflifearchive@gmail.com
+GMAIL_APP_PASSWORD=...          # Google App Password
+SURVEY_NOTIFY_TO=ourwayoflifearchive@gmail.com   # optional override
+```
+
+## Studio
+
+Only the Survey singleton is listed. Legacy `storySubmission` schema may still exist for old drafts, but new submissions are not written there.

@@ -15,7 +15,6 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
 export default async function ShareYourStoryPage({ params }: { params: Promise<{ lang: string }> }) {
   const lang = await readLang(params);
   const { survey } = await getShareSurvey();
-  const intakeOpen = process.env.SURVEY_INTAKE_ENABLED === "true";
 
   if (!survey) {
     return (
@@ -35,7 +34,7 @@ export default async function ShareYourStoryPage({ params }: { params: Promise<{
       <div className="surveySheet">
         <h1>{surveyText(survey.title, lang)}</h1>
         <p className="surveyIntro">{surveyText(survey.introduction, lang)}</p>
-        <SurveyForm survey={survey} lang={lang as Locale} intakeOpen={intakeOpen} />
+        <SurveyForm survey={survey} lang={lang as Locale} />
       </div>
     </div>
   );

@@ -2171,7 +2171,48 @@ a.itlParticipant:focus-visible {
 }
 .surveyUpload:hover,
 .surveyRecord:hover { border-color: #daa520; background: #fffbeb; }
-.surveyRecord.isRecording { border-color: #e05050; background: #fef2f2; color: #c43030; }
+.surveyRecord.isRecording { border-color: #e05050; background: #fef2f2; color: #c43030; gap: 0.55rem; }
+.surveyRecordDot {
+  width: 0.65rem;
+  height: 0.65rem;
+  border-radius: 50%;
+  background: #e05050;
+  box-shadow: 0 0 0 0 rgba(224, 80, 80, 0.45);
+  animation: surveyPulse 1.2s ease-out infinite;
+}
+@keyframes surveyPulse {
+  70% { box-shadow: 0 0 0 0.55rem rgba(224, 80, 80, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(224, 80, 80, 0); }
+}
+.surveyRecorder { margin-top: 0.25rem; }
+.surveyRecordingStatus {
+  margin: 0.55rem 0 0;
+  color: #c43030;
+  font-size: 0.85rem;
+  text-align: center;
+}
+.surveyAudioPreview {
+  display: grid;
+  gap: 0.65rem;
+  margin-top: 0.85rem;
+  padding: 0.85rem;
+  border: 1px dashed #daa520;
+  border-radius: 8px;
+  background: #fffdf7;
+}
+.surveyAudioPreview audio { width: 100%; }
+.surveyDeleteAudio {
+  justify-self: center;
+  padding: 0.45rem 0.9rem;
+  border: 1px solid #e2d4bf;
+  border-radius: 6px;
+  background: #fff;
+  color: #8b3a2e;
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+.surveyDeleteAudio:hover { border-color: #c43030; background: #fdf3f3; }
 .surveyHint {
   margin: 0 0 1rem;
   padding: 0.55rem 0.8rem;

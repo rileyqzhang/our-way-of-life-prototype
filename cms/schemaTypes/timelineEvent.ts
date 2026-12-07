@@ -28,8 +28,7 @@ export const timelineEvent = defineType({
       name: "title",
       title: "Title",
       type: "localeString",
-      description:
-        "Event name in English, Spanish, and Chinese. The website shows: Year · Title. You can repeat the year in the title; the site will not print it twice.",
+      description: "Event name only. Do not include the year; it comes from the Year field.",
       validation: (rule) => rule.required(),
     }),
     defineField({

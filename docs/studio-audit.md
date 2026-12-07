@@ -16,7 +16,7 @@
 | `timelineEvent` | 是 | 34 | 是 |
 | `publication` | 是 | 6 | 是 |
 | `researchAccessPage` / `researchMethodologyPage` / `researchPublicationsPage` | 是（单篇） | 各 1 | 是 |
-| `survey` / `storySubmission` | 是 | 1 / 0 | 问卷读 Sanity `shareYourStorySurvey`；提交为 draft `storySubmission` |
+| `survey` / `storySubmission` | 是 | 1 / — | 问卷读 Sanity；提交改为 Gmail 邮件，不再写入 `storySubmission` |
 | `siteSettings` | 是（单篇） | **0** | 几乎无效（见下） |
 | `page` | 是 | 0 | 回落到 `copy.ts` 的 `localPages` |
 | `person` | **不在 Desk** | 32 | **否** |

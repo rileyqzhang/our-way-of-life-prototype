@@ -66,8 +66,10 @@ export function titleWithoutRepeatedYear(date: string, title: string) {
   const candidates = leadingYear && leadingYear.toLowerCase() !== label.toLowerCase() ? [label, leadingYear] : [label];
   for (const candidate of candidates.sort((left, right) => right.length - left.length)) {
     const escaped = candidate.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    if (!new RegExp(`^${escaped}(?=$|[\\s\u2022\u00b7:|\u2013\u2014-])`, "i").test(text)) continue;
-    const next = text.slice(candidate.length).replace(/^[\s\u2022\u00b7:|\u2013\u2014-]+/, "").trim();
+    // Year, optional spaces / 年, then spaces or punctuation used as separators.
+    const pattern = new RegExp(`^${escaped}\\s*年?[\\s\\u2022\\u00b7:|\\u2013\\u2014\\-]*`, "i");
+    if (!pattern.test(text)) continue;
+    const next = text.replace(pattern, "").trim();
     if (next) return next;
   }
   return text;

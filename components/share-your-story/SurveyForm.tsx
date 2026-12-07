@@ -2,36 +2,69 @@
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { chromeText } from "@/lib/survey/chrome";
+import { MAX_ATTACHMENT_BYTES, MAX_RECORD_MS } from "@/lib/survey/limits";
 import { allowsAudio, stepIsRequired, surveySteps } from "@/lib/survey/steps";
 import { surveyText } from "@/lib/survey/text";
-import type { SurveyConfig, SurveyLanguage, SurveyQuestion } from "@/lib/survey/types";
+import type { SurveyConfig, SurveyFile, SurveyLanguage, SurveyQuestion } from "@/lib/survey/types";
 import { MAX_FILE_BYTES } from "@/lib/survey/validate";
 
-type SpeechSession = {
-  continuous: boolean;
-  lang: string;
-  onresult: (event: { results?: ArrayLike<{ isFinal: boolean; 0?: { transcript: string } }> }) => void;
-  start: () => void;
-  stop: () => void;
+type Recording = {
+  blob: Blob;
+  url: string;
+  contentType: string;
 };
 
 type Props = {
   survey: SurveyConfig;
   lang: SurveyLanguage;
-  intakeOpen: boolean;
 };
 
-export function SurveyForm({ survey, lang, intakeOpen }: Props) {
+function pickRecorderMime() {
+  if (typeof MediaRecorder === "undefined") return "";
+  const candidates = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/aac", "audio/ogg"];
+  return candidates.find((type) => MediaRecorder.isTypeSupported(type)) || "";
+}
+
+function formatClock(ms: number) {
+  const total = Math.floor(ms / 1000);
+  const minutes = Math.floor(total / 60);
+  const seconds = total % 60;
+  return `${minutes}:${seconds.toString().padStart(2, "0")}`;
+}
+
+async function fileToPayload(key: string, file: Blob, filename: string, contentType: string): Promise<SurveyFile> {
+  const buffer = await file.arrayBuffer();
+  const bytes = new Uint8Array(buffer);
+  let binary = "";
+  for (let i = 0; i < bytes.length; i += 1) binary += String.fromCharCode(bytes[i]!);
+  return {
+    key,
+    filename,
+    contentType,
+    byteLength: bytes.byteLength,
+    dataBase64: btoa(binary),
+  };
+}
+
+export function SurveyForm({ survey, lang }: Props) {
   const steps = useMemo(() => surveySteps(survey.questions), [survey.questions]);
   const [index, setIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [invalid, setInvalid] = useState<string[]>([]);
   const [confirming, setConfirming] = useState(false);
-  const [status, setStatus] = useState<"form" | "success" | "saved-without-email" | "error">("form");
+  const [status, setStatus] = useState<"form" | "success" | "error">("form");
   const [serverError, setServerError] = useState("");
   const [fileNote, setFileNote] = useState("");
-  const [recording, setRecording] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [recordings, setRecordings] = useState<Record<string, Recording>>({});
+  const [creativeFiles, setCreativeFiles] = useState<Record<string, File>>({});
+  const [recordingKey, setRecordingKey] = useState<string | null>(null);
+  const [elapsedMs, setElapsedMs] = useState(0);
   const recorderRef = useRef<MediaRecorder | null>(null);
+  const streamRef = useRef<MediaStream | null>(null);
+  const chunksRef = useRef<BlobPart[]>([]);
+  const timerRef = useRef<number | null>(null);
+  const startedAtRef = useRef(0);
   const [startedAt, setStartedAt] = useState(0);
   const [idempotencyKey] = useState(() => crypto.randomUUID());
   const formId = useId();
@@ -44,6 +77,23 @@ export function SurveyForm({ survey, lang, intakeOpen }: Props) {
     setStartedAt(Date.now());
   }, []);
 
+  useEffect(() => {
+    return () => {
+      stopTimer();
+      recorderRef.current?.stop();
+      streamRef.current?.getTracks().forEach((track) => track.stop());
+      Object.values(recordings).forEach((item) => URL.revokeObjectURL(item.url));
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- cleanup on unmount only
+  }, []);
+
+  function stopTimer() {
+    if (timerRef.current != null) {
+      window.clearInterval(timerRef.current);
+      timerRef.current = null;
+    }
+  }
+
   function value(question: SurveyQuestion) {
     return answers[question.key] || "";
   }
@@ -54,7 +104,9 @@ export function SurveyForm({ survey, lang, intakeOpen }: Props) {
   }
 
   function validateStep() {
-    const missing = step.filter((question) => question.required && question.type !== "section" && question.type !== "file" && !value(question).trim()).map((question) => question.key);
+    const missing = step
+      .filter((question) => question.required && question.type !== "section" && question.type !== "file" && !value(question).trim())
+      .map((question) => question.key);
     setInvalid(missing);
     if (missing[0]) document.getElementById(`${formId}-${missing[0]}`)?.focus();
     return missing.length === 0;
@@ -67,48 +119,82 @@ export function SurveyForm({ survey, lang, intakeOpen }: Props) {
     setIndex(Math.max(0, Math.min(steps.length - 1, nextIndex)));
   }
 
-  async function record(question: SurveyQuestion) {
-    const active = recorderRef.current;
-    if (active && active.state !== "inactive") {
-      active.stop();
+  function clearRecording(key: string) {
+    setRecordings((current) => {
+      const existing = current[key];
+      if (existing) URL.revokeObjectURL(existing.url);
+      const next = { ...current };
+      delete next[key];
+      return next;
+    });
+  }
+
+  async function startRecording(question: SurveyQuestion) {
+    setFileNote("");
+    if (typeof MediaRecorder === "undefined" || !navigator.mediaDevices?.getUserMedia) {
+      setFileNote(chromeText("unsupported", lang));
       return;
     }
-    if (!navigator.mediaDevices?.getUserMedia) {
-      setFileNote(chromeText("denied", lang));
+    if (recordingKey) {
+      stopRecording();
       return;
     }
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      const recorder = new MediaRecorder(stream);
-      recorder.onstop = () => {
-        stream.getTracks().forEach((track) => track.stop());
-        recorderRef.current = null;
-        setRecording(false);
-        setFileNote(`${chromeText("saved", lang)} ${chromeText("fileNotStored", lang)}`);
-      };
-      recorder.start();
-      recorderRef.current = recorder;
-      setRecording(true);
-      const Speech = (window as unknown as { SpeechRecognition?: new () => SpeechSession; webkitSpeechRecognition?: new () => SpeechSession }).SpeechRecognition
-        || (window as unknown as { webkitSpeechRecognition?: new () => SpeechSession }).webkitSpeechRecognition;
-      if (Speech) {
-        const recognition = new Speech();
-        recognition.continuous = true;
-        recognition.lang = lang === "es" ? "es-ES" : lang === "zh" ? "zh-CN" : "en-US";
-        recognition.onresult = (event) => {
-          const transcript = Array.from(event.results || [])
-            .filter((result) => result.isFinal)
-            .map((result) => result[0]?.transcript || "")
-            .join(" ")
-            .trim();
-          if (transcript) update(question.key, `${value(question)} ${transcript}`.trim());
-        };
-        recognition.start();
-        recorder.addEventListener("stop", () => recognition.stop(), { once: true });
+      streamRef.current = stream;
+      const mimeType = pickRecorderMime();
+      const options: MediaRecorderOptions = { audioBitsPerSecond: 24_000 };
+      if (mimeType) options.mimeType = mimeType;
+      let recorder: MediaRecorder;
+      try {
+        recorder = new MediaRecorder(stream, options);
+      } catch {
+        recorder = new MediaRecorder(stream);
       }
+      chunksRef.current = [];
+      recorder.ondataavailable = (event) => {
+        if (event.data.size > 0) chunksRef.current.push(event.data);
+      };
+      recorder.onstop = () => {
+        const type = recorder.mimeType || mimeType || "audio/webm";
+        const blob = new Blob(chunksRef.current, { type });
+        stream.getTracks().forEach((track) => track.stop());
+        streamRef.current = null;
+        recorderRef.current = null;
+        stopTimer();
+        setRecordingKey(null);
+        setElapsedMs(0);
+        if (!blob.size) return;
+        const url = URL.createObjectURL(blob);
+        setRecordings((current) => {
+          const previous = current[question.key];
+          if (previous) URL.revokeObjectURL(previous.url);
+          return { ...current, [question.key]: { blob, url, contentType: type } };
+        });
+        setFileNote(chromeText("saved", lang));
+      };
+      recorder.start(1000);
+      recorderRef.current = recorder;
+      setRecordingKey(question.key);
+      startedAtRef.current = Date.now();
+      setElapsedMs(0);
+      timerRef.current = window.setInterval(() => {
+        const elapsed = Date.now() - startedAtRef.current;
+        setElapsedMs(elapsed);
+        if (elapsed >= MAX_RECORD_MS) {
+          setFileNote(chromeText("tooLong", lang));
+          stopRecording();
+        }
+      }, 250);
     } catch {
       setFileNote(chromeText("denied", lang));
     }
+  }
+
+  function stopRecording() {
+    const recorder = recorderRef.current;
+    if (!recorder) return;
+    if (recorder.state !== "inactive") recorder.stop();
   }
 
   function onFile(question: SurveyQuestion, file: File | undefined) {
@@ -121,47 +207,75 @@ export function SurveyForm({ survey, lang, intakeOpen }: Props) {
       setFileNote(chromeText("fileTooLarge", lang));
       return;
     }
-    setFileNote(`${file.name}. ${chromeText("fileNotStored", lang)}`);
+    setCreativeFiles((current) => ({ ...current, [question.key]: file }));
+    setFileNote(file.name);
   }
 
   async function submit() {
-    if (!intakeOpen) return;
     setConfirming(false);
     setStatus("form");
     setServerError("");
+    setSending(true);
+
     const website = (document.getElementById(`${formId}-website`) as HTMLInputElement | null)?.value || "";
-    const response = await fetch("/api/stories/submit", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        answers,
-        files: [],
-        website,
-        startedAt,
-        language: lang,
-        idempotencyKey,
-      }),
-    });
-    const body = (await response.json().catch(() => ({}))) as { error?: string; notifyError?: boolean; retry?: boolean };
-    if (response.ok) {
-      setStatus(body.notifyError ? "saved-without-email" : "success");
+    const files: SurveyFile[] = [];
+    try {
+      for (const [key, recording] of Object.entries(recordings)) {
+        const ext = recording.contentType.includes("mp4") || recording.contentType.includes("aac") ? "m4a" : recording.contentType.includes("ogg") ? "ogg" : "webm";
+        files.push(await fileToPayload(`${key}__audio`, recording.blob, `audio-${key}.${ext}`, recording.contentType));
+      }
+      for (const [key, file] of Object.entries(creativeFiles)) {
+        files.push(await fileToPayload(key, file, file.name, file.type || "application/octet-stream"));
+      }
+    } catch {
+      setSending(false);
+      setServerError(chromeText("fileTooLarge", lang));
+      setStatus("error");
       return;
     }
-    setServerError(body.error || chromeText("requiredHint", lang));
-    setStatus("error");
+
+    const total = files.reduce((sum, file) => sum + file.byteLength, 0);
+    if (total > MAX_ATTACHMENT_BYTES) {
+      setSending(false);
+      setServerError(chromeText("attachmentsTooLarge", lang));
+      setStatus("error");
+      return;
+    }
+
+    try {
+      const response = await fetch("/api/stories/submit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          answers,
+          files,
+          website,
+          startedAt,
+          language: lang,
+          idempotencyKey,
+        }),
+      });
+      const body = (await response.json().catch(() => ({}))) as { error?: string };
+      if (response.ok) {
+        setStatus("success");
+        setSending(false);
+        return;
+      }
+      setServerError(body.error || chromeText("emailFailed", lang));
+      setStatus("error");
+    } catch {
+      setServerError(chromeText("emailFailed", lang));
+      setStatus("error");
+    }
+    setSending(false);
   }
 
-  if (status === "success" || status === "saved-without-email") {
+  if (status === "success") {
     return (
       <div className="formSuccess" role="status">
         <h3>{surveyText(survey.thankYouTitle, lang) || chromeText("thankYou", lang)}</h3>
-        <p>
-          {status === "saved-without-email"
-            ? chromeText("emailFailed", lang)
-            : surveyText(survey.thankYouBody, lang) || chromeText("received", lang)}
-        </p>
+        <p>{surveyText(survey.thankYouBody, lang) || chromeText("received", lang)}</p>
         <p>{surveyText(survey.thankYouNote, lang) || chromeText("reviewed", lang)}</p>
-        {fileNote ? <p>{chromeText("fileNotStored", lang)}</p> : null}
       </div>
     );
   }
@@ -183,7 +297,11 @@ export function SurveyForm({ survey, lang, intakeOpen }: Props) {
           {chromeText("requiredHint", lang)}
         </p>
       ) : null}
-      {status === "error" ? <p className="surveyHint" role="alert">{serverError}</p> : null}
+      {status === "error" ? (
+        <p className="surveyHint" role="alert">
+          {serverError}
+        </p>
+      ) : null}
       <div className="visuallyHidden" aria-hidden="true">
         <label htmlFor={`${formId}-website`}>Website</label>
         <input id={`${formId}-website`} name="website" tabIndex={-1} autoComplete="off" />
@@ -201,20 +319,28 @@ export function SurveyForm({ survey, lang, intakeOpen }: Props) {
             basic={basic}
             onChange={update}
             onFile={onFile}
-            onRecord={record}
-            recording={recording}
+            recording={recordingKey === question.key}
+            elapsedMs={recordingKey === question.key ? elapsedMs : 0}
+            saved={recordings[question.key]}
+            onRecord={() => (recordingKey === question.key ? stopRecording() : startRecording(question))}
+            onDeleteRecording={() => clearRecording(question.key)}
           />
         ))}
       </div>
-      {fileNote ? <p className="surveyFileNote" role="status">{fileNote}</p> : null}
+      {fileNote ? (
+        <p className="surveyFileNote" role="status">
+          {fileNote}
+        </p>
+      ) : null}
       {last ? <p className="surveySubmitNote">{surveyText(survey.submitNote, lang)}</p> : null}
-      {!intakeOpen && last ? <p className="surveySubmitNote" role="status">{chromeText("paused", lang)}</p> : null}
       <div className="surveyActions">
         {index > 0 ? (
           <button type="button" className="surveyBack" onClick={() => go(index - 1, false)}>
             {chromeText("back", lang)}
           </button>
-        ) : <span />}
+        ) : (
+          <span />
+        )}
         {!last && !required ? (
           <button type="button" className="surveySkip" onClick={() => go(index + 1, true)}>
             {chromeText("skip", lang)}
@@ -225,9 +351,9 @@ export function SurveyForm({ survey, lang, intakeOpen }: Props) {
             {chromeText("next", lang)}
           </button>
         ) : null}
-        {last && intakeOpen ? (
-          <button type="button" className="surveyNext" onClick={() => setConfirming(true)}>
-            {chromeText("submit", lang)}
+        {last ? (
+          <button type="button" className="surveyNext" disabled={sending} onClick={() => setConfirming(true)}>
+            {sending ? chromeText("sending", lang) : chromeText("submit", lang)}
           </button>
         ) : null}
       </div>
@@ -236,11 +362,11 @@ export function SurveyForm({ survey, lang, intakeOpen }: Props) {
           <h3 id={`${formId}-confirm`}>{surveyText(survey.confirmationTitle, lang)}</h3>
           <p>{surveyText(survey.confirmationBody, lang)}</p>
           <div className="surveyActions">
-            <button type="button" className="surveySkip" onClick={() => setConfirming(false)}>
+            <button type="button" className="surveySkip" disabled={sending} onClick={() => setConfirming(false)}>
               {chromeText("cancel", lang)}
             </button>
-            <button type="button" className="surveyNext" onClick={submit}>
-              {chromeText("confirm", lang)}
+            <button type="button" className="surveyNext" disabled={sending} onClick={submit}>
+              {sending ? chromeText("sending", lang) : chromeText("confirm", lang)}
             </button>
           </div>
         </div>
@@ -264,8 +390,11 @@ function QuestionField({
   basic,
   onChange,
   onFile,
-  onRecord,
   recording,
+  elapsedMs,
+  saved,
+  onRecord,
+  onDeleteRecording,
 }: {
   formId: string;
   question: SurveyQuestion;
@@ -275,8 +404,11 @@ function QuestionField({
   basic: boolean;
   onChange: (key: string, value: string) => void;
   onFile: (question: SurveyQuestion, file: File | undefined) => void;
-  onRecord: (question: SurveyQuestion) => void;
   recording: boolean;
+  elapsedMs: number;
+  saved?: Recording;
+  onRecord: () => void;
+  onDeleteRecording: () => void;
 }) {
   const id = `${formId}-${question.key}`;
   const label = surveyText(question.label, lang);
@@ -354,12 +486,28 @@ function QuestionField({
         />
       ) : null}
       {allowsAudio(question) ? (
-        <>
+        <div className="surveyRecorder">
           <p className="surveyOr">{chromeText("or", lang)}</p>
-          <button type="button" className={`surveyRecord${recording ? " isRecording" : ""}`} onClick={() => onRecord(question)}>
-            {recording ? chromeText("stopRecord", lang) : chromeText("record", lang)}
+          <button type="button" className={`surveyRecord${recording ? " isRecording" : ""}`} onClick={onRecord}>
+            {recording ? (
+              <>
+                <span className="surveyRecordDot" aria-hidden="true" />
+                {chromeText("stopRecord", lang)} · {formatClock(elapsedMs)}
+              </>
+            ) : (
+              chromeText(saved ? "reRecord" : "record", lang)
+            )}
           </button>
-        </>
+          {recording ? <p className="surveyRecordingStatus">{chromeText("listening", lang)}</p> : null}
+          {saved ? (
+            <div className="surveyAudioPreview">
+              <audio controls src={saved.url} preload="metadata" />
+              <button type="button" className="surveyDeleteAudio" onClick={onDeleteRecording}>
+                {chromeText("deleteRecording", lang)}
+              </button>
+            </div>
+          ) : null}
+        </div>
       ) : null}
     </div>
   );

@@ -87,14 +87,6 @@ export const structure: StructureResolver = (S) =>
             "survey",
             "Survey — questions and confirmation copy on /share-your-story.",
           ),
-          documentList(
-            S,
-            "storySubmissions",
-            "Submissions",
-            "storySubmission",
-            "Submissions — private intake drafts from the public form. Never publish these.",
-            [{ field: "submittedAt", direction: "desc" }],
-          ),
         ],
       ),
 
