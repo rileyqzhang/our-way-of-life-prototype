@@ -10,6 +10,22 @@ export const story = defineType({
   fields: [
     defineField({ name: "participantCode", title: "Participant code", type: "string", validation: (rule) => rule.required() }),
     defineField({
+      name: "originalLanguage",
+      title: "Original language",
+      description: "The language the participant originally spoke or wrote. Auto-translation fills the other two languages after Publish.",
+      type: "string",
+      options: {
+        list: [
+          { title: "English", value: "en" },
+          { title: "Español", value: "es" },
+          { title: "中文", value: "zh" },
+        ],
+        layout: "radio",
+      },
+      initialValue: "en",
+      validation: (rule) => rule.required(),
+    }),
+    defineField({
       name: "community",
       title: "Collection",
       description: "Assign this story to a collection. Create new collections under Collections. Leave this empty when membership has not been verified. Publish the collection before publishing a story that points to it.",

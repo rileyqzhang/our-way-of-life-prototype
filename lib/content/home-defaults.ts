@@ -140,7 +140,7 @@ export const homeDefaults: HomeContent = {
       "las personas mayores afroamericanas, latinas y chinas.",
       "非裔美国人、拉丁裔和华裔长者",
     ),
-    t("", "de compromiso y contribución a lo largo de la vida.", "毕生的付出与奉献。"),
+    t("", "", "毕生的付出与奉献。"),
     "def",
   ),
   exploreLabel: t("Explore Stories", "Explorar historias", "探索故事"),

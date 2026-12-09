@@ -1,6 +1,6 @@
 import { defineArrayMember, defineField, defineType } from "sanity";
 import { StoryImageAltInput } from "../inputs/StoryImageAltInput";
-import { portableTextBlock } from "./locale";
+import { portableTextBlock, translationMetaField } from "./locale";
 
 const languages = [
   { name: "en", title: "English" },
@@ -40,12 +40,15 @@ export const storySectionText = defineType({
   name: "storySectionText",
   title: "Section text with photos",
   type: "object",
-  fields: languages.map((language) =>
-    defineField({
-      name: language.name,
-      title: language.title,
-      type: "array",
-      of: [portableTextBlock(), storyImage],
-    }),
-  ),
+  fields: [
+    ...languages.map((language) =>
+      defineField({
+        name: language.name,
+        title: language.title,
+        type: "array",
+        of: [portableTextBlock(), storyImage],
+      }),
+    ),
+    translationMetaField(),
+  ],
 });
