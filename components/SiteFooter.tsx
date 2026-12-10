@@ -3,22 +3,16 @@ import Link from "next/link";
 import { ui } from "@/lib/content/copy";
 import { localizeHref, type Locale } from "@/lib/i18n";
 
-export function SiteFooter({ lang, accessibilityUrl }: { lang: Locale; accessibilityUrl?: string }) {
+export function SiteFooter({ lang }: { lang: Locale }) {
   const copy = ui[lang];
 
   return (
     <footer className="archiveFooter notranslate" translate="no">
       <div className="archiveFooterInner">
+        <p className="archiveFooterCopy">{copy.story.rights}</p>
         <Link className="archiveLogo" href={localizeHref(lang, "/")}>
           <Image src="/images/logo.png" alt={copy.siteName} width={64} height={64} />
         </Link>
-        <p className="archiveFooterCopy">{copy.story.rights}</p>
-        <nav className="archiveFooterNav" aria-label={copy.footerNav}>
-          <Link href={localizeHref(lang, "/")}>{copy.nav.home}</Link>
-          <Link href={localizeHref(lang, "/stories")}>{copy.nav.stories}</Link>
-          <Link href={localizeHref(lang, "/research")}>{copy.nav.research}</Link>
-          {accessibilityUrl ? <a href={accessibilityUrl}>{copy.footer.accessibility}</a> : null}
-        </nav>
       </div>
     </footer>
   );

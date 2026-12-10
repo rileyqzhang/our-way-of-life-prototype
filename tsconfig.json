@@ -39,6 +39,8 @@
     "node_modules",
     "scripts",
     "scripts/**",
+    "**/*.test.ts",
+    "**/*.test.tsx",
     "_prototype",
     "_prototype/**"
   ]

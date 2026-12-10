@@ -29,7 +29,15 @@ import type {
   TranslationMeta,
 } from "@/lib/translate/types";
 
-function encodeForProvider(plan: FieldPlan): { key: string; kind: "string" | "text" | "tagged"; text: string; passthrough?: Record<string, unknown>; tagCounts: Record<string, number> } {
+type EncodedField = {
+  key: string;
+  kind: "string" | "text" | "tagged";
+  text: string;
+  passthrough?: Record<string, unknown>;
+  tagCounts: Record<string, number>;
+};
+
+function encodeForProvider(plan: FieldPlan): EncodedField {
   const key = `${plan.path}::${plan.targetLang}`;
   if (plan.kind === "string" || plan.kind === "text") {
     const text = typeof plan.sourceValue === "string" ? plan.sourceValue : "";
@@ -42,7 +50,7 @@ function encodeForProvider(plan: FieldPlan): { key: string; kind: "string" | "te
 function decodeFromProvider(
   plan: FieldPlan,
   translated: string,
-  encoded: { passthrough?: Record<string, unknown>; tagCounts: Record<string, number> },
+  encoded: EncodedField,
 ): { ok: true; value: unknown } | { ok: false; error: string } {
   if (plan.kind === "string" || plan.kind === "text") {
     if (/<(?:p|strong|em|a|mark|storyImage)\b/i.test(translated)) {
@@ -50,7 +58,7 @@ function decodeFromProvider(
     }
     return { ok: true, value: translated };
   }
-  const sourceParas = countOpeningTags(encoded.text || "", "p");
+  const sourceParas = countOpeningTags(encoded.text, "p");
   const outParas = countOpeningTags(translated, "p");
   if (sourceParas !== outParas) {
     return { ok: false, error: `Paragraph count mismatch: expected ${sourceParas}, got ${outParas}` };

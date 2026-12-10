@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { ProtectLiteral } from "@/components/story/ProtectLiteral";
+import { PageBackRow } from "@/components/PageBackLink";
 import { StoryBackLink } from "@/components/story/StoryBackLink";
 import { StoryFade } from "@/components/story/StoryFade";
 import { StoryHeroHeadline } from "@/components/story/StoryHeroHeadline";
@@ -90,12 +91,12 @@ export default async function StoryPage({ params }: { params: Promise<{ lang: st
 
   return (
     <article className="storyPage">
-      <div className="storyReturn notranslate" translate="no">
+      <PageBackRow className="storyReturn">
         <StoryBackLink
           fallback={{ href: localizeHref(lang, "/stories"), label: copy.story.backParticipants }}
           collection={backToCollection}
         />
-      </div>
+      </PageBackRow>
       <section
         className={["storyHero", "notranslate", photoSrc ? "" : "isFallback", headline.text ? "" : "isQuiet"].filter(Boolean).join(" ")}
         translate="no"

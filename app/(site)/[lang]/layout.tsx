@@ -7,7 +7,6 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { ArchiveTransitionDirection } from "@/components/stories/ArchiveTransitionDirection";
 import { ui } from "@/lib/content/copy";
-import { getSiteSettings } from "@/lib/content/get-content";
 import { getHome } from "@/lib/content/home";
 import { pick } from "@/lib/content/text";
 import { locales } from "@/lib/i18n";
@@ -82,7 +81,7 @@ export default async function SiteLayout({
   params,
 }: Readonly<{ children: React.ReactNode; params: Promise<{ lang: string }> }>) {
   const lang = await readLang(params);
-  const [settings, home] = await Promise.all([getSiteSettings(), getHome()]);
+  const home = await getHome();
   const draft = await draftMode();
   const access = home.accessibility;
   const accessCopy = {
@@ -121,7 +120,7 @@ export default async function SiteLayout({
         <AccessibilityBar copy={accessCopy} lang={lang} />
         <SiteHeader lang={lang} />
         <main id="main" tabIndex={-1}>{children}</main>
-        <SiteFooter lang={lang} accessibilityUrl={settings.accessibilityUrl} />
+        <SiteFooter lang={lang} />
         <ArchiveTransitionDirection />
         {draft.isEnabled ? <VisualEditing /> : null}
       </body>

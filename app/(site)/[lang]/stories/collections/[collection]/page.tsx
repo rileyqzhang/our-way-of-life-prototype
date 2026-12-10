@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { PageBackRow } from "@/components/PageBackLink";
 import { ArchiveBookTransition } from "@/components/stories/ArchiveBookTransition";
 import { ArchiveVolumeBook } from "@/components/stories/ArchiveVolume";
 import { ParticipantCard } from "@/components/stories/ParticipantCard";
@@ -52,11 +53,11 @@ export default async function StoryCollectionPage({
 
   return (
     <div className="collectionPage" style={collectionColorStyle()}>
-      <div className="collectionPageInner collectionBackRow">
-        <ArchiveTransitionLink className="collectionBack" direction="back" href={localizeHref(lang, "/stories#archive-shelf")}>
+      <PageBackRow className="collectionBackRow">
+        <ArchiveTransitionLink className="pageBack collectionBack" direction="back" href={localizeHref(lang, "/stories#archive-shelf")}>
           <span aria-hidden="true">←</span> {pick(wording.backLabel, lang)}
         </ArchiveTransitionLink>
-      </div>
+      </PageBackRow>
 
       <header className="collectionPageInner collectionPageHeader">
         <div className="collectionVolumeHeader">

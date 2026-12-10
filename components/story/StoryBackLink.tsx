@@ -1,8 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense } from "react";
+import { PageBackLink } from "@/components/PageBackLink";
 
 type Target = { href: string; label: string };
 
@@ -14,12 +14,12 @@ function BackLinkBody({ fallback, collection }: { fallback: Target; collection?:
 
 function BackLinkAnchor({ target }: { target: Target }) {
   return (
-    <Link href={target.href}>
+    <PageBackLink href={target.href}>
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
         <path d="M19 12H5M12 5l-7 7 7 7" />
       </svg>
       {target.label}
-    </Link>
+    </PageBackLink>
   );
 }
 

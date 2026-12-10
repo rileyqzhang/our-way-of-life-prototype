@@ -1,7 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { SectionSubNav } from "@/components/SectionSubNav";
 import { localizeHref, type Locale } from "@/lib/i18n";
 
 const tabs = [
@@ -22,18 +22,19 @@ export function ResearchNav({
   const pathname = usePathname();
 
   return (
-    <nav className="researchNav" aria-label={label || "Research"}>
-      <div className="researchNavBar" role="list">
-        {tabs.map((tab) => {
-          const href = localizeHref(lang, tab.path);
-          const current = tab.path === "/research" ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
-          return (
-            <Link key={tab.id} href={href} aria-current={current ? "page" : undefined} role="listitem">
-              {labels[tab.id]}
-            </Link>
-          );
-        })}
-      </div>
-    </nav>
+    <SectionSubNav
+      label={label || "Research"}
+      theme="paper"
+      items={tabs.map((tab) => {
+        const href = localizeHref(lang, tab.path);
+        const current = tab.path === "/research" ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
+        return {
+          id: tab.id,
+          href,
+          label: labels[tab.id],
+          current,
+        };
+      })}
+    />
   );
 }

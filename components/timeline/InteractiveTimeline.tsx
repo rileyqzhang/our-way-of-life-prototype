@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { SectionSubNav } from "@/components/SectionSubNav";
 import { LinearTimeline } from "@/components/timeline/LinearTimeline";
 import { SpiralCard } from "@/components/timeline/SpiralCard";
 import { VortexCanvas, type VortexPoint } from "@/components/timeline/VortexCanvas";
@@ -142,14 +143,24 @@ export function InteractiveTimeline({
 
   return (
     <div className={view === "vortex" ? "timelineShell isVortex" : "timelineShell"}>
-      <div className="timelineViewTabs" role="tablist" aria-label={copy.viewLabel}>
-        <button type="button" role="tab" aria-selected={view === "vortex"} onClick={() => setView("vortex")}>
-          {copy.vortex}
-        </button>
-        <button type="button" role="tab" aria-selected={view === "linear"} onClick={() => setView("linear")}>
-          {copy.linear}
-        </button>
-      </div>
+      <SectionSubNav
+        label={copy.viewLabel}
+        theme="brown"
+        items={[
+          {
+            id: "vortex",
+            label: copy.vortex,
+            current: view === "vortex",
+            onSelect: () => setView("vortex"),
+          },
+          {
+            id: "linear",
+            label: copy.linear,
+            current: view === "linear",
+            onSelect: () => setView("linear"),
+          },
+        ]}
+      />
       {view === "linear" ? (
         <LinearTimeline events={events} lang={lang} stories={stories} />
       ) : (
