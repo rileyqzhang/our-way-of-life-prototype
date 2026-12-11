@@ -1,5 +1,11 @@
 import { isLocale, locales, type Locale } from "@/lib/i18n";
-import type { LocalizedText } from "@/lib/timeline/types";
+
+/** Accepts LocalizedText and looser Sanity/story locale maps (optional/null slots). */
+export type LocaleStringMap = {
+  en?: string | null;
+  es?: string | null;
+  zh?: string | null;
+} | null | undefined;
 
 /** Prefer page lang, then story original, then English, then any filled locale. */
 export function localePreference(lang: Locale, original?: Locale | string | null): Locale[] {
@@ -15,7 +21,7 @@ export function localePreference(lang: Locale, original?: Locale | string | null
   return order;
 }
 
-export function pick(value: LocalizedText | undefined, lang: Locale, original?: Locale | string | null) {
+export function pick(value: LocaleStringMap, lang: Locale, original?: Locale | string | null) {
   if (!value) return "";
   for (const locale of localePreference(lang, original)) {
     const text = value[locale]?.trim();
@@ -38,7 +44,7 @@ export function pickRich<T>(
 }
 
 export function resolvePlain(
-  value: LocalizedText | undefined,
+  value: LocaleStringMap,
   lang: Locale,
   original?: Locale | string | null,
 ): { text: string; lang: Locale } {
@@ -52,7 +58,7 @@ export function resolvePlain(
 
 const CLOSERS: Record<string, string> = { "“": "”", "«": "»", '"': '"' };
 
-export function openingQuotation(value: LocalizedText | undefined, lang: Locale, original?: Locale | string | null) {
+export function openingQuotation(value: LocaleStringMap, lang: Locale, original?: Locale | string | null) {
   const first = pick(value, lang, original)
     .split(/\n\s*\n/)
     .map((paragraph) => paragraph.trim())

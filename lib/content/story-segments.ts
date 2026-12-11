@@ -50,12 +50,12 @@ export type StoryStageView = {
 };
 
 export function localizedPlain(value: StoryText, lang: Locale, original?: Locale | string | null) {
-  return resolvePlain(value || undefined, lang, original).text;
+  return resolvePlain(value, lang, original).text;
 }
 
 /** Resolve plain story text with lang → originalLanguage → en → any. */
 export function browseText(value: StoryText, lang: Locale, original?: Locale | string | null) {
-  return resolvePlain(value || undefined, lang, original);
+  return resolvePlain(value, lang, original);
 }
 
 export function blockText(blocks: StoryBlock[] | null | undefined) {
