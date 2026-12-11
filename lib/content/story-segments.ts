@@ -1,5 +1,6 @@
 import { lifeStages, lifeStageTitle, type LifeStage } from "@/cms/schemaTypes/lifeStage";
 import { formatSegmentTitle, segmentTimelineTitle } from "@/lib/content/segment-title";
+import { localePreference, resolvePlain } from "@/lib/content/text";
 import type { Locale } from "@/lib/i18n";
 
 export type StoryText = { en?: string | null; es?: string | null; zh?: string | null } | null | undefined;
@@ -48,34 +49,13 @@ export type StoryStageView = {
   segments: StorySegmentView[];
 };
 
-export function storyContentLocale(
-  story: {
-    overview?: StoryBlocks;
-    segments?: StorySegmentSource[] | null;
-    headline?: StoryText;
-  },
-  lang: Locale,
-): Locale {
-  const segmentScore = (locale: Locale) => (story.segments || []).reduce((sum, segment) => sum + blockText(segment.body?.[locale]), 0);
-  // Browse fields are translated separately. Story text always stays in its original language.
-  const score = (locale: Locale) => segmentScore(locale) + blockText(story.overview?.[locale]);
-  const [original] = (["en", "es", "zh"] as const).filter((locale) => score(locale) > 0).sort((a, b) => score(b) - score(a));
-  return original || lang;
+export function localizedPlain(value: StoryText, lang: Locale, original?: Locale | string | null) {
+  return resolvePlain(value || undefined, lang, original).text;
 }
 
-export function localizedPlain(value: StoryText, lang: Locale) {
-  const preferred = value?.[lang]?.trim();
-  if (preferred) return preferred;
-  if (lang === "en") return "";
-  return value?.en?.trim() || "";
-}
-
-export function browseText(value: StoryText, lang: Locale, original: Locale) {
-  const preferred = value?.[lang]?.trim();
-  if (preferred) return { text: preferred, lang };
-  const fallback = original === lang ? "" : value?.[original]?.trim();
-  if (fallback) return { text: fallback, lang: original };
-  return { text: localizedPlain(value, lang), lang: "en" as Locale };
+/** Resolve plain story text with lang → originalLanguage → en → any. */
+export function browseText(value: StoryText, lang: Locale, original?: Locale | string | null) {
+  return resolvePlain(value || undefined, lang, original);
 }
 
 export function blockText(blocks: StoryBlock[] | null | undefined) {
@@ -85,12 +65,20 @@ export function blockText(blocks: StoryBlock[] | null | undefined) {
   );
 }
 
-export function localizedBlocks(value: StoryBlocks, lang: Locale) {
-  const preferred = value?.[lang] || [];
-  if (blockText(preferred) > 0) return preferred;
-  if (lang === "en") return [];
-  const english = value?.en || [];
-  return blockText(english) > 0 ? english : [];
+export function resolveLocalizedBlocks(
+  value: StoryBlocks,
+  lang: Locale,
+  original?: Locale | string | null,
+): { blocks: StoryBlock[]; lang: Locale } {
+  for (const locale of localePreference(lang, original)) {
+    const preferred = value?.[locale] || [];
+    if (blockText(preferred) > 0) return { blocks: preferred, lang: locale };
+  }
+  return { blocks: [], lang };
+}
+
+export function localizedBlocks(value: StoryBlocks, lang: Locale, original?: Locale | string | null) {
+  return resolveLocalizedBlocks(value, lang, original).blocks;
 }
 
 export function portablePlain(blocks: StoryBlock[] | null | undefined) {
@@ -116,10 +104,14 @@ function stageOf(value: string | null | undefined): LifeStage | null {
   return lifeStages.some((stage) => stage.value === value) ? (value as LifeStage) : null;
 }
 
+/**
+ * Group segments for the story page.
+ * Content fields follow URL lang with originalLanguage fallback; stage chrome labels stay in `lang`.
+ */
 export function groupStorySegments(
   segments: StorySegmentSource[] | null | undefined,
-  bodyLang: Locale,
-  titleLang: Locale = bodyLang,
+  lang: Locale,
+  original?: Locale | string | null,
 ): StoryStageView[] {
   const grouped = new Map<LifeStage, StorySegmentView[]>();
   for (const stage of lifeStages) grouped.set(stage.value, []);
@@ -129,15 +121,13 @@ export function groupStorySegments(
     const stage = stageOf(segment.lifeStage);
     if (!stage) return;
     const key = segment._key?.trim() || `segment-${index + 1}`;
-    const title = browseText(segment.quote, titleLang, bodyLang);
+    const title = browseText(segment.quote, lang, original);
     const quote = title.text;
     const englishQuote = segment.quote?.en?.trim() || quote;
-    // Prefer a short title in the page language; otherwise shorten the title that is already shown.
-    const shortTitle =
-      segment.shortTitle?.[titleLang]?.trim() ||
-      (title.lang === titleLang && titleLang !== bodyLang ? "" : localizedPlain(segment.shortTitle, bodyLang));
-    const body = localizedBlocks(segment.body, bodyLang);
-    if (!quote && !shortTitle && blockText(body) === 0) return;
+    const short = browseText(segment.shortTitle, lang, original);
+    const shortTitle = short.text;
+    const bodyResolved = resolveLocalizedBlocks(segment.body, lang, original);
+    if (!quote && !shortTitle && blockText(bodyResolved.blocks) === 0) return;
     let id = segmentAnchorId(englishQuote, key);
     if (used.has(id)) id = `${id}-${key}`;
     used.add(id);
@@ -148,15 +138,9 @@ export function groupStorySegments(
       titleLang: title.lang,
       isQuote: segment.isQuote === true,
       timelineTitle: segmentTimelineTitle(shortTitle, quote),
-      timelineLang: !shortTitle
-        ? title.lang
-        : segment.shortTitle?.[titleLang]?.trim()
-          ? titleLang
-          : segment.shortTitle?.[bodyLang]?.trim()
-            ? bodyLang
-            : "en",
-      body,
-      bodyLang,
+      timelineLang: shortTitle ? short.lang : title.lang,
+      body: bodyResolved.blocks,
+      bodyLang: bodyResolved.lang,
     });
   });
 
@@ -164,7 +148,7 @@ export function groupStorySegments(
     const items = grouped.get(stage.value) || [];
     return {
       id: stage.value,
-      title: lifeStageTitle(stage.value, titleLang) || stage.title,
+      title: lifeStageTitle(stage.value, lang) || stage.title,
       empty: items.length === 0,
       segments: items,
     };

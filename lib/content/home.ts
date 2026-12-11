@@ -59,13 +59,19 @@ function mapHome(doc: SanityDoc | null): HomeContent {
       guideButton: access("guideButton"),
       guideTitle: access("guideTitle"),
       guideIntro: access("guideIntro"),
-      guideItems: list(a.guideItems, d.accessibility.guideItems, (item, index) =>
-        locale(item, d.accessibility.guideItems[index] || empty),
-      ),
-      guideLinks: list(a.guideLinks, d.accessibility.guideLinks, (item, index) => ({
-        label: locale(item.label, d.accessibility.guideLinks[index]?.label || empty),
-        url: typeof item.url === "string" ? item.url : d.accessibility.guideLinks[index]?.url || "",
-      })).filter((item) => item.url),
+      guideCards: (() => {
+        const mapped = list(a.guideCards, d.accessibility.guideCards, (item, index) => {
+          const fallback = d.accessibility.guideCards[index];
+          return {
+            title: locale(item?.title, fallback?.title || empty),
+            body: locale(item?.body, fallback?.body || empty),
+            linkLabel: locale(item?.linkLabel, fallback?.linkLabel || empty),
+            url: typeof item?.url === "string" && item.url ? item.url : fallback?.url || "",
+          };
+        }).filter((item) => item.url);
+        return mapped.length ? mapped : d.accessibility.guideCards;
+      })(),
+      guideLinkNote: access("guideLinkNote"),
       guideClose: access("guideClose"),
     },
     heroEyebrow: field("heroEyebrow"),

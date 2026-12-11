@@ -30,6 +30,12 @@ export function middleware(request: NextRequest) {
     return finish(NextResponse.redirect(url, 301), request);
   }
 
+  if (/^\/(en|es|zh)\/accessibility\/?$/.test(pathname)) {
+    const url = request.nextUrl.clone();
+    url.pathname = `/${segment}`;
+    return finish(NextResponse.redirect(url, 301), request);
+  }
+
   return finish(NextResponse.next(), request);
 }
 

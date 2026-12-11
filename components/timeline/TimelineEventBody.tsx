@@ -11,6 +11,7 @@ import {
   formatQuote,
   resolveTimelineHref,
   storyPath,
+  storyRefFor,
   titleWithoutRepeatedYear,
   type StoryRef,
 } from "@/lib/timeline/card-content";
@@ -268,8 +269,9 @@ export function TimelineEventBody({
         <SourceLink key={`source-${index}`} lang={lang} source={source} stories={stories} />
       ))}
       {people.map((participant, index) => {
-        const quote = participant.quote ? pick(participant.quote, lang) : "";
-        const narrative = participant.narrative ? pick(participant.narrative, lang) : "";
+        const original = storyRefFor(stories, participant.code)?.originalLanguage;
+        const quote = participant.quote ? pick(participant.quote, lang, original) : "";
+        const narrative = participant.narrative ? pick(participant.narrative, lang, original) : "";
         return (
           <Fragment key={`participant-${participant.code}-${index}`}>
             <ParticipantHeading lang={lang} participant={participant} stories={stories} />

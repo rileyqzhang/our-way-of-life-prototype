@@ -48,6 +48,7 @@ export type StoryArticleBlock = {
 export type ArchiveStory = {
   slug: string;
   participantCode: string;
+  originalLanguage?: string;
   title: LocalizedText;
   overview?: LocalizedText;
   location?: LocalizedText;

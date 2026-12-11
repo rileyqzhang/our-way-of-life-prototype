@@ -158,27 +158,24 @@ export const homePage = defineType({
         defineField({ name: "textSize", title: "Text size label", type: "localeString" }),
         defineField({ name: "decreaseText", title: "A− button, spoken name", type: "localeString" }),
         defineField({ name: "increaseText", title: "A+ button, spoken name", type: "localeString" }),
-        defineField({ name: "highContrast", title: "High contrast button", type: "localeString" }),
+        defineField({ name: "highContrast", title: "Darken Screen button", type: "localeString" }),
         defineField({ name: "guideButton", title: "Guide button", type: "localeString" }),
         defineField({ name: "guideTitle", title: "Guide title", type: "localeString" }),
         defineField({ name: "guideIntro", title: "Guide introduction", type: "localeText" }),
         defineField({
-          name: "guideItems",
-          title: "Guide tips",
-          type: "array",
-          of: [defineArrayMember({ type: "localeText" })],
-        }),
-        defineField({
-          name: "guideLinks",
-          title: "Guide links",
+          name: "guideCards",
+          title: "Guide cards",
+          description: "Two help cards in the reading guide dialog (NVDA, keyboard, etc.).",
           type: "array",
           of: [
             defineArrayMember({
-              name: "guideLink",
-              title: "Link",
+              name: "guideCard",
+              title: "Card",
               type: "object",
               fields: [
-                defineField({ name: "label", title: "Label", type: "localeString" }),
+                defineField({ name: "title", title: "Title", type: "localeString" }),
+                defineField({ name: "body", title: "Body", type: "localeText" }),
+                defineField({ name: "linkLabel", title: "Link label", type: "localeString" }),
                 defineField({
                   name: "url",
                   title: "URL",
@@ -187,14 +184,15 @@ export const homePage = defineType({
                 }),
               ],
               preview: {
-                select: { en: "label.en", es: "label.es", zh: "label.zh", url: "url" },
+                select: { en: "title.en", es: "title.es", zh: "title.zh", url: "url" },
                 prepare({ en, es, zh, url }: LocalePreview & { url?: string }) {
-                  return { title: firstFilled(en, es, zh) || "Link", subtitle: url };
+                  return { title: firstFilled(en, es, zh) || "Card", subtitle: url };
                 },
               },
             }),
           ],
         }),
+        defineField({ name: "guideLinkNote", title: "New-tab note under cards", type: "localeString" }),
         defineField({ name: "guideClose", title: "Close button", type: "localeString" }),
       ],
     }),

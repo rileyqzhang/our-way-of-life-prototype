@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ProtectLiteral } from "@/components/story/ProtectLiteral";
 import { PageBackRow } from "@/components/PageBackLink";
@@ -12,9 +13,16 @@ import { StoryTimeline } from "@/components/story/StoryTimeline";
 import { ui } from "@/lib/content/copy";
 import { portraitAlt } from "@/lib/content/derive";
 import { stripEmphasisMarkers } from "@/lib/content/segment-title";
-import { browseText, groupStorySegments, localizedBlocks, localizedPlain, portablePlain, storyContentLocale, type StorySegmentSource } from "@/lib/content/story-segments";
+import {
+  browseText,
+  groupStorySegments,
+  localizedPlain,
+  portablePlain,
+  resolveLocalizedBlocks,
+  type StorySegmentSource,
+} from "@/lib/content/story-segments";
 import { pick } from "@/lib/content/text";
-import { locales, localizeHref, type Locale } from "@/lib/i18n";
+import { isLocale, locales, localizeHref, type Locale } from "@/lib/i18n";
 import { readLang } from "@/lib/i18n/request";
 import { hotspotObjectPosition, sanityImageUrl } from "@/lib/sanity/image";
 import { getStoryDocument, publishedStorySlugs } from "@/lib/sanity/story-document";
@@ -27,9 +35,9 @@ export async function generateStaticParams() {
   return locales.flatMap((lang) => slugs.map((slug) => ({ lang, slug })));
 }
 
-function firstSegmentExcerpt(segments: StorySegmentSource[] | null | undefined, lang: Locale) {
+function firstSegmentExcerpt(segments: StorySegmentSource[] | null | undefined, lang: Locale, original?: string | null) {
   for (const segment of segments || []) {
-    const text = portablePlain(localizedBlocks(segment.body, lang)).replace(/\s+/g, " ").trim();
+    const text = portablePlain(resolveLocalizedBlocks(segment.body, lang, original).blocks).replace(/\s+/g, " ").trim();
     if (!text) continue;
     if (text.length <= 160) return text;
     const cut = text.slice(0, 157);
@@ -47,11 +55,13 @@ export async function generateMetadata({
   const lang = await readLang(params);
   const story = await getStoryDocument(slug);
   if (!story) return { title: ui[lang].stories.title };
-  const originalLang = storyContentLocale(story, lang);
-  const headline = stripEmphasisMarkers(browseText(story.headline, lang, originalLang).text);
-  const cardIntro = browseText(story.cardIntro, lang, originalLang).text;
-  const overviewLead = portablePlain(localizedBlocks(story.overview, originalLang)).split(/\n\s*\n/).find(Boolean);
-  const description = cardIntro || headline || overviewLead || firstSegmentExcerpt(story.segments, originalLang);
+  const original = story.originalLanguage;
+  const headline = stripEmphasisMarkers(browseText(story.headline, lang, original).text);
+  const cardIntro = browseText(story.cardIntro, lang, original).text;
+  const overviewLead = portablePlain(resolveLocalizedBlocks(story.overview, lang, original).blocks)
+    .split(/\n\s*\n/)
+    .find(Boolean);
+  const description = cardIntro || headline || overviewLead || firstSegmentExcerpt(story.segments, lang, original);
   return {
     title: story.participantCode || ui[lang].stories.title,
     ...(description ? { description } : {}),
@@ -66,20 +76,21 @@ export default async function StoryPage({ params }: { params: Promise<{ lang: st
 
   const copy = ui[lang];
   const code = story.participantCode;
-  const originalLang = storyContentLocale(story, lang);
-  // Story content stays in the original language; browse fields on cards use the page language elsewhere.
-  const location = browseText(story.location, originalLang, originalLang);
-  const headline = browseText(story.headline, originalLang, originalLang);
-  const overview = localizedBlocks(story.overview, originalLang).filter((block) => (block.children || []).some((child) => child.text?.trim()));
-  const stages = groupStorySegments(story.segments, originalLang, originalLang);
+  const original = story.originalLanguage;
+  const originalLang = isLocale(original) ? original : undefined;
+  const location = browseText(story.location, lang, original);
+  const headline = browseText(story.headline, lang, original);
+  const overviewResolved = resolveLocalizedBlocks(story.overview, lang, original);
+  const overview = overviewResolved.blocks.filter((block) => (block.children || []).some((child) => child.text?.trim()));
+  const stages = groupStorySegments(story.segments, lang, original);
   const photo = story.photographs?.[0];
   const photoSrc = sanityImageUrl(photo?.image, { width: 2400, height: 1350 }) || photo?.legacySrc?.trim() || "";
-  const photoAlt = localizedPlain(photo?.alt, lang) || pick(portraitAlt(code), lang);
-  const photoCredit = localizedPlain(photo?.credit, lang).trim();
+  const photoAlt = localizedPlain(photo?.alt, lang, original) || pick(portraitAlt(code), lang);
+  const photoCredit = localizedPlain(photo?.credit, lang, original).trim();
   const photoObjectPosition = hotspotObjectPosition(photo?.image?.hotspot);
   const initial = code.trim().charAt(0).toUpperCase();
   const badge = location.text ? `${code} · ${location.text}` : code;
-  const collectionName = localizedPlain(story.collectionName, lang);
+  const collectionName = localizedPlain(story.collectionName, lang, original);
   const backToCollection =
     story.collectionSlug && collectionName
       ? {
@@ -88,6 +99,13 @@ export default async function StoryPage({ params }: { params: Promise<{ lang: st
           label: `${copy.story.backTo}${lang === "zh" ? "" : " "}${collectionName}`,
         }
       : undefined;
+
+  const displayedLang =
+    overview.length > 0
+      ? overviewResolved.lang
+      : stages.flatMap((stage) => stage.segments).find((segment) => segment.body.length)?.bodyLang || lang;
+  const showTranslatedNote = Boolean(originalLang && displayedLang !== originalLang);
+  const originalHref = originalLang ? localizeHref(originalLang, `/stories/${slug}`) : "";
 
   return (
     <article className="storyPage">
@@ -159,13 +177,21 @@ export default async function StoryPage({ params }: { params: Promise<{ lang: st
               <ProtectLiteral code={code} text={location.text} />
             </p>
           ) : null}
+          {showTranslatedNote && originalLang ? (
+            <p className="storyTranslatedNote">
+              {copy.story.translatedFrom.replace("{language}", copy.story.originalLanguageName[originalLang])}{" "}
+              <Link className="storyTranslatedNoteLink" href={originalHref}>
+                {copy.story.readOriginal}
+              </Link>
+            </p>
+          ) : null}
           {overview.length ? (
-            <div className="storyOverviewText storyTranslateRoot" lang={originalLang}>
+            <div className="storyOverviewText storyTranslateRoot" lang={overviewResolved.lang}>
               <StoryPortable protectCode={code} value={overview} />
             </div>
           ) : null}
         </header>
-        <div className="storyStages storyTranslateRoot" lang={originalLang}>
+        <div className="storyStages storyTranslateRoot" lang={lang}>
           {stages
             .filter((stage) => !stage.empty)
             .map((stage) => (

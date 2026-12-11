@@ -1,3 +1,9 @@
+import {
+  classifyGeminiThrottle,
+  parseGeminiQuotaDetails,
+  QuotaExceededError,
+  retryWaitMs,
+} from "@/lib/translate/rate-limit";
 import type { LocaleCode } from "@/lib/translate/types";
 
 export type ProviderFieldInput = {
@@ -33,9 +39,13 @@ export async function withRetries<T>(
     } catch (error) {
       lastError = error;
       const message = error instanceof Error ? error.message : String(error);
-      const retryable = /\b429\b|rate|quota|503|502|504|timeout/i.test(message);
+      if (classifyGeminiThrottle(message) === "quota") {
+        throw new QuotaExceededError(message, parseGeminiQuotaDetails(message));
+      }
+      const retryable =
+        classifyGeminiThrottle(message) === "rpm" || /\b503\b|\b502\b|\b504\b|timeout/i.test(message);
       if (!retryable || attempt === attempts - 1) break;
-      const wait = baseMs * 2 ** attempt + Math.floor(Math.random() * 250);
+      const wait = retryWaitMs(message, attempt, baseMs);
       await new Promise((resolve) => setTimeout(resolve, wait));
     }
   }

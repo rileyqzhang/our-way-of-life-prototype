@@ -1,7 +1,14 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { contentHash } from "@/lib/translate/hash";
-import { decideBaseline, decideField, nextMetaAfterBaseline, nextMetaAfterSuccess, planForLocaleField } from "@/lib/translate/detect";
+import {
+  decideBaseline,
+  decideField,
+  nextMetaAfterBaseline,
+  nextMetaAfterSuccess,
+  planForLocaleField,
+  resolveFieldSourceLang,
+} from "@/lib/translate/detect";
 import { buildReport } from "@/lib/translate/run";
 
 test("empty target is translated", () => {
@@ -162,6 +169,47 @@ test("planForLocaleField covers both target languages", () => {
   });
   assert.equal(plans.length, 2);
   assert.ok(plans.every((plan) => plan.decision.action === "translate"));
+  assert.ok(plans.every((plan) => !plan.fallbackSource));
+});
+
+test("resolveFieldSourceLang prefers originalLanguage, then en → es → zh", () => {
+  assert.deepEqual(
+    resolveFieldSourceLang({
+      preferredSourceLang: "en",
+      locale: { en: "", es: "Hola", zh: "你好" },
+    }),
+    { sourceLang: "es", fallbackSource: true },
+  );
+  assert.deepEqual(
+    resolveFieldSourceLang({
+      preferredSourceLang: "zh",
+      locale: { en: "", es: "", zh: "你好" },
+    }),
+    { sourceLang: "zh", fallbackSource: false },
+  );
+  assert.deepEqual(
+    resolveFieldSourceLang({
+      preferredSourceLang: "en",
+      locale: { en: "", es: "", zh: "" },
+    }),
+    { sourceLang: null, fallbackSource: false },
+  );
+});
+
+test("planForLocaleField falls back to filled locale and marks fallbackSource", () => {
+  const plans = planForLocaleField({
+    path: "segments[_key==\"s1\"].body",
+    kind: "text",
+    sourceLang: "en",
+    locale: { en: "", es: "Texto en español", zh: "" },
+  });
+  assert.equal(plans.length, 2);
+  assert.ok(plans.every((plan) => plan.sourceLang === "es"));
+  assert.ok(plans.every((plan) => plan.fallbackSource === true));
+  const toEn = plans.find((plan) => plan.targetLang === "en");
+  const toZh = plans.find((plan) => plan.targetLang === "zh");
+  assert.equal(toEn?.decision.action, "translate");
+  assert.equal(toZh?.decision.action, "translate");
 });
 
 test("baseline seals existing target and skips empties", () => {

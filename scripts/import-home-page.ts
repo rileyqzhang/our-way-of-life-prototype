@@ -89,8 +89,14 @@ async function main() {
       guideButton: words(a.guideButton),
       guideTitle: words(a.guideTitle),
       guideIntro: prose(a.guideIntro),
-      guideItems: keyed(a.guideItems, "gi", prose),
-      guideLinks: keyed(a.guideLinks, "gl", (link) => ({ _type: "guideLink", label: words(link.label), url: link.url })),
+      guideCards: keyed(a.guideCards, "gc", (card) => ({
+        _type: "guideCard",
+        title: words(card.title),
+        body: prose(card.body),
+        linkLabel: words(card.linkLabel),
+        url: card.url,
+      })),
+      guideLinkNote: words(a.guideLinkNote),
       guideClose: words(a.guideClose),
     },
   };

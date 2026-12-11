@@ -14,6 +14,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { loadEnvConfig } from "@next/env";
 import { baselineDocuments, scanTranslateDocuments, translateDocuments } from "@/lib/translate/run";
+import { formatQuotaDetailsForLog } from "@/lib/translate/rate-limit";
 import { TRANSLATABLE_TYPES, type TranslatableType, isTranslatableType } from "@/lib/translate/registry";
 import type { FieldPlan, TranslateDocumentReport } from "@/lib/translate/types";
 
@@ -54,8 +55,9 @@ function listPlans(label: string, plans: FieldPlan[]) {
     return;
   }
   for (const plan of plans) {
+    const fallback = plan.fallbackSource ? ` | fallback_source=${plan.sourceLang}` : "";
     console.log(
-      `- ${plan.path} → ${plan.targetLang} | ${plan.kind} | ${plan.decision.reason} | src=${previewValue(plan.sourceValue)}`,
+      `- ${plan.path} → ${plan.targetLang} | ${plan.kind} | ${plan.decision.reason}${fallback} | src=${previewValue(plan.sourceValue)}`,
     );
   }
 }
@@ -124,7 +126,7 @@ async function runTranslateScan(types: TranslatableType[] | undefined, ids: stri
     console.log(`Documents scanned: ${report.documents.length}`);
     console.log(`Fields to translate: ${report.totalFields}`);
     console.log(`Total chars: ${report.totalChars}`);
-    console.log(`Total Gemini requests (~8k char segment batches): ${report.totalRequests}`);
+    console.log(`Total Gemini requests (~4k char segment batches): ${report.totalRequests}`);
 
     console.log("\n## By type totals");
     for (const type of Object.keys(report.byType).sort()) {
@@ -167,6 +169,8 @@ async function runTranslateScan(types: TranslatableType[] | undefined, ids: stri
             toTranslate: doc.toTranslate.map((plan) => ({
               path: plan.path,
               targetLang: plan.targetLang,
+              sourceLang: plan.sourceLang,
+              fallbackSource: plan.fallbackSource || false,
               reason: plan.decision.reason,
               chars: plan.sourceChars,
             })),
@@ -220,6 +224,14 @@ async function runTranslateScan(types: TranslatableType[] | undefined, ids: stri
     }
   }
   console.log(`\nTotals: wrote ${okFields} field updates; ${failFields} field failures; ${failBatches} failed batches.`);
+  if (report.progressPath) console.log(`Progress file: ${report.progressPath}`);
+  if (report.stoppedDueToDailyLimit) {
+    console.log(
+      "Stopped early: daily limit or Gemini quota reached. Re-run the same command later to continue (unfinished fields were not marked failed).",
+    );
+    if (report.stopReason) console.log(`Stop reason: ${report.stopReason}`);
+    if (report.quotaDetails) console.log(formatQuotaDetailsForLog(report.quotaDetails));
+  }
 }
 
 async function main() {

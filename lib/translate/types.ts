@@ -37,6 +37,8 @@ export type FieldPlan = {
   path: string;
   kind: LocaleKind;
   sourceLang: LocaleCode;
+  /** True when sourceLang came from en/es/zh fallback because preferred original was empty. */
+  fallbackSource?: boolean;
   targetLang: LocaleCode;
   decision: FieldDecision;
   sourceChars: number;
@@ -74,6 +76,17 @@ export type TranslateDocumentReport = {
   batchFailures?: TranslateBatchFailure[];
   draftSynced?: boolean;
   backupPath?: string;
+  stoppedDueToDailyLimit?: boolean;
+  /** Why the document run stopped early (local limit or Google quota). */
+  stopReason?: string;
+  /** Parsed Google 429 quota fields when stop was caused by provider quota. */
+  quotaDetails?: {
+    kind: "rpm" | "daily" | "token" | "unknown";
+    quotaId?: string;
+    quotaMetric?: string;
+    retryDelay?: string;
+    summary: string;
+  };
 };
 
 export type BaselineBatchReport = {
@@ -94,4 +107,14 @@ export type TranslateBatchReport = {
   totalFields: number;
   totalChars: number;
   totalRequests: number;
+  stoppedDueToDailyLimit?: boolean;
+  progressPath?: string;
+  stopReason?: string;
+  quotaDetails?: {
+    kind: "rpm" | "daily" | "token" | "unknown";
+    quotaId?: string;
+    quotaMetric?: string;
+    retryDelay?: string;
+    summary: string;
+  };
 };

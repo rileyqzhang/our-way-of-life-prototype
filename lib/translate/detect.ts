@@ -77,22 +77,66 @@ export function decideBaseline(input: {
   return { action: "baseline", reason: "seal_existing" };
 }
 
+/**
+ * Pick the source locale for one field.
+ * Prefer document originalLanguage when that slot has content; else en → es → zh.
+ */
+export function resolveFieldSourceLang(input: {
+  preferredSourceLang: LocaleCode;
+  locale: LocaleValue;
+}): { sourceLang: LocaleCode | null; fallbackSource: boolean } {
+  const order: LocaleCode[] = [
+    input.preferredSourceLang,
+    ...(["en", "es", "zh"] as LocaleCode[]).filter((lang) => lang !== input.preferredSourceLang),
+  ];
+  for (let index = 0; index < order.length; index += 1) {
+    const lang = order[index];
+    if (!isEmptyLocaleContent(input.locale[lang])) {
+      return { sourceLang: lang, fallbackSource: index > 0 };
+    }
+  }
+  return { sourceLang: null, fallbackSource: false };
+}
+
 export function planForLocaleField(input: {
   path: string;
   kind: LocaleKind;
   sourceLang: LocaleCode;
   locale: LocaleValue;
 }): FieldPlan[] {
-  const sourceValue = input.locale[input.sourceLang];
+  const resolved = resolveFieldSourceLang({
+    preferredSourceLang: input.sourceLang,
+    locale: input.locale,
+  });
+  if (!resolved.sourceLang) {
+    return (["en", "es", "zh"] as LocaleCode[])
+      .filter((lang) => lang !== input.sourceLang)
+      .map((targetLang) => ({
+        path: input.path,
+        kind: input.kind,
+        sourceLang: input.sourceLang,
+        fallbackSource: false,
+        targetLang,
+        decision: { action: "skip", reason: "empty_source" } as const,
+        sourceChars: 0,
+        sourceValue: input.locale[input.sourceLang],
+        targetValue: input.locale[targetLang],
+        meta: input.locale.i18n || {},
+      }));
+  }
+
+  const sourceLang = resolved.sourceLang;
+  const sourceValue = input.locale[sourceLang];
   const meta = input.locale.i18n || {};
-  const targets = (["en", "es", "zh"] as LocaleCode[]).filter((lang) => lang !== input.sourceLang);
+  const targets = (["en", "es", "zh"] as LocaleCode[]).filter((lang) => lang !== sourceLang);
   return targets.map((targetLang) => {
     const targetValue = input.locale[targetLang];
     const decision = decideField({ sourceValue, targetValue, meta, targetLang });
     return {
       path: input.path,
       kind: input.kind,
-      sourceLang: input.sourceLang,
+      sourceLang,
+      fallbackSource: resolved.fallbackSource,
       targetLang,
       decision,
       sourceChars: charCount(sourceValue),
@@ -109,16 +153,39 @@ export function planForBaselineField(input: {
   sourceLang: LocaleCode;
   locale: LocaleValue;
 }): FieldPlan[] {
-  const sourceValue = input.locale[input.sourceLang];
+  const resolved = resolveFieldSourceLang({
+    preferredSourceLang: input.sourceLang,
+    locale: input.locale,
+  });
+  if (!resolved.sourceLang) {
+    return (["en", "es", "zh"] as LocaleCode[])
+      .filter((lang) => lang !== input.sourceLang)
+      .map((targetLang) => ({
+        path: input.path,
+        kind: input.kind,
+        sourceLang: input.sourceLang,
+        fallbackSource: false,
+        targetLang,
+        decision: { action: "skip", reason: "empty_source" } as const,
+        sourceChars: 0,
+        sourceValue: input.locale[input.sourceLang],
+        targetValue: input.locale[targetLang],
+        meta: input.locale.i18n || {},
+      }));
+  }
+
+  const sourceLang = resolved.sourceLang;
+  const sourceValue = input.locale[sourceLang];
   const meta = input.locale.i18n || {};
-  const targets = (["en", "es", "zh"] as LocaleCode[]).filter((lang) => lang !== input.sourceLang);
+  const targets = (["en", "es", "zh"] as LocaleCode[]).filter((lang) => lang !== sourceLang);
   return targets.map((targetLang) => {
     const targetValue = input.locale[targetLang];
     const decision = decideBaseline({ sourceValue, targetValue, meta, targetLang });
     return {
       path: input.path,
       kind: input.kind,
-      sourceLang: input.sourceLang,
+      sourceLang,
+      fallbackSource: resolved.fallbackSource,
       targetLang,
       decision,
       sourceChars: charCount(sourceValue),

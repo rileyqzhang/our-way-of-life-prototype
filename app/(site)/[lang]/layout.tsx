@@ -93,8 +93,13 @@ export default async function SiteLayout({
     guideButton: pick(access.guideButton, lang),
     guideTitle: pick(access.guideTitle, lang),
     guideIntro: pick(access.guideIntro, lang),
-    guideItems: access.guideItems.map((item) => pick(item, lang)).filter(Boolean),
-    guideLinks: access.guideLinks.map((link) => ({ label: pick(link.label, lang) || link.url, url: link.url })),
+    guideCards: access.guideCards.map((card) => ({
+      title: pick(card.title, lang),
+      body: pick(card.body, lang),
+      linkLabel: pick(card.linkLabel, lang) || card.url,
+      url: card.url,
+    })),
+    guideLinkNote: pick(access.guideLinkNote, lang),
     guideClose: pick(access.guideClose, lang),
   };
 
@@ -119,7 +124,7 @@ export default async function SiteLayout({
       <body>
         <AccessibilityBar copy={accessCopy} lang={lang} />
         <SiteHeader lang={lang} />
-        <main id="main" tabIndex={-1}>{children}</main>
+        <main id="main-content" tabIndex={-1}>{children}</main>
         <SiteFooter lang={lang} />
         <ArchiveTransitionDirection />
         {draft.isEnabled ? <VisualEditing /> : null}

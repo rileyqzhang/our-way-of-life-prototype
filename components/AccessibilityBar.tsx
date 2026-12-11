@@ -14,26 +14,38 @@ export type AccessibilityBarCopy = {
   guideButton: string;
   guideTitle: string;
   guideIntro: string;
-  guideItems: string[];
-  guideLinks: { label: string; url: string }[];
+  guideCards: { title: string; body: string; linkLabel: string; url: string }[];
+  guideLinkNote: string;
   guideClose: string;
 };
 
 function store(key: string, value: string) {
   try {
     localStorage.setItem(key, value);
-  } catch {}
+  } catch {
+    // ignore quota / private mode
+  }
 }
 
 export function AccessibilityBar({ copy, lang }: { copy: AccessibilityBarCopy; lang: Locale }) {
   const [size, setSize] = useState(0);
   const [contrast, setContrast] = useState(false);
   const guide = useRef<HTMLDialogElement>(null);
+  const guideTitle = useRef<HTMLHeadingElement>(null);
+  const guideOpen = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     const root = document.documentElement;
     setSize(Number(root.dataset.textSize || 0));
     setContrast(root.dataset.contrast === "high");
+  }, []);
+
+  useEffect(() => {
+    const dialog = guide.current;
+    if (!dialog) return;
+    const onClose = () => guideOpen.current?.focus();
+    dialog.addEventListener("close", onClose);
+    return () => dialog.removeEventListener("close", onClose);
   }, []);
 
   function resize(next: number) {
@@ -51,6 +63,8 @@ export function AccessibilityBar({ copy, lang }: { copy: AccessibilityBarCopy; l
 
   function openGuide() {
     guide.current?.showModal();
+    // Focus after the dialog paints so screen readers announce the title.
+    requestAnimationFrame(() => guideTitle.current?.focus());
   }
 
   useEffect(() => {
@@ -61,24 +75,48 @@ export function AccessibilityBar({ copy, lang }: { copy: AccessibilityBarCopy; l
 
   return (
     <div className="notranslate" translate="no">
-      <a href="#main" className="archive-skip-link">
+      <a href="#main-content" className="archive-skip-link">
         {copy.skipLink}
       </a>
       <div className="archive-utility">
         <div className="archive-utility-inner">
           <div className="utility-controls">
             <span className="utility-label">{copy.textSize}</span>
-            <button type="button" onClick={() => resize(Math.max(0, size - 1))} disabled={size === 0} aria-label={copy.decreaseText}>
+            <button
+              type="button"
+              className="utility-chip"
+              onClick={() => resize(Math.max(0, size - 1))}
+              disabled={size === 0}
+              aria-label={copy.decreaseText}
+            >
               A−
             </button>
-            <button type="button" onClick={() => resize(Math.min(2, size + 1))} disabled={size === 2} aria-label={copy.increaseText}>
+            <button
+              type="button"
+              className="utility-chip"
+              onClick={() => resize(Math.min(2, size + 1))}
+              disabled={size === 2}
+              aria-label={copy.increaseText}
+            >
               A+
             </button>
-            <span className="utility-divider" />
-            <button type="button" aria-pressed={contrast} onClick={toggleContrast}>
+            <span className="utility-divider" aria-hidden="true" />
+            <button
+              type="button"
+              className="utility-chip utility-contrast"
+              aria-pressed={contrast}
+              onClick={toggleContrast}
+            >
               <span className="contrast-symbol" aria-hidden="true" /> {copy.highContrast}
             </button>
-            <button id="accessibility-guide-open" type="button" className="utility-guide" onClick={openGuide}>
+            <button
+              ref={guideOpen}
+              id="accessibility-guide-open"
+              type="button"
+              className="utility-guide"
+              aria-haspopup="dialog"
+              onClick={openGuide}
+            >
               {copy.guideButton}
             </button>
           </div>
@@ -88,26 +126,34 @@ export function AccessibilityBar({ copy, lang }: { copy: AccessibilityBarCopy; l
         </div>
       </div>
       <dialog ref={guide} className="archive-guide" aria-labelledby="archive-guide-title">
-        <h2 id="archive-guide-title">{copy.guideTitle}</h2>
-        {copy.guideIntro ? <p>{copy.guideIntro}</p> : null}
-        {copy.guideItems.length ? (
-          <ul>
-            {copy.guideItems.map((item) => (
-              <li key={item}>{item}</li>
+        <h2 id="archive-guide-title" ref={guideTitle} tabIndex={-1}>
+          {copy.guideTitle}
+        </h2>
+        {copy.guideIntro ? <p className="archive-guide-intro">{copy.guideIntro}</p> : null}
+        {copy.guideCards.length ? (
+          <div className="archive-guide-cards">
+            {copy.guideCards.map((card) => (
+              <article className="archive-guide-card" key={card.url}>
+                <h3>{card.title}</h3>
+                <p>{card.body}</p>
+                <a
+                  className="home-button"
+                  href={card.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-describedby="archive-guide-link-note"
+                >
+                  {card.linkLabel}
+                </a>
+              </article>
             ))}
-          </ul>
+          </div>
         ) : null}
-        {copy.guideLinks.length ? (
-          <p className="guide-resource-links">
-            {copy.guideLinks.map((link) => (
-              <a key={link.url} href={link.url} target="_blank" rel="noreferrer">
-                {link.label}
-              </a>
-            ))}
-          </p>
-        ) : null}
-        <form method="dialog">
-          <button className="home-button">{copy.guideClose}</button>
+        <form method="dialog" className="archive-guide-footer">
+          <p id="archive-guide-link-note">{copy.guideLinkNote}</p>
+          <button type="submit" className="home-button archive-guide-close">
+            {copy.guideClose}
+          </button>
         </form>
       </dialog>
     </div>

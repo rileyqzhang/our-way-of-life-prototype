@@ -7,7 +7,12 @@ The site displays stored `en` / `es` / `zh` fields only. Gemini fills the non-so
 | Variable | Role |
 |----------|------|
 | `GEMINI_API_KEY` | Google Gemini API key |
-| `GEMINI_MODEL` | Optional model id (default `gemini-3.8-flash`) |
+| `GEMINI_MODEL` | Optional primary model id (default `gemini-flash-lite-latest`). |
+| `GEMINI_RPM` | Optional primary rate limit (default `8` req/min; `0` disables). Short 429s wait on `retryDelay` and retry. |
+| `GEMINI_DAILY_LIMIT` | Optional **successful** primary request cap per `America/Los_Angeles` day (default `200`; `0` disables). Failures do not count. Google 429 daily/token quota always stops the run and logs `quotaId` / `quotaMetric` / `retryDelay`. |
+| `GEMINI_FALLBACK_MODEL` | Failed-batch retry model (default `gemini-4-hydrogen`). |
+| `GEMINI_FALLBACK_DAILY_LIMIT` | Max successful fallback requests per Pacific day (default `15`; `0` disables fallback). Separate counter from primary. |
+| `GEMINI_FALLBACK_RPM` | Fallback rate limit (default `4`). |
 | `SANITY_API_WRITE_TOKEN` | Write translations back (also used by migrate scripts) |
 | `SANITY_API_READ_TOKEN` | Optional read token |
 | `SANITY_WEBHOOK_SECRET` | Verify Sanity → `/api/translate/webhook` (phase 2 route) |
@@ -35,7 +40,7 @@ npx tsx scripts/translate-backfill.ts --baseline --only=homePage
 npx tsx scripts/translate-backfill.ts --baseline --id=homePage
 npx tsx scripts/translate-backfill.ts --baseline --write         # backup + write i18n only
 
-Large docs are split into Gemini requests of ~8,000 source characters (segment fields stay together). Each batch is validated (tag + paragraph/block counts) and written on its own; a failed batch does not roll back earlier batches.
+Large docs are split into Gemini requests of ~4,000 source characters (segment fields stay together). Each batch is validated (tag + paragraph/block counts) and written on its own; a failed batch does not roll back earlier batches. Short 429s wait on `retryDelay` and retry; daily/billing quota stops the run and saves progress without marking unfinished batches failed.
 
 # Or one doc:
 npx tsx scripts/translate-doc.ts --id=homePage --baseline
@@ -88,6 +93,9 @@ Set `maxDuration` on the Vercel function high enough for Gemini (for example 60s
 
 ## Change detection (summary)
 
+- **Pronouns (EN):** Infer interviewee gender from the source; use consistent he/she (they only when unknown — never mix).
+- **Per-field source:** Prefer the document `originalLanguage` when that locale slot has content; if empty, fall back to the first filled of `en` → `es` → `zh`. Dry-run / reports mark those rows with `fallback_source=<lang>`.
+- Empty preferred source and no filled fallback → skip `empty_source`.
 - Empty target → translate.
 - Target equals source (copied source locale into en/es/zh) → translate (not `manual_hold`), unless the text is language-agnostic (years, numbers, short all-caps acronyms) or on `IDENTICAL_OK_WHITELIST` (e.g. `Black Lives Matter`) → skip `identical_ok`.
 - Source hash unchanged → skip (stops webhook loops).

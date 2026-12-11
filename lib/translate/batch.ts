@@ -1,9 +1,10 @@
 import type { FieldPlan, LocaleCode } from "@/lib/translate/types";
 
-/** Soft cap on source characters per Gemini request (avoids output truncation). */
-export const MAX_BATCH_SOURCE_CHARS = 8000;
+/** Soft cap on source characters per Gemini request (keeps TPM down; avoids output truncation). */
+export const MAX_BATCH_SOURCE_CHARS = 4000;
 
 export type TranslateBatch = {
+  sourceLang: LocaleCode;
   targetLang: LocaleCode;
   index: number;
   plans: FieldPlan[];
@@ -31,16 +32,18 @@ export function packPlansIntoBatches(
   plans: FieldPlan[],
   maxChars = MAX_BATCH_SOURCE_CHARS,
 ): TranslateBatch[] {
-  const byLang = new Map<LocaleCode, FieldPlan[]>();
+  // Group by sourceLang + targetLang so per-field fallback sources stay in the right batch.
+  const byPair = new Map<string, { sourceLang: LocaleCode; targetLang: LocaleCode; plans: FieldPlan[] }>();
   for (const plan of plans) {
     if (plan.decision.action !== "translate") continue;
-    const list = byLang.get(plan.targetLang) || [];
-    list.push(plan);
-    byLang.set(plan.targetLang, list);
+    const key = `${plan.sourceLang}->${plan.targetLang}`;
+    const bucket = byPair.get(key) || { sourceLang: plan.sourceLang, targetLang: plan.targetLang, plans: [] };
+    bucket.plans.push(plan);
+    byPair.set(key, bucket);
   }
 
   const batches: TranslateBatch[] = [];
-  for (const [targetLang, langPlans] of byLang) {
+  for (const { sourceLang, targetLang, plans: langPlans } of byPair.values()) {
     type Unit = { key: string; plans: FieldPlan[]; chars: number };
     const units = new Map<string, Unit>();
     for (const plan of langPlans) {
@@ -60,7 +63,7 @@ export function packPlansIntoBatches(
 
     const flush = () => {
       if (!current.length) return;
-      batches.push({ targetLang, index, plans: current, sourceChars: currentChars });
+      batches.push({ sourceLang, targetLang, index, plans: current, sourceChars: currentChars });
       index += 1;
       current = [];
       currentChars = 0;
@@ -69,7 +72,7 @@ export function packPlansIntoBatches(
     for (const unit of ordered) {
       if (unit.chars > maxChars && current.length === 0) {
         // Oversized unit: emit alone (cannot split a single PT field further here).
-        batches.push({ targetLang, index, plans: unit.plans, sourceChars: unit.chars });
+        batches.push({ sourceLang, targetLang, index, plans: unit.plans, sourceChars: unit.chars });
         index += 1;
         continue;
       }
@@ -78,7 +81,7 @@ export function packPlansIntoBatches(
       }
       if (unit.chars > maxChars) {
         flush();
-        batches.push({ targetLang, index, plans: unit.plans, sourceChars: unit.chars });
+        batches.push({ sourceLang, targetLang, index, plans: unit.plans, sourceChars: unit.chars });
         index += 1;
         continue;
       }

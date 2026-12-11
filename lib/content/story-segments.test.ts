@@ -1,6 +1,14 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { groupStorySegments, localizedPlain, segmentAnchorId, storyContentLocale } from "@/lib/content/story-segments";
+import {
+  browseText,
+  groupStorySegments,
+  localizedBlocks,
+  localizedPlain,
+  resolveLocalizedBlocks,
+  segmentAnchorId,
+} from "@/lib/content/story-segments";
+import { localePreference, pick } from "@/lib/content/text";
 
 test("segments stay in life-stage order and a section without a stage is left out", () => {
   const stages = groupStorySegments(
@@ -38,54 +46,85 @@ test("a story with one section still keeps the empty stages", () => {
   );
 });
 
-test("a story page uses the language that actually has the story", () => {
-  const spanishOverview = { overview: { es: [{ children: [{ text: "La historia completa." }] }] }, headline: { es: "Una cita." } };
-  assert.equal(storyContentLocale(spanishOverview, "en"), "es");
-  assert.equal(storyContentLocale(spanishOverview, "es"), "es");
-  assert.equal(
-    storyContentLocale(
-      {
-        overview: {
-          en: [{ children: [{ text: "English." }] }],
-          zh: [{ children: [{ text: "中文故事更长一些。" }] }],
-        },
-      },
-      "es",
-    ),
-    "zh",
-  );
-  const spanishSegments = {
-    headline: { en: "An English quotation." },
-    segments: [{ quote: { es: "Mi niñez" }, body: { es: [{ children: [{ text: "Crecí en Lima." }] }] } }],
+test("zh page shows zh when zh content exists", () => {
+  const overview = {
+    en: [{ children: [{ text: "English overview that is much longer than Chinese." }] }],
+    es: [{ children: [{ text: "Resumen en español todavía más largo que el inglés completo." }] }],
+    zh: [{ children: [{ text: "中文概述。" }] }],
   };
-  assert.equal(storyContentLocale(spanishSegments, "en"), "es");
-});
+  const resolved = resolveLocalizedBlocks(overview, "zh", "en");
+  assert.equal(resolved.lang, "zh");
+  assert.equal(portableFirst(resolved.blocks), "中文概述。");
 
-test("translated titles can use the page language while the body stays in the original language", () => {
   const stages = groupStorySegments(
     [
       {
         _key: "one",
-        quote: { es: "Mi niñez en Lima", en: "My childhood in Lima" },
-        shortTitle: { es: "Niñez", en: "Childhood" },
+        quote: { en: "English quote", es: "Cita en español", zh: "中文标题" },
+        shortTitle: { en: "Short", es: "Corto", zh: "短标题" },
         lifeStage: "youth",
-        body: { es: [{ children: [{ text: "Crecí en Lima." }] }] },
+        body: {
+          en: [{ children: [{ text: "English body." }] }],
+          es: [{ children: [{ text: "Cuerpo en español." }] }],
+          zh: [{ children: [{ text: "中文正文。" }] }],
+        },
       },
     ],
-    "es",
+    "zh",
     "en",
   );
-  assert.equal(stages[0].title, "Youth and Adolescence (-18)");
-  assert.equal(stages[0].segments[0].title, "My childhood in Lima");
-  assert.equal(stages[0].segments[0].titleLang, "en");
-  assert.equal(stages[0].segments[0].timelineTitle, "Childhood");
-  assert.equal(stages[0].segments[0].bodyLang, "es");
-  assert.equal(stages[0].segments[0].body[0]?.children?.[0]?.text, "Crecí en Lima.");
+  assert.equal(stages[0].title, "青少年（-18）");
+  assert.equal(stages[0].segments[0].title, "中文标题");
+  assert.equal(stages[0].segments[0].titleLang, "zh");
+  assert.equal(stages[0].segments[0].timelineTitle, "短标题");
+  assert.equal(stages[0].segments[0].timelineLang, "zh");
+  assert.equal(stages[0].segments[0].bodyLang, "zh");
+  assert.equal(stages[0].segments[0].body[0]?.children?.[0]?.text, "中文正文。");
 });
 
-test("missing translations fall back to English and anchors stay on the English title", () => {
+test("zh empty falls back to originalLanguage then en then any", () => {
+  assert.deepEqual(localePreference("zh", "es"), ["zh", "es", "en"]);
+  assert.equal(pick({ en: "English", es: "Español", zh: "" }, "zh", "es"), "Español");
+  assert.equal(localizedPlain({ en: "English", es: "", zh: "" }, "zh", "es"), "English");
+  assert.equal(browseText({ en: "", es: "Solo español", zh: "" }, "zh", "en").lang, "es");
+
+  const stages = groupStorySegments(
+    [
+      {
+        _key: "one",
+        quote: { en: "English quote", es: "Cita española", zh: "" },
+        lifeStage: "youth",
+        body: {
+          en: [{ children: [{ text: "English body." }] }],
+          es: [{ children: [{ text: "Cuerpo español." }] }],
+          zh: [],
+        },
+      },
+    ],
+    "zh",
+    "es",
+  );
+  assert.equal(stages[0].segments[0].title, "Cita española");
+  assert.equal(stages[0].segments[0].titleLang, "es");
+  assert.equal(stages[0].segments[0].bodyLang, "es");
+  assert.equal(stages[0].segments[0].body[0]?.children?.[0]?.text, "Cuerpo español.");
+
+  const enFallback = resolveLocalizedBlocks(
+    {
+      en: [{ children: [{ text: "English only." }] }],
+      es: [],
+      zh: [],
+    },
+    "zh",
+    "es",
+  );
+  assert.equal(enFallback.lang, "en");
+  assert.equal(localizedBlocks({ en: [{ children: [{ text: "English only." }] }] }, "zh", "es")[0]?.children?.[0]?.text, "English only.");
+});
+
+test("missing translations fall back in order and anchors stay on the English title", () => {
   assert.equal(localizedPlain({ en: "English title", es: "" }, "es"), "English title");
-  assert.equal(localizedPlain({ en: "", zh: "中文" }, "en"), "");
+  assert.equal(localizedPlain({ en: "", zh: "中文" }, "en"), "中文");
   const stages = groupStorySegments(
     [
       {
@@ -114,3 +153,7 @@ test("duplicate English titles get distinct anchors", () => {
     ["segment-same-title", "segment-same-title-b"],
   );
 });
+
+function portableFirst(blocks: { children?: { text?: string }[] }[]) {
+  return (blocks[0]?.children || []).map((child) => child.text || "").join("");
+}

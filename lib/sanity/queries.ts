@@ -58,6 +58,7 @@ export const archiveQuery = defineQuery(`{
   "stories": *[_type == "story"] | order(participantCode asc) {
     "slug": slug.current,
     participantCode,
+    originalLanguage,
     "communitySlug": community->slug.current,
     overview,
     location,
@@ -105,6 +106,7 @@ export const archiveQuery = defineQuery(`{
 export const storyBySlugQuery = defineQuery(`*[_type == "story" && slug.current == $slug][0]{
   "slug": slug.current,
   participantCode,
+  originalLanguage,
   location,
   overview,
   "collectionSlug": community->slug.current,

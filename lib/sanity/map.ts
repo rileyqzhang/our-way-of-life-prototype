@@ -112,6 +112,7 @@ type SanityCollectionPage = { backLabel?: LocaleValue; eyebrow?: LocaleValue; ti
 type SanityStory = {
   slug?: string;
   participantCode?: string;
+  originalLanguage?: string;
   communitySlug?: string;
   overview?: { en?: StoryArticleBlock[] | null; es?: StoryArticleBlock[] | null; zh?: StoryArticleBlock[] | null } | null;
   location?: LocaleValue;
@@ -336,6 +337,7 @@ export function mapStories(stories: SanityStory[] | null | undefined): ArchiveSt
       return {
         slug: story.slug as string,
         participantCode: code,
+        originalLanguage: story.originalLanguage || undefined,
         title: { en: code, es: code, zh: code },
         overview: mapOverview(story.overview),
         location: story.location && (story.location.en || story.location.es || story.location.zh) ? locale(story.location) : undefined,

@@ -3,18 +3,12 @@ import { ArchiveImage } from "@/components/media/ArchiveImage";
 import { PortraitPlaceholder } from "@/components/PortraitPlaceholder";
 import type { ArchiveStory } from "@/lib/content/derive";
 import { stripEmphasisMarkers } from "@/lib/content/segment-title";
-import { pick } from "@/lib/content/text";
+import { browseText } from "@/lib/content/story-segments";
+import { pick, resolvePlain } from "@/lib/content/text";
 import { localizeHref, type Locale } from "@/lib/i18n";
 
 function stripQuotes(text: string) {
   return stripEmphasisMarkers(text.trim().replace(/^["“«]+|["”»]+$/g, "").trim());
-}
-
-function cardIntroIn(story: ArchiveStory, lang: Locale) {
-  const intro = story.cardIntro;
-  if (!intro) return null;
-  const language = ([lang, "en", "es", "zh"] as const).find((locale) => intro[locale]?.trim());
-  return language ? { text: intro[language].trim(), lang: language } : null;
 }
 
 export function ParticipantCard({
@@ -30,27 +24,32 @@ export function ParticipantCard({
   comingSoon: string;
   fromCollection?: string;
 }) {
+  const original = story.originalLanguage;
   const photo = story.photographs[0];
-  const headline = stripQuotes(pick(story.headline, lang));
-  const overviewLead = pick(story.overview, lang)
+  const headline = stripQuotes(pick(story.headline, lang, original));
+  const overviewLead = pick(story.overview, lang, original)
     .split(/(?<=[.!?。！？])\s+/)
     .map((sentence) => sentence.trim())
     .filter(Boolean)
     .slice(0, 2)
     .join(" ");
   const quote = headline || overviewLead;
-  const intro = cardIntroIn(story, lang);
-  const location = pick(story.location, lang);
+  const intro = browseText(story.cardIntro, lang, original);
+  const location = pick(story.location, lang, original);
+  const photoAlt = pick(photo?.alt, lang, original);
   const hasStory = story.hasSegments === true;
   const path = localizeHref(lang, `/stories/${story.slug}`);
   const href = fromCollection ? `${path}?from=${encodeURIComponent(fromCollection)}` : path;
+  const quoteLang = headline
+    ? resolvePlain(story.headline, lang, original).lang
+    : resolvePlain(story.overview, lang, original).lang;
 
   const body = (
     <>
       <div className="participantCardMedia">
         {photo ? (
           <ArchiveImage
-            alt={pick(photo.alt, lang)}
+            alt={photoAlt}
             className="participantCardPhoto"
             height={448}
             sizes="(max-width: 640px) calc(100vw - 48px), (max-width: 1100px) 46vw, 300px"
@@ -66,7 +65,7 @@ export function ParticipantCard({
       </div>
       <div className="participantCardBody">
         <div>
-          {intro ? (
+          {intro.text ? (
             <p className="participantCardIntro" lang={intro.lang}>
               {intro.text}
             </p>
@@ -75,7 +74,7 @@ export function ParticipantCard({
               <span className="participantCardMark" aria-hidden="true">
                 "
               </span>
-              <p className="participantCardQuote" lang={lang}>
+              <p className="participantCardQuote" lang={quoteLang}>
                 {quote}
               </p>
             </>

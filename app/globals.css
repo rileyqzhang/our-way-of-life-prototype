@@ -70,7 +70,7 @@ body:has(.timelineShell.isVortex) {
   overflow: hidden;
   background: #140f0d;
 }
-body:has(.timelineShell.isVortex) #main {
+body:has(.timelineShell.isVortex) #main-content {
   display: flex;
   flex: 1;
   min-height: 0;
@@ -1150,7 +1150,7 @@ button, input, textarea, select { font: inherit; color: inherit; }
   --timeline-canvas: min(100% - 64px, 1080px);
   --timeline-sans: var(--font-libre-franklin), "Libre Franklin", sans-serif;
   --timeline-serif: var(--font-source-serif), "Source Serif 4", "Source Serif Pro", Georgia, serif;
-  background: #c9871c;
+  background: var(--gold);
   color: #1a120c;
   padding: 28px 0 48px;
   font-family: var(--timeline-sans);
@@ -3480,6 +3480,18 @@ body:has(.storyPage) { background: #F7F5EE; color: #22201D; }
   line-height: 1.15;
 }
 .storyOverviewPlace { margin-top: 10px; color: #6B5B47; font-size: 18px; line-height: 1.5; }
+.storyTranslatedNote {
+  margin-top: 14px;
+  color: #6B5B47;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.storyTranslatedNoteLink {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.storyTranslatedNoteLink:hover { color: #1f1a14; }
 .storyOverviewText { margin-top: 28px; }
 .storyOverviewText .storyPortable p {
   color: #22201D;

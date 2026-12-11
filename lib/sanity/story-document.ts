@@ -8,6 +8,7 @@ import { storyBySlugQuery, storySlugQuery } from "@/lib/sanity/queries";
 export type StoryDocument = {
   slug?: string | null;
   participantCode?: string | null;
+  originalLanguage?: string | null;
   location?: StoryText;
   overview?: { en?: StoryBlock[] | null; es?: StoryBlock[] | null; zh?: StoryBlock[] | null } | null;
   collectionSlug?: string | null;

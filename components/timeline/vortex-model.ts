@@ -1,7 +1,7 @@
 import { pick } from "@/lib/content/text";
 import type { Locale } from "@/lib/i18n";
 import { canonicalParticipantSlug } from "@/lib/migration/participant-code";
-import { storyPath, type StoryRef } from "@/lib/timeline/card-content";
+import { storyPath, storyRefFor, type StoryRef } from "@/lib/timeline/card-content";
 import type { TimelineStructuredEvent } from "@/lib/timeline/types";
 
 export const VORTEX_MAX_Z = 1350;
@@ -83,10 +83,11 @@ export function toVortexNodes(events: TimelineStructuredEvent[], lang: Locale, s
     const quotes: VortexQuote[] = people.map((participant) => {
       const href = storyPath(stories, participant.code || participant.slug || "", lang) || "";
       const avatar = storyAvatar(stories, participant.code, participant.legacyAvatar);
+      const original = storyRefFor(stories, participant.code || participant.slug || "")?.originalLanguage;
       return {
         code: participant.code,
         tag: participant.code,
-        quote: participant.quote ? plainText(pick(participant.quote, lang)) : "",
+        quote: participant.quote ? plainText(pick(participant.quote, lang, original)) : "",
         href,
         external: false,
         avatar,

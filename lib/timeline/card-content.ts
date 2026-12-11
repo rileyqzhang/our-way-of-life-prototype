@@ -9,6 +9,7 @@ export type StoryRef = {
   participantCode: string;
   /** First story photograph; used as the timeline portrait. */
   avatar?: string;
+  originalLanguage?: string;
 };
 
 export type CardStory = {
@@ -75,12 +76,17 @@ export function titleWithoutRepeatedYear(date: string, title: string) {
   return text;
 }
 
-export function storyPath(stories: readonly StoryRef[], code: string, lang: Locale) {
+export function storyRefFor(stories: readonly StoryRef[], code: string) {
   const key = canonicalParticipantSlug(code);
   if (!key) return null;
   const matches = stories.filter((story) => story.slug && canonicalParticipantSlug(story.participantCode || story.slug) === key);
   if (!matches.length) return null;
-  const match = matches.find((story) => story.slug === key) ?? matches[0];
+  return matches.find((story) => story.slug === key) ?? matches[0];
+}
+
+export function storyPath(stories: readonly StoryRef[], code: string, lang: Locale) {
+  const match = storyRefFor(stories, code);
+  if (!match) return null;
   return `/${lang}/stories/${match.slug}`;
 }
 
@@ -132,10 +138,11 @@ export function cardContent(event: TimelineStructuredEvent, lang: Locale, storie
   const preface = introText ? introText.split(/\n\n+/).filter(Boolean) : [];
   const people: CardStory[] = event.participants.map((participant) => {
     const code = normalizeParticipantCode(participant.code) || participant.code.trim();
-    const narrative = participant.narrative ? pick(participant.narrative, lang) : "";
+    const original = storyRefFor(stories, participant.code)?.originalLanguage;
+    const narrative = participant.narrative ? pick(participant.narrative, lang, original) : "";
     return {
       code,
-      quote: participant.quote ? pick(participant.quote, lang) : "",
+      quote: participant.quote ? pick(participant.quote, lang, original) : "",
       body: narrative ? narrative.split(/\n\n+/).filter(Boolean) : [],
       href: storyPath(stories, participant.code, lang),
     };

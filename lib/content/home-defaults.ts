@@ -3,19 +3,25 @@ import type { LocalizedText } from "@/lib/timeline/types";
 
 export type HomeEvent = { period: LocalizedText; title: LocalizedText; description: LocalizedText };
 export type HomeResource = { title: LocalizedText; path: string };
-export type GuideLink = { label: LocalizedText; url: string };
+export type GuideCard = {
+  title: LocalizedText;
+  body: LocalizedText;
+  linkLabel: LocalizedText;
+  url: string;
+};
 
 export type AccessibilityCopy = {
   skipLink: LocalizedText;
   textSize: LocalizedText;
   decreaseText: LocalizedText;
   increaseText: LocalizedText;
+  /** Button label; UI string is “Darken Screen” (still toggles high-contrast mode). */
   highContrast: LocalizedText;
   guideButton: LocalizedText;
   guideTitle: LocalizedText;
   guideIntro: LocalizedText;
-  guideItems: LocalizedText[];
-  guideLinks: GuideLink[];
+  guideCards: GuideCard[];
+  guideLinkNote: LocalizedText;
   guideClose: LocalizedText;
 };
 
@@ -68,64 +74,57 @@ export const homeDefaults: HomeContent = {
     textSize: t("Text size", "Tamaño del texto", "文字大小"),
     decreaseText: t("Decrease text size", "Reducir el tamaño del texto", "缩小文字"),
     increaseText: t("Increase text size", "Aumentar el tamaño del texto", "放大文字"),
-    highContrast: t("High contrast", "Alto contraste", "高对比度"),
-    guideButton: t("Accessibility Guides", "Guías de accesibilidad", "无障碍指南"),
-    guideTitle: t("Accessibility guides", "Guías de accesibilidad", "无障碍指南"),
-    guideIntro: t(
-      "Choose the reading experience that works for you.",
-      "Elige la forma de lectura que mejor te funcione.",
-      "选择最适合你的阅读方式。",
+    highContrast: t("Darken Screen", "Oscurecer pantalla", "加深屏幕"),
+    guideButton: t(
+      "Need Help Reading or Browsing?",
+      "¿Necesitas ayuda para leer o navegar?",
+      "需要阅读或浏览帮助？",
     ),
-    guideItems: [
-      t(
-        "Use A− and A+ to adjust text size, or your browser’s zoom controls to enlarge the whole page.",
-        "Usa A− y A+ para cambiar el tamaño del texto, o el zoom de tu navegador para ampliar toda la página.",
-        "使用 A− 和 A+ 调整文字大小，或用浏览器的缩放功能放大整个页面。",
-      ),
-      t(
-        "Turn on High contrast for light text on a dark background.",
-        "Activa Alto contraste para ver texto claro sobre un fondo oscuro.",
-        "打开“高对比度”，以深色背景显示浅色文字。",
-      ),
-      t(
-        "Use Tab and Shift + Tab to move between links and controls; press Enter to open a story, or Space to activate a button.",
-        "Usa Tab y Mayús + Tab para moverte entre enlaces y controles; pulsa Intro para abrir una historia o la barra espaciadora para activar un botón.",
-        "用 Tab 和 Shift + Tab 在链接和按钮之间移动；按 Enter 打开故事，按空格键使用按钮。",
-      ),
-      t(
-        "The timeline preview includes selected historical events. Choose an event to read more, or follow the link to the full interactive timeline.",
-        "La vista previa de la línea de tiempo incluye algunos acontecimientos históricos. Elige uno para leer más, o sigue el enlace a la línea de tiempo interactiva completa.",
-        "时间线预览列出了部分历史事件。选择一个事件可以阅读更多内容，也可以通过链接打开完整的互动时间线。",
-      ),
-      t(
-        "Your device’s reduced-motion preference is respected.",
-        "Se respeta la preferencia de movimiento reducido de tu dispositivo.",
-        "网站会遵循你设备的“减少动态效果”设置。",
-      ),
-      t(
-        "To translate a page, use your browser tools: Chrome (right click → Translate to…), Edge (right click → Translate to…), Safari (translation button in the address bar).",
-        "Para traducir una página, usa las herramientas del navegador: Chrome (clic derecho → Traducir a…), Edge (clic derecho → Traducir a…), Safari (botón de traducción en la barra de direcciones).",
-        "若要翻译页面，请使用浏览器自带工具：Chrome（右键 → 翻译成…）、Edge（右键 → 翻译成…）、Safari（网址栏中的翻译按钮）。",
-      ),
-    ],
-    guideLinks: [
+    guideTitle: t(
+      "Need Help Reading or Browsing?",
+      "¿Necesitas ayuda para leer o navegar?",
+      "需要阅读或浏览帮助？",
+    ),
+    guideIntro: t(
+      "Use the buttons at the very top of the page to make words bigger or darken the screen. If you use a Windows computer, these free tools can also help:",
+      "Usa los botones en la parte superior de la página para agrandar el texto u oscurecer la pantalla. Si usas una computadora con Windows, estas herramientas gratuitas también pueden ayudar:",
+      "用页面最上方的按钮可以放大文字或加深屏幕。如果你使用 Windows 电脑，这些免费工具也能提供帮助：",
+    ),
+    guideCards: [
       {
-        label: t(
-          "Browser text-size guide (opens in a new tab)",
-          "Guía para cambiar el tamaño del texto en el navegador (se abre en una pestaña nueva)",
-          "浏览器文字大小指南（在新标签页打开）",
+        title: t(
+          "Have the Words Read Out Loud",
+          "Haz que las palabras se lean en voz alta",
+          "让文字朗读出来",
         ),
-        url: "https://support.mozilla.org/en-US/kb/font-size-and-zoom-increase-size-of-web-pages",
+        body: t(
+          "Download NVDA, a free program for Windows computers that reads the text on this website out loud for visitors who are blind or have trouble seeing.",
+          "Descarga NVDA, un programa gratuito para computadoras Windows que lee en voz alta el texto de este sitio para visitantes ciegos o con baja visión.",
+          "下载 NVDA——一款面向 Windows 的免费读屏软件，可把本网站的文字读出来，帮助盲人或视力不便的访客。",
+        ),
+        linkLabel: t("Download NVDA (Free)", "Descargar NVDA (gratis)", "下载 NVDA（免费）"),
+        url: "https://www.nvaccess.org/download/",
       },
       {
-        label: t(
-          "NVDA screen reader resources (opens in a new tab)",
-          "Recursos del lector de pantalla NVDA (se abre en una pestaña nueva)",
-          "NVDA 读屏软件资源（在新标签页打开）",
+        title: t(
+          "Move Around Using Only Your Keyboard",
+          "Muévete solo con el teclado",
+          "只用键盘浏览",
         ),
-        url: "https://www.nvaccess.org/",
+        body: t(
+          "Learn how to use simple keys like Tab and Enter to explore this website easily without needing a computer mouse.",
+          "Aprende a usar teclas sencillas como Tab e Intro para explorar este sitio fácilmente sin necesitar un mouse.",
+          "学习用 Tab、Enter 等简单按键浏览本网站，不必依赖鼠标。",
+        ),
+        linkLabel: t("Windows Keyboard Guide", "Guía de teclado de Windows", "Windows 键盘指南"),
+        url: "https://support.microsoft.com/en-us/accessibility/windows/keyboard-shortcuts-in-windows",
       },
     ],
+    guideLinkNote: t(
+      "Both links open in a new tab.",
+      "Ambos enlaces se abren en una pestaña nueva.",
+      "两个链接都会在新标签页打开。",
+    ),
     guideClose: t("Close guide", "Cerrar guía", "关闭指南"),
   },
   heroEyebrow: t("Our Way of Life Archive", "Archivo Our Way of Life", "我们的生活方式档案"),

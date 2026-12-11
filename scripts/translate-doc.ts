@@ -9,6 +9,7 @@
 import { loadEnvConfig } from "@next/env";
 import { baselineDocument, buildBaselineReport, buildReport, translateDocument } from "@/lib/translate/run";
 import { translateReadClient, publishedId } from "@/lib/translate/client";
+import { formatQuotaDetailsForLog } from "@/lib/translate/rate-limit";
 import type { TranslateDocumentReport } from "@/lib/translate/types";
 
 loadEnvConfig(process.cwd());
@@ -76,6 +77,11 @@ async function main() {
   for (const item of failed) {
     console.log(`  FAIL ${item.path} [${item.targetLang}]: ${item.error}`);
   }
+  if (report.stoppedDueToDailyLimit) {
+    console.log("\nStopped early: daily limit or Gemini quota reached.");
+    if (report.stopReason) console.log(`Stop reason: ${report.stopReason}`);
+    if (report.quotaDetails) console.log(formatQuotaDetailsForLog(report.quotaDetails));
+  }
 }
 
 function printReport(report: TranslateDocumentReport) {
@@ -102,8 +108,9 @@ function printReport(report: TranslateDocumentReport) {
       console.log("  (none)");
     } else {
       for (const plan of report.toTranslate) {
+        const fallback = plan.fallbackSource ? `, fallback_source=${plan.sourceLang}` : "";
         console.log(
-          `  - ${plan.path} → ${plan.targetLang} (${plan.decision.reason}, ${plan.sourceChars} chars, ${plan.kind})`,
+          `  - ${plan.path} → ${plan.targetLang} (${plan.decision.reason}, ${plan.sourceChars} chars, ${plan.kind}${fallback})`,
         );
       }
     }

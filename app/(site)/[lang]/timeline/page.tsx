@@ -23,6 +23,7 @@ export default async function TimelinePage({ params }: { params: Promise<{ lang:
       slug: story.slug,
       participantCode: story.participantCode || story.slug,
       avatar: story.photographs[0]?.src,
+      originalLanguage: story.originalLanguage,
     }));
   return <InteractiveTimeline events={archive.timeline} lang={lang} stories={stories} />;
 }

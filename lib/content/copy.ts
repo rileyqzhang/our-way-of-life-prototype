@@ -67,6 +67,9 @@ export type UiCopy = {
     timeline: string;
     imageSharedBy: string;
     illustrativeImage: string;
+    translatedFrom: string;
+    readOriginal: string;
+    originalLanguageName: { en: string; es: string; zh: string };
   };
   notFound: {
     title: string;
@@ -209,6 +212,9 @@ const en: UiCopy = {
     timeline: "Story timeline",
     imageSharedBy: "Image shared by {code}",
     illustrativeImage: "Illustrative image",
+    translatedFrom: "Translated from {language} with AI.",
+    readOriginal: "Read the original",
+    originalLanguageName: { en: "English", es: "Spanish", zh: "Chinese" },
   },
   notFound: {
     title: "Page not found",
@@ -355,6 +361,9 @@ const es: UiCopy = {
     timeline: "Línea de la historia",
     imageSharedBy: "Imagen compartida por {code}",
     illustrativeImage: "Imagen ilustrativa",
+    translatedFrom: "Traducido del {language} con IA.",
+    readOriginal: "Leer el original",
+    originalLanguageName: { en: "inglés", es: "español", zh: "chino" },
   },
   notFound: {
     title: "Página no encontrada",
@@ -500,6 +509,9 @@ const zh: UiCopy = {
     timeline: "故事时间线",
     imageSharedBy: "由 {code} 分享的图片",
     illustrativeImage: "示意图",
+    translatedFrom: "由 AI 从{language}翻译。",
+    readOriginal: "阅读原文",
+    originalLanguageName: { en: "英文", es: "西班牙文", zh: "中文" },
   },
   notFound: {
     title: "找不到页面",

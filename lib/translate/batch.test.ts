@@ -23,20 +23,20 @@ test("batchGroupKey keeps segment fields together", () => {
   assert.equal(batchGroupKey("overview"), "overview");
 });
 
-test("packPlansIntoBatches splits around 8000 chars and prefers segment units", () => {
+test("packPlansIntoBatches splits around 4000 chars and prefers segment units", () => {
   const plans = [
     plan("overview", 1000),
-    plan('segments[_key=="segment-1"].body', 3000),
+    plan('segments[_key=="segment-1"].body', 2000),
     plan('segments[_key=="segment-1"].quote', 100),
-    plan('segments[_key=="segment-2"].body', 3000),
+    plan('segments[_key=="segment-2"].body', 2000),
     plan('segments[_key=="segment-2"].quote', 100),
-    plan('segments[_key=="segment-3"].body', 3000),
+    plan('segments[_key=="segment-3"].body', 2000),
   ];
-  const batches = packPlansIntoBatches(plans, 8000);
+  const batches = packPlansIntoBatches(plans, 4000);
   assert.ok(batches.length >= 2);
   for (const batch of batches) {
     // Allow a single oversized unit, but packed batches should stay near the cap.
-    if (batch.plans.length > 1) assert.ok(batch.sourceChars <= 8000);
+    if (batch.plans.length > 1) assert.ok(batch.sourceChars <= 4000);
   }
   // segment-1 body+quote stay in the same batch
   const withSeg1 = batches.find((batch) => batch.plans.some((item) => item.path.includes("segment-1")));
@@ -47,10 +47,23 @@ test("packPlansIntoBatches splits around 8000 chars and prefers segment units", 
 
 test("estimateRequestCount counts es and zh separately", () => {
   const plans = [
-    plan("overview", 5000, "es"),
+    plan("overview", 3000, "es"),
     plan("overview", 100, "zh"),
-    plan('segments[_key=="a"].body', 5000, "es"),
+    plan('segments[_key=="a"].body', 3000, "es"),
   ];
-  // es: overview(5000) + segment(5000) → 2 batches; zh → 1 batch
-  assert.equal(estimateRequestCount(plans, 8000), 3);
+  // es: overview(3000) + segment(3000) → 2 batches; zh → 1 batch
+  assert.equal(estimateRequestCount(plans, 4000), 3);
+});
+
+test("packPlansIntoBatches keeps different sourceLangs in separate batches", () => {
+  const fromEs: FieldPlan = {
+    ...plan("title", 100, "en"),
+    sourceLang: "es",
+    sourceValue: "Hola",
+  };
+  const fromEn = plan("summary", 100, "es");
+  const batches = packPlansIntoBatches([fromEs, fromEn], 4000);
+  assert.equal(batches.length, 2);
+  assert.ok(batches.some((batch) => batch.sourceLang === "es" && batch.targetLang === "en"));
+  assert.ok(batches.some((batch) => batch.sourceLang === "en" && batch.targetLang === "es"));
 });

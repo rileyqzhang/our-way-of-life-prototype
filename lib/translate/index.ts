@@ -12,6 +12,7 @@ export {
 export {
   decideField,
   decideBaseline,
+  resolveFieldSourceLang,
   planForLocaleField,
   planForBaselineField,
   nextMetaAfterSuccess,
@@ -30,4 +31,28 @@ export {
   scanTranslateDocuments,
   writeTranslationSets,
 } from "@/lib/translate/run";
-export { createGeminiProvider } from "@/lib/translate/providers/gemini";
+export {
+  createGeminiProvider,
+  createGeminiFallbackProvider,
+  geminiModelName,
+} from "@/lib/translate/providers/gemini";
+export {
+  acquireGeminiSlot,
+  recordGeminiSuccess,
+  acquireGeminiFallbackSlot,
+  recordGeminiFallbackSuccess,
+  getGeminiDailyUsage,
+  getGeminiFallbackDailyUsage,
+  geminiRpm,
+  geminiDailyLimit,
+  geminiFallbackModel,
+  geminiFallbackDailyLimit,
+  classifyGeminiThrottle,
+  parseGeminiQuotaDetails,
+  formatQuotaDetailsForLog,
+  pacificDay,
+  redactSecrets,
+  DailyLimitReachedError,
+  QuotaExceededError,
+  FallbackLimitReachedError,
+} from "@/lib/translate/rate-limit";

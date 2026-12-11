@@ -3,15 +3,23 @@ import path from "node:path";
 import { countOpeningTags, estimateRequestCount, packPlansIntoBatches } from "@/lib/translate/batch";
 import { draftId, publishedId, translateReadClient, translateWriteClient } from "@/lib/translate/client";
 import {
+  DailyLimitReachedError,
+  FallbackLimitReachedError,
+  getGeminiDailyUsage,
+  getGeminiFallbackDailyUsage,
+  QuotaExceededError,
+} from "@/lib/translate/rate-limit";
+import {
   nextMetaAfterBaseline,
   nextMetaAfterReview,
   nextMetaAfterSuccess,
   planForBaselineField,
   planForLocaleField,
 } from "@/lib/translate/detect";
+import { contentHash } from "@/lib/translate/hash";
 import { blocksToTagged, taggedToBlocks } from "@/lib/translate/portable-text";
 import type { TranslateProvider } from "@/lib/translate/provider";
-import { createGeminiProvider } from "@/lib/translate/providers/gemini";
+import { createGeminiFallbackProvider, createGeminiProvider } from "@/lib/translate/providers/gemini";
 import {
   collectFromDocument,
   isTranslatableType,
@@ -169,6 +177,58 @@ export function buildBaselineReport(doc: Record<string, unknown>, dryRun: boolea
   };
 }
 
+/** Resolve a Sanity JSON-path used in patch().set() keys (supports [_key=="..."]). */
+export function valueAtSanityPath(doc: Record<string, unknown> | null | undefined, pathExpr: string): unknown {
+  if (!doc || !pathExpr) return undefined;
+  const parts = pathExpr.match(/[^[\].]+|\[_key=="[^"]+"\]|\[\d+\]/g) || [];
+  let current: unknown = doc;
+  for (const part of parts) {
+    if (current == null || typeof current !== "object") return undefined;
+    const keyMatch = part.match(/^\[_key=="([^"]+)"\]$/);
+    const indexMatch = part.match(/^\[(\d+)\]$/);
+    if (keyMatch) {
+      if (!Array.isArray(current)) return undefined;
+      current = current.find((item) => item && typeof item === "object" && (item as { _key?: string })._key === keyMatch[1]);
+      continue;
+    }
+    if (indexMatch) {
+      if (!Array.isArray(current)) return undefined;
+      current = current[Number(indexMatch[1])];
+      continue;
+    }
+    current = (current as Record<string, unknown>)[part];
+  }
+  return current;
+}
+
+/** Drop array/object `_key` so Sanity auto-keys do not false-fail read-back checks. */
+function withoutKeys(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(withoutKeys);
+  if (value && typeof value === "object") {
+    const out: Record<string, unknown> = {};
+    for (const [key, nested] of Object.entries(value as Record<string, unknown>)) {
+      if (key === "_key") continue;
+      out[key] = withoutKeys(nested);
+    }
+    return out;
+  }
+  return value;
+}
+
+function assertWrittenSets(docId: string, doc: Record<string, unknown> | null | undefined, sets: Record<string, unknown>) {
+  if (!doc) throw new Error(`Write verify failed: ${docId} missing after patch`);
+  const mismatches: string[] = [];
+  for (const [fieldPath, expected] of Object.entries(sets)) {
+    const actual = valueAtSanityPath(doc, fieldPath);
+    if (contentHash(withoutKeys(actual)) !== contentHash(withoutKeys(expected))) {
+      mismatches.push(fieldPath);
+    }
+  }
+  if (mismatches.length) {
+    throw new Error(`Write verify failed for ${docId}: content mismatch on ${mismatches.join(", ")}`);
+  }
+}
+
 /** Write the same locale patches to the published doc and, if present, its drafts. twin. */
 export async function writeTranslationSets(input: {
   publishedId: string;
@@ -180,9 +240,13 @@ export async function writeTranslationSets(input: {
   const draft = draftId(pub);
   // Patching the published id updates live content directly (Editor token).
   await client.patch(pub).set(input.sets).commit({ autoGenerateArrayKeys: true });
+  const publishedAfter = await client.getDocument(pub);
+  assertWrittenSets(pub, publishedAfter as Record<string, unknown> | undefined, input.sets);
   const draftDoc = await client.getDocument(draft);
   if (draftDoc) {
     await client.patch(draft).set(input.sets).commit({ autoGenerateArrayKeys: true });
+    const draftAfter = await client.getDocument(draft);
+    assertWrittenSets(draft, draftAfter as Record<string, unknown> | undefined, input.sets);
     return { draftSynced: true };
   }
   return { draftSynced: false };
@@ -214,9 +278,11 @@ export async function translateDocument(options: {
 
   const backupPath = backupDocument(doc as Record<string, unknown>);
   const provider = options.provider || createGeminiProvider();
+  const fallbackProvider = createGeminiFallbackProvider();
   const results: TranslateFieldResult[] = [];
   const batchFailures: TranslateBatchFailure[] = [];
   let draftSynced = false;
+  let fallbackExhausted = false;
 
   // Mark-review meta updates (no model call) — write immediately.
   if (report.markReview.length) {
@@ -238,48 +304,23 @@ export async function translateDocument(options: {
     draftSynced = draftSynced || synced.draftSynced;
   }
 
-  const batches = packPlansIntoBatches(report.toTranslate);
-  for (const batch of batches) {
-    const encoded = batch.plans.map((plan) => ({ plan, enc: encodeForProvider(plan) }));
-    let translations: Record<string, string> = {};
-    try {
-      const response = await provider.translateBatch({
-        sourceLang: report.sourceLang,
-        targetLang: batch.targetLang,
-        fields: encoded.map(({ enc }) => ({ key: enc.key, kind: enc.kind, text: enc.text })),
-      });
-      translations = response.translations;
-    } catch (error) {
-      const message = error instanceof Error ? error.message : String(error);
-      batchFailures.push({
-        targetLang: batch.targetLang,
-        batchIndex: batch.index,
-        paths: batch.plans.map((plan) => plan.path),
-        sourceChars: batch.sourceChars,
-        error: message,
-      });
-      for (const { plan } of encoded) {
-        results.push({ path: plan.path, targetLang: plan.targetLang, ok: false, error: message });
-      }
-      continue;
-    }
-
+  const applyTranslations = (
+    items: { plan: FieldPlan; enc: EncodedField }[],
+    translations: Record<string, string>,
+  ) => {
     const batchSets: Record<string, unknown> = {};
     const batchOk: TranslateFieldResult[] = [];
-    const batchFieldErrors: string[] = [];
+    const failed: { plan: FieldPlan; enc: EncodedField; error: string }[] = [];
 
-    for (const { plan, enc } of encoded) {
+    for (const { plan, enc } of items) {
       const raw = translations[enc.key];
       if (typeof raw !== "string") {
-        const error = "Missing translation in provider response";
-        batchFieldErrors.push(`${plan.path}: ${error}`);
-        results.push({ path: plan.path, targetLang: plan.targetLang, ok: false, error });
+        failed.push({ plan, enc, error: "Missing translation in provider response" });
         continue;
       }
       const decoded = decodeFromProvider(plan, raw, enc);
       if (!decoded.ok) {
-        batchFieldErrors.push(`${plan.path}: ${decoded.error}`);
-        results.push({ path: plan.path, targetLang: plan.targetLang, ok: false, error: decoded.error });
+        failed.push({ plan, enc, error: decoded.error });
         continue;
       }
       const meta = nextMetaAfterSuccess({
@@ -293,21 +334,133 @@ export async function translateDocument(options: {
       batchOk.push({ path: plan.path, targetLang: plan.targetLang, ok: true, value: decoded.value, meta });
     }
 
-    if (batchFieldErrors.length) {
+    return { batchSets, batchOk, failed };
+  };
+
+  const tryFallback = async (
+    items: { plan: FieldPlan; enc: EncodedField }[],
+    batch: { sourceLang: FieldPlan["sourceLang"]; targetLang: FieldPlan["targetLang"]; index: number; sourceChars: number },
+    primaryError: string,
+  ): Promise<"ok" | "skip" | "fail"> => {
+    if (!items.length || fallbackExhausted) return "skip";
+    try {
+      const response = await fallbackProvider.translateBatch({
+        sourceLang: batch.sourceLang,
+        targetLang: batch.targetLang,
+        fields: items.map(({ enc }) => ({ key: enc.key, kind: enc.kind, text: enc.text })),
+      });
+      const applied = applyTranslations(items, response.translations);
+      if (Object.keys(applied.batchSets).length) {
+        const synced = await writeTranslationSets({ publishedId: id, sets: applied.batchSets });
+        draftSynced = draftSynced || synced.draftSynced;
+        results.push(...applied.batchOk);
+      }
+      if (applied.failed.length) {
+        const error = `fallback after: ${primaryError} | still failed: ${applied.failed.map((row) => `${row.plan.path}: ${row.error}`).join("; ")}`;
+        batchFailures.push({
+          targetLang: batch.targetLang,
+          batchIndex: batch.index,
+          paths: applied.failed.map((row) => row.plan.path),
+          sourceChars: applied.failed.reduce((sum, row) => sum + row.plan.sourceChars, 0),
+          error,
+        });
+        for (const row of applied.failed) {
+          results.push({ path: row.plan.path, targetLang: row.plan.targetLang, ok: false, error: row.error });
+        }
+        return "fail";
+      }
+      return "ok";
+    } catch (error) {
+      if (error instanceof FallbackLimitReachedError) {
+        fallbackExhausted = true;
+        return "skip";
+      }
+      const message = error instanceof Error ? error.message : String(error);
       batchFailures.push({
         targetLang: batch.targetLang,
         batchIndex: batch.index,
-        paths: batch.plans.map((plan) => plan.path),
-        sourceChars: batch.sourceChars,
-        error: batchFieldErrors.join("; "),
+        paths: items.map(({ plan }) => plan.path),
+        sourceChars: items.reduce((sum, row) => sum + row.plan.sourceChars, 0),
+        error: `fallback failed after: ${primaryError} | ${message}`,
       });
+      for (const { plan } of items) {
+        results.push({ path: plan.path, targetLang: plan.targetLang, ok: false, error: message });
+      }
+      return "fail";
+    }
+  };
+
+  const batches = packPlansIntoBatches(report.toTranslate);
+  for (const batch of batches) {
+    const encoded = batch.plans.map((plan) => ({ plan, enc: encodeForProvider(plan) }));
+    let translations: Record<string, string> | null = null;
+    let primaryError = "";
+
+    try {
+      const response = await provider.translateBatch({
+        sourceLang: batch.sourceLang,
+        targetLang: batch.targetLang,
+        fields: encoded.map(({ enc }) => ({ key: enc.key, kind: enc.kind, text: enc.text })),
+      });
+      translations = response.translations;
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      const stopRun = error instanceof DailyLimitReachedError || error instanceof QuotaExceededError;
+      if (stopRun) {
+        // Do not mark remaining batches as failed — leave them for the next resume.
+        return {
+          ...report,
+          dryRun: false,
+          estimatedRequests: batches.length,
+          written: results,
+          batchFailures,
+          draftSynced,
+          backupPath,
+          stoppedDueToDailyLimit: true,
+          stopReason: error instanceof Error ? error.message : String(error),
+          quotaDetails: error instanceof QuotaExceededError ? error.details : undefined,
+        };
+      }
+      primaryError = message;
+      const fallbackResult = await tryFallback(encoded, batch, primaryError);
+      if (fallbackResult === "skip") {
+        batchFailures.push({
+          targetLang: batch.targetLang,
+          batchIndex: batch.index,
+          paths: batch.plans.map((plan) => plan.path),
+          sourceChars: batch.sourceChars,
+          error: message,
+        });
+        for (const { plan } of encoded) {
+          results.push({ path: plan.path, targetLang: plan.targetLang, ok: false, error: message });
+        }
+      }
+      continue;
     }
 
-    // Write successful fields from this batch even if some fields in the batch failed validation.
-    if (Object.keys(batchSets).length) {
-      const synced = await writeTranslationSets({ publishedId: id, sets: batchSets });
+    const applied = applyTranslations(encoded, translations!);
+    if (Object.keys(applied.batchSets).length) {
+      const synced = await writeTranslationSets({ publishedId: id, sets: applied.batchSets });
       draftSynced = draftSynced || synced.draftSynced;
-      results.push(...batchOk);
+      results.push(...applied.batchOk);
+    }
+
+    if (applied.failed.length) {
+      primaryError = applied.failed.map((row) => `${row.plan.path}: ${row.error}`).join("; ");
+      const fallbackItems = applied.failed.map((row) => ({ plan: row.plan, enc: row.enc }));
+      const fallbackResult = await tryFallback(fallbackItems, batch, primaryError);
+      if (fallbackResult === "skip") {
+        batchFailures.push({
+          targetLang: batch.targetLang,
+          batchIndex: batch.index,
+          paths: applied.failed.map((row) => row.plan.path),
+          sourceChars: applied.failed.reduce((sum, row) => sum + row.plan.sourceChars, 0),
+          error: primaryError,
+        });
+        for (const row of applied.failed) {
+          results.push({ path: row.plan.path, targetLang: row.plan.targetLang, ok: false, error: row.error });
+        }
+      }
     }
   }
 
@@ -347,11 +500,28 @@ export async function translateDocuments(options: {
   mkdirSync(dir, { recursive: true });
   const stamp = new Date().toISOString().replace(/[:.]/g, "-");
   const backupPath = path.join(dir, `translate-batch-${stamp}.json`);
+  const progressPath = path.join(dir, `translate-progress-${stamp}.json`);
   const backups: Record<string, unknown>[] = [];
   const documentReports: TranslateDocumentReport[] = [];
   const provider = options.provider || createGeminiProvider();
+  let stoppedDueToDailyLimit = false;
+  let stopReason: string | undefined;
+  let quotaDetails: TranslateDocumentReport["quotaDetails"];
+  const remaining: { id: string; type: string; fields: number; chars: number }[] = [];
 
   for (const summary of scan.documents) {
+    if (stoppedDueToDailyLimit) {
+      if (summary.toTranslate.length || summary.markReview.length) {
+        remaining.push({
+          id: summary.id,
+          type: summary.type,
+          fields: summary.toTranslate.length,
+          chars: summary.estimatedChars,
+        });
+      }
+      documentReports.push(summary);
+      continue;
+    }
     if (!summary.toTranslate.length && !summary.markReview.length) {
       documentReports.push(summary);
       continue;
@@ -361,11 +531,58 @@ export async function translateDocuments(options: {
     if (doc) backups.push(doc as Record<string, unknown>);
     const report = await translateDocument({ id: summary.id, dryRun: false, provider });
     documentReports.push(report);
+    if (report.stoppedDueToDailyLimit) {
+      stoppedDueToDailyLimit = true;
+      stopReason = report.stopReason;
+      quotaDetails = report.quotaDetails;
+      // Unfinished plans on this doc (not yet attempted, or true failures) + later docs
+      const done = new Set(
+        (report.written || [])
+          .filter((item) => item.ok)
+          .map((item) => `${item.path}::${item.targetLang}`),
+      );
+      const unfinished = report.toTranslate.filter((plan) => !done.has(`${plan.path}::${plan.targetLang}`));
+      remaining.push({
+        id: report.id,
+        type: report.type,
+        fields: unfinished.length,
+        chars: unfinished.reduce((sum, plan) => sum + plan.sourceChars, 0),
+      });
+    }
   }
 
   writeFileSync(
     backupPath,
     `${JSON.stringify({ writtenAt: new Date().toISOString(), documents: backups }, null, 2)}\n`,
+  );
+
+  const usage = getGeminiDailyUsage();
+  const fallbackUsage = getGeminiFallbackDailyUsage();
+  writeFileSync(
+    progressPath,
+    `${JSON.stringify(
+      {
+        writtenAt: new Date().toISOString(),
+        stoppedDueToDailyLimit,
+        stopReason,
+        quotaDetails,
+        geminiUsage: usage,
+        geminiFallbackUsage: fallbackUsage,
+        completed: documentReports
+          .filter((doc) => (doc.written || []).some((item) => item.ok))
+          .map((doc) => ({
+            id: doc.id,
+            type: doc.type,
+            wrote: (doc.written || []).filter((item) => item.ok).length,
+            failed: (doc.written || []).filter((item) => !item.ok).length,
+            failedBatches: doc.batchFailures?.length || 0,
+          })),
+        remaining,
+        remainingChars: remaining.reduce((sum, row) => sum + row.chars, 0),
+      },
+      null,
+      2,
+    )}\n`,
   );
 
   const byType: TranslateBatchReport["byType"] = {};
@@ -387,6 +604,10 @@ export async function translateDocuments(options: {
     totalChars: documentReports.reduce((sum, report) => sum + report.estimatedChars, 0),
     totalRequests: documentReports.reduce((sum, report) => sum + report.estimatedRequests, 0),
     backupPath,
+    progressPath,
+    stoppedDueToDailyLimit,
+    stopReason,
+    quotaDetails,
   };
 }
 
