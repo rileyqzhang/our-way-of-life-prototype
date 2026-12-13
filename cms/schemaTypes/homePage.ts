@@ -34,27 +34,6 @@ export const homePage = defineType({
       group: "hero",
       description: "Write the full title. Select the words you want in red and click Highlight.",
     }),
-    defineField({
-      name: "heroTitleLead",
-      title: "Title, first part (legacy)",
-      type: "localeString",
-      group: "hero",
-      hidden: true,
-    }),
-    defineField({
-      name: "heroTitleAccent",
-      title: "Title, highlighted part (legacy)",
-      type: "localeString",
-      group: "hero",
-      hidden: true,
-    }),
-    defineField({
-      name: "heroTitleEnd",
-      title: "Title, ending (legacy)",
-      type: "localeString",
-      group: "hero",
-      hidden: true,
-    }),
     text("exploreLabel", "Explore button", "hero", "Scrolls down to the story collections. The arrow is added automatically."),
     text("shareLabel", "Share button", "hero", "Opens the Share Your Story page."),
     defineField({

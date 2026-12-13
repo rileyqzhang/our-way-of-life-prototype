@@ -32,6 +32,19 @@ export function isTranslatableType(type: string): type is TranslatableType {
   return (TRANSLATABLE_TYPES as readonly string[]).includes(type);
 }
 
+/** Legacy home title split fields. The site reads only heroTitle. */
+export const LEGACY_HOME_TITLE_FIELDS = [
+  "heroTitleLead",
+  "heroTitleAccent",
+  "heroTitleEnd",
+  "heroTitleStart",
+  "heroTitleHighlight",
+] as const;
+
+function isLegacyHomeTitlePath(path: string) {
+  return (LEGACY_HOME_TITLE_FIELDS as readonly string[]).includes(path);
+}
+
 export function sourceLanguageFor(doc: { _type?: string; originalLanguage?: string }): LocaleCode {
   if (doc._type === "story") {
     const value = doc.originalLanguage?.trim();
@@ -90,6 +103,7 @@ export function collectLocaleFields(doc: Record<string, unknown>, basePath = "")
       return;
     }
     if (isLocaleObject(value)) {
+      if (isLegacyHomeTitlePath(path)) return;
       const sample = value.en ?? value.es ?? value.zh;
       found.push({
         path,
@@ -128,6 +142,7 @@ export function collectFromDocument(doc: Record<string, unknown>): FoundLocaleFi
         return;
       }
       if (isLocaleObject(node)) {
+        if (isLegacyHomeTitlePath(path)) return;
         const sample = node.en ?? node.es ?? node.zh;
         found.push({ path, kind: kindFromType(node._type, sample), locale: node });
         return;
